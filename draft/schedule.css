@@ -1,0 +1,44 @@
+/* 교회 일정 — 부서 구분 색·배지, 보여 줄 일정 고르기 (v8-B). 색만으로 구분하지 않고 글자 배지를 함께 쓴다. */
+.dept-church{--dc:#16284a;--db:#e8ecf5}
+.dept-infant{--dc:#8a3d2e;--db:#fbe9e5}
+.dept-kinder{--dc:#7a5a00;--db:#fbf1d3}
+.dept-elem1{--dc:#3f6212;--db:#eaf3d9}
+.dept-elem2{--dc:#0f6b4f;--db:#dcf2ea}
+.dept-youth{--dc:#0b5f7a;--db:#dcf0f6}
+.dept-young1{--dc:#2d4fa0;--db:#e3e9fa}
+.dept-young2{--dc:#5b3f9a;--db:#ece6f8}
+.dept-young3{--dc:#94306b;--db:#f9e4ef}
+
+/* 보여 줄 일정 고르기 */
+.ev-filter{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px 18px;margin-bottom:28px}
+.ev-filter-hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:12px}
+.ev-filter-hd .h3{margin:0}
+.ev-filter-n{margin:0;font-size:15px;color:var(--muted)}
+.ev-filter-act{display:flex;gap:8px;margin-left:auto}
+.ev-chips{display:flex;flex-wrap:wrap;gap:10px}
+.ev-fchip{position:relative;min-height:44px;padding:8px 16px 8px 42px;border:2px solid var(--dc,var(--navy));border-radius:999px;background:#fff;color:var(--ink);font-size:16px;font-weight:600;line-height:1.3}
+.ev-fchip::before{content:"";position:absolute;left:14px;top:50%;width:16px;height:16px;margin-top:-8px;border:2px solid var(--dc,var(--navy));border-radius:4px;background:#fff;box-sizing:border-box}
+.ev-fchip.on{background:var(--db,#e8ecf5);color:var(--dc,var(--navy));font-weight:800}
+.ev-fchip.on::before{background:var(--dc,var(--navy))}
+.ev-fchip.on::after{content:"";position:absolute;left:19px;top:50%;width:5px;height:9px;margin-top:-6px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ev-fchip:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+
+/* 구분 배지 */
+.ev-badge{display:inline-block;margin-right:6px;padding:2px 8px;border:1px solid var(--dc,var(--navy));border-radius:5px;background:#fff;color:var(--dc,var(--navy));font-size:13px;font-style:normal;font-weight:700;line-height:1.35;text-decoration:none;white-space:nowrap;vertical-align:1px}
+a.ev-badge:hover{background:var(--db)}
+a.ev-badge:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.ev-chip[class*="dept-"]{background:var(--db);border-left-color:var(--dc);color:var(--ink)}
+.ev-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.ev-main .ev-t,.ev-list .ev-main button.ev-t{flex:none;width:100%}
+.upcoming-events .ev-badge{display:inline-block;margin:0 0 6px}
+.empty{padding:18px 4px;color:var(--muted)}
+
+@media (max-width:720px){
+  .ev-filter{padding:14px 14px 16px}
+  .ev-filter-act{margin-left:0;width:100%}
+  .ev-filter-act .btn{flex:1;min-height:44px}
+  .ev-chips{gap:8px}
+  .ev-fchip{flex:1 1 calc(50% - 8px);min-width:0;border-radius:12px}
+  .ev-chip .ev-badge{display:none}
+  .ev-chip[class*="dept-"]{background:var(--dc)}
+}

@@ -11,7 +11,7 @@
   /* ---------- 알림 ---------- */
   window.toast = (msg, icon) => {
     const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
-    t.dataset.icon = icon || 'check_circle'; t.innerHTML = '<span class="ms">' + (icon || 'check_circle') + '</span><span></span>'; t.lastChild.textContent = msg;
+    t.dataset.icon = icon || 'check_circle'; t.innerHTML = '<span></span>'; t.lastChild.textContent = msg;
     document.body.append(t); requestAnimationFrame(() => t.classList.add('show'));
     setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2400);
   };
@@ -67,7 +67,7 @@
       const d = new Date(ban.until), pad = n => String(n).padStart(2, '0');
       return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '까지';
     })();
-    dialog.innerHTML = `<div class="ban-card"><span class="ms ban-icon" aria-hidden="true">block</span><h1 id="ban-title">이용이 제한된 계정입니다</h1><div id="ban-description"><p>기간: ${escH(time)}</p><p class="ban-reason">사유: ${escH(ban.reason)}</p><p>계속 이용하려면 로그아웃해 주세요.</p></div><button type="button" class="btn" autofocus>로그아웃</button></div>`;
+    dialog.innerHTML = `<div class="ban-card"><h1 id="ban-title">이용이 제한된 계정입니다</h1><div id="ban-description"><p>기간: ${escH(time)}</p><p class="ban-reason">사유: ${escH(ban.reason)}</p><p>계속 이용하려면 로그아웃해 주세요.</p></div><button type="button" class="btn" autofocus>로그아웃</button></div>`;
     const button = dialog.querySelector('button');
     button.addEventListener('click', () => { Store.logout(); location.replace('home.html'); });
     dialog.addEventListener('cancel', e => e.preventDefault());
@@ -115,7 +115,7 @@
     if (menuClose) menuClose();
     items = (items || []).filter(Boolean);
     const bg = mk('div', 'menu-bg'), pop = mk('div', 'menu-pop'); pop.setAttribute('role', 'menu');
-    pop.innerHTML = items.map((it, i) => it.sep ? '<hr>' : '<button type="button" role="menuitem" class="menu-it' + (it.danger ? ' danger' : '') + '" data-i="' + i + '">' + (it.icon ? '<span class="ms">' + it.icon + '</span>' : '') + '<span>' + escH(it.label) + '</span></button>').join('');
+    pop.innerHTML = items.map((it, i) => it.sep ? '<hr>' : '<button type="button" role="menuitem" class="menu-it' + (it.danger ? ' danger' : '') + '" data-i="' + i + '">' + '<span>' + escH(it.label) + '</span></button>').join('');
     const mobile = matchMedia('(max-width:720px)').matches;
     const close = () => { menuClose = null; document.removeEventListener('keydown', key, true); removeEventListener('resize', close); removeEventListener('scroll', onScroll, true); bg.remove(); anchor && anchor.setAttribute && anchor.setAttribute('aria-expanded', 'false'); anchor && anchor.focus && anchor.focus({ preventScroll: true }); };
     const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
@@ -145,7 +145,7 @@
     const c = cls ? ' ' + cls : '';
     if (card && card.avatar) return '<span class="av' + c + '"><img src="' + escH(card.avatar) + '" alt=""></span>';
     const n = (card && card.name) || '';
-    if (!n || n === '익명' || n === '게스트') return '<span class="av none' + c + '"><span class="ms">person</span></span>';
+    if (!n || n === '익명' || n === '게스트') return '<span class="av none' + c + '"></span>';
     let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) % 997;
     return '<span class="av ini' + c + '" style="background:' + AV_COLORS[h % AV_COLORS.length] + '">' + escH([...n][0]) + '</span>';
   };
@@ -217,7 +217,7 @@
       try { await navigator.share({ title, text: title, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }   // 실패하면 아래 시트로
     }
     const enc = encodeURIComponent, body = title + ' ' + url;
-    Sheet.open('<div class="sheet-head"><span class="sheet-ic"><span class="ms">link</span></span><div class="sheet-t"><b>' + escH(title) + '</b><span>' + escH(url) + '</span></div></div>' +
+    Sheet.open('<div class="sheet-head"><div class="sheet-t"><b>' + escH(title) + '</b><span>' + escH(url) + '</span></div></div>' +
       '<button type="button" class="sheet-copy" data-action="share-copy">복사</button>' +
       '<div class="sheet-row"><button type="button" class="k" data-action="soon" data-sheet-close><i><span class="ms">chat</span></i>카카오톡</button>' +
       '<a class="s" href="sms:?&body=' + enc(body) + '" data-sheet-close><i><span class="ms">sms</span></i>문자</a>' +

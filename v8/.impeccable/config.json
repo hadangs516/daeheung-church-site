@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "_디자인/시안/js/store.js"
+        ],
+        "createdAt": "2026-11-28T02:36:50.871Z",
+        "reason": "Claude: L757 is a JS regex that reads <img src> from post HTML, not an image tag"
+      }
+    ]
+  }
+}

@@ -33,7 +33,6 @@ body.af-lock{overflow:hidden}
 /* 처음 화면의 큰 버튼 */
 .af-big{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;padding:14px 16px;text-align:left;background:#fff;border:2px solid #cfd5e2;border-radius:14px;color:var(--navy,#16284a);transition:.15s}
 .af-big:hover{border-color:var(--navy,#16284a);background:#f6f8fc}
-.af-big>.af-ic:first-child{font-size:34px}
 .af-big-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .af-big-t b{font-size:22px;font-weight:700}
 .af-big-t small{font-size:18px;color:var(--muted,#6b7280);line-height:1.4}

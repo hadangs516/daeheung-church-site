@@ -1,6 +1,6 @@
 /* 시안용 가짜 데이터 (실제 성도 이름·사진 없음) */
 // x.y.z: 주 버전 = 사이트 구조 세대(v1, v2, v4(폐기), v3는 네 번째 구조 → 4), 부 버전 = 기능 업데이트, 패치 = 작은 수정.
-const APP_VERSION = '4.2.2';
+const APP_VERSION = '4.3.0';
 const CHURCH = {
   name: '포항대흥교회',
   address: '경북 포항시 남구 희망대로 466',
@@ -23,7 +23,7 @@ const MENU = [
   ]},
   { label: '교육·양육', items: [
     ['교육부서', 'page.html?s=education'], ['새가족양육', 'page.html?s=care'], ['평신도사역훈련', 'page.html?s=training'],
-    ['제1청년부', 'page.html?s=youth1'], ['제2청년부', 'page.html?s=youth2'], ['제3청년부', 'page.html?s=youth3']
+    ['제1청년부', 'dept.html?d=young1'], ['제2청년부', 'dept.html?d=young2'], ['제3청년부', 'dept.html?d=young3']
   ]},
   { label: '선교·봉사', items: [
     ['국내선교', 'board.html?b=domestic'], ['해외선교', 'board.html?b=overseas'], ['노인대학', 'board.html?b=elder']
@@ -34,6 +34,19 @@ const MENU = [
     ['행사·집회 안내', 'board.html?b=events']
   ]}
 ];
+
+/* ---------- v8 부서 페이지 (A 담당) ---------- id는 Store.GROUP_NAMES와 같다 */
+const DEPTS = [
+  { id: 'infant', name: '유아부', target: '영유아(1~4세)', time: '주일 오전 9:30', place: '2층 4교육예배실', intro: '부모와 함께 드리는 예배', banner: 'img/album-2.jpg' },
+  { id: 'kinder', name: '유치부', target: '미취학 아동(5~7세)', time: '주일 오전 9:30', place: '1층 2교육예배실', intro: '노래와 율동, 성경 이야기', banner: 'img/album-4.jpg' },
+  { id: 'elem1', name: '초등1부', target: '초등 1~3학년', time: '주일 오전 9:30', place: '지하 1교육예배실', intro: '말씀 암송과 공과 공부', banner: 'img/album-3.jpg' },
+  { id: 'elem2', name: '초등2부', target: '초등 4~6학년', time: '주일 오전 9:30', place: '4층 5교육예배실', intro: '큐티와 소그룹 나눔', banner: 'img/album-5.jpg' },
+  { id: 'youth', name: '중고등부', target: '중·고등학생', time: '주일 오전 10:30', place: '1층 소예배실', intro: '찬양과 말씀, 수련회', banner: 'img/hero-interior.jpg' },
+  { id: 'young1', name: '제1청년부', target: '대학생', time: '주일 오후 1:40', place: '지하 콘서트홀', intro: '대학생 청년들이 함께 찬양하고 교제하는 공동체입니다. 주일 예배 후 모임과 봉사 활동을 합니다.', banner: 'img/album-1.jpg' },
+  { id: 'young2', name: '제2청년부', target: '대학 졸업 이후 ~ 결혼 전 청년', time: '주일 오후 1:40', place: '1층 소예배실', intro: '대학 졸업 이후 결혼 전까지의 청년들이 함께 말씀을 나누고 교제하는 공동체입니다.', banner: 'img/album-3.jpg' },
+  { id: 'young3', name: '제3청년부', target: '결혼 후 3년까지 신혼부부', time: '주일 오후 1:40', place: '1층 2교육예배실', intro: '결혼 후 3년까지의 신혼부부들이 함께 가정을 세워 가는 공동체입니다.', banner: 'img/album-5.jpg' }
+];
+const deptOf = id => DEPTS.find(d => d.id === id) || null;
 
 const GROUP_IMG = ['img/hero-exterior.jpg', 'img/hero-interior.jpg', 'img/album-2.jpg', 'img/album-3.jpg', 'img/album-5.jpg'];
 
@@ -119,8 +132,19 @@ const EVENTS = [
   ['2026-12-31','','송구영신 기도회','본당'],
   ['2027-01-09','2027-01-10','겨울 성경학교','교육관'],
   ['2026-10-18','','가을 야유회','형산강 둔치'],
-  ['2026-10-25','','종교개혁주일','본당']
-].map(e => ({ date: e[0], end: e[1], title: e[2], place: e[3] }));
+  ['2026-10-25','','종교개혁주일','본당'],
+  /* 부서 일정 (5번째 칸 = 부서 id, 비우면 교회 전체). 맨 뒤에 덧붙여 기존 일정 id 가 바뀌지 않게 한다. */
+  ['2026-11-21','','중고등부 연합 찬양 모임','1층 소예배실','youth'],
+  ['2026-11-28','','유치부 성탄 발표회 연습','유치부실','kinder'],
+  ['2026-12-05','','제1청년부 성탄 준비 모임','교육관 2층','young1'],
+  ['2026-12-13','','초등1부 성경 퀴즈 대회','교육관','elem1'],
+  ['2026-12-19','','유치부 성탄 발표회','본당','kinder'],
+  ['2026-12-27','','제2청년부 송년 나눔','친교실','young2'],
+  ['2027-01-03','','제3청년부 새해 첫 예배','교육관 2층','young3'],
+  ['2027-01-16','2027-01-18','중고등부 겨울 수련회','경주 수련원','youth'],
+  ['2027-01-24','','청년부 연합 예배','본당','young1'],
+  ['2026-11-22','','유아부 감사 예배','유아부실','infant']
+].map(e => ({ date: e[0], end: e[1], title: e[2], place: e[3], dept: e[4] || '' }));
 
 /* ---------- 글 페이지 ---------- */
 const TBL = (head, rows) => '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
@@ -143,10 +167,10 @@ const PAGES = {
   vision: { body: `
     <p class="page-lead">말씀과 기도로 세워지고, 사랑으로 세상을 섬기는 교회</p>
     <ul class="vision">
-      <li><span class="ms">menu_book</span><b>말씀의 교회</b><p>성경을 삶의 기준으로 삼고 말씀대로 살아가는 성도를 세웁니다.</p></li>
-      <li><span class="ms">volunteer_activism</span><b>기도의 교회</b><p>새벽과 수요, 금요 기도로 하나님과 동행하는 공동체가 됩니다.</p></li>
-      <li><span class="ms">diversity_3</span><b>다음 세대의 교회</b><p>어린이와 청소년, 청년을 믿음의 사람으로 키웁니다.</p></li>
-      <li><span class="ms">public</span><b>선교하는 교회</b><p>지역과 열방을 향해 복음과 사랑을 나눕니다.</p></li>
+      <li><b>말씀의 교회</b><p>성경을 삶의 기준으로 삼고 말씀대로 살아가는 성도를 세웁니다.</p></li>
+      <li><b>기도의 교회</b><p>새벽과 수요, 금요 기도로 하나님과 동행하는 공동체가 됩니다.</p></li>
+      <li><b>다음 세대의 교회</b><p>어린이와 청소년, 청년을 믿음의 사람으로 키웁니다.</p></li>
+      <li><b>선교하는 교회</b><p>지역과 열방을 향해 복음과 사랑을 나눕니다.</p></li>
     </ul>
     <h3 class="h3">2027년 표어</h3>
     <p class="motto">“너희는 먼저 그의 나라와 그의 의를 구하라” <small>(마태복음 6:33)</small></p>` },
@@ -165,7 +189,7 @@ const PAGES = {
     '<h3 class="h3">자치기관</h3>' + TBL(['모임','시간','장소'], [
       ['남전도회·여전도회 월례회','매월 마지막 주일 2부 예배 후','각 전도회 교실']]) },
   staff: { body: '<h3 class="h3">교역자</h3><ul class="staff">' +
-      [['담임목사','○○○'],['부목사','○○○'],['교육목사','○○○'],['전도사','○○○']].map(s => '<li><span class="avatar ms">person</span><b>' + s[1] + '</b><span>' + s[0] + '</span></li>').join('') + '</ul>' +
+      [['담임목사','○○○'],['부목사','○○○'],['교육목사','○○○'],['전도사','○○○']].map(s => '<li><span class="avatar" aria-hidden="true"></span><b>' + s[1] + '</b><span>' + s[0] + '</span></li>').join('') + '</ul>' +
     '<h3 class="h3">장로</h3>' + TBL(['직분','이름','섬기는 곳'], [['시무장로','○○○','재정부'],['시무장로','○○○','교육부'],['시무장로','○○○','선교부'],['시무장로','○○○','관리부']]) },
   directions: { body: `
     <div class="map-big"><img src="img/map.jpg" alt="교회 위치 지도"></div>
@@ -176,14 +200,14 @@ const PAGES = {
       <div><dt>버스</dt><dd>○○ 정류장 하차 후 도보 3분 (시내버스 ○○○번, ○○○번)</dd></div>
       <div><dt>주차</dt><dd>교회 앞마당 및 교육관 뒤편 주차장 이용</dd></div>
     </dl>
-    <div class="btn-row"><button type="button" class="btn" data-action="soon">카카오맵으로 보기</button><button type="button" class="btn line" data-action="soon">네이버 지도로 보기</button><button type="button" class="btn line" data-action="soon">티맵으로 보기</button><a class="btn line" href="#" data-copy="경북 포항시 남구 희망대로 466"><span class="ms">content_copy</span>주소 복사</a></div>` },
+    <div class="btn-row"><button type="button" class="btn" data-action="soon">카카오맵으로 보기</button><button type="button" class="btn line" data-action="soon">네이버 지도로 보기</button><button type="button" class="btn line" data-action="soon">티맵으로 보기</button><a class="btn line" href="#" data-copy="경북 포항시 남구 희망대로 466">주소 복사</a></div>` },
   shuttle: { body: '<p class="page-lead">주일 오전에 교회 차량이 운행됩니다. 이용하실 분은 교회 사무실로 연락해 주세요.</p>' +
     '<h3 class="h3">1호차 (주일 1부)</h3>' + TBL(['정류장','시간'], [['○○아파트 정문','오전 8:50'],['○○시장 앞','오전 9:00'],['○○초등학교','오전 9:10'],['교회 도착','오전 9:20']]) +
     '<h3 class="h3">2호차 (주일 2부)</h3>' + TBL(['정류장','시간'], [['○○동 행정복지센터','오전 11:15'],['○○병원 앞','오전 11:25'],['○○아파트 후문','오전 11:35'],['교회 도착','오전 11:45']]) +
-    '<p class="note-box"><span class="ms">call</span>차량 문의: 교회 사무실 054-275-3121</p>' },
+    '<p class="note-box">차량 문의: 교회 사무실 054-275-3121</p>' },
   sns: { body: '<p class="page-lead">교회 소식을 SNS에서도 만나보세요.</p><ul class="sns">' +
     [['smart_display','유튜브','설교 실황 영상','#e62117'],['photo_camera','인스타그램','교회 사진과 소식','#c13584'],['chat','카카오톡 채널','공지와 주보 알림','#f5c400'],['groups','네이버 밴드','부서별 모임 소식','#2db400']]
-      .map(s => '<li><a href="#" data-action="soon"><span class="sns-ic ms" style="background:' + s[3] + '">' + s[0] + '</span><b>' + s[1] + '</b><span>' + s[2] + '</span><span class="go ms">open_in_new</span></a></li>').join('') + '</ul>' },
+      .map(s => '<li><a href="#" data-action="soon" style="border-left:6px solid ' + s[3] + '"><b>' + s[1] + '</b><span>' + s[2] + '</span></a></li>').join('') + '</ul>' },
   praise1: { body: PRAISE('11월 15일 주일 1부 예배 찬양', [['2026.11.15','감사 찬양 (찬양팀)'],['2026.11.08','주 은혜임을 (찬양팀)'],['2026.11.01','은혜 아니면 (찬양팀)'],['2026.10.25','내 영혼이 은총 입어 (찬양팀)']]) },
   praise2: { body: PRAISE('11월 15일 주일 2부 예배 찬양', [['2026.11.15','감사의 노래 (찬양대)'],['2026.11.08','주의 사랑 (찬양대)'],['2026.11.01','거룩하신 주 (찬양대)'],['2026.10.25','평화의 기도 (찬양대)']]) },
   bonfire: { body: `
@@ -192,7 +216,7 @@ const PAGES = {
     <dl class="info"><div><dt>일시</dt><dd>토요일 오후 7:30</dd></div><div><dt>장소</dt><dd>교회 마당 (비가 오면 본당)</dd></div><div><dt>대상</dt><dd>온 성도와 가족</dd></div></dl>` },
   education: { body: '<p class="page-lead">다음 세대를 믿음의 사람으로 세웁니다.</p><ul class="dept">' +
     [['유아부','영유아(1~4세)','주일 오전 9:30 · 2층 4교육예배실','부모와 함께 드리는 예배'],['유치부','미취학 아동(5~7세)','주일 오전 9:30 · 1층 2교육예배실','노래와 율동, 성경 이야기'],['초등1부','초등 1~3학년','주일 오전 9:30 · 지하 1교육예배실','말씀 암송과 공과 공부'],['초등2부','초등 4~6학년','주일 오전 9:30 · 4층 5교육예배실','큐티와 소그룹 나눔'],['중고등부','중·고등학생','주일 오전 10:30 · 1층 소예배실','찬양과 말씀, 수련회']]
-      .map(d => '<li><div class="dept-hd"><b>' + d[0] + '</b><span>' + d[1] + '</span></div><p>' + d[3] + '</p><p class="dept-meta"><span class="ms">schedule</span>' + d[2] + '</p></li>').join('') + '</ul>' },
+      .map(d => '<li><div class="dept-hd"><b>' + d[0] + '</b><span>' + d[1] + '</span></div><p>' + d[3] + '</p><p class="dept-meta"><span class="ms">schedule</span>' + d[2] + '</p><a class="dept-go" href="dept.html?d=' + (DEPTS.find(x => x.name === d[0]) || {}).id + '" style="display:inline-block;margin-top:12px;padding:6px 0;font-size:17px;font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:4px">부서 페이지 보기 →</a></li>').join('') + '</ul>' },
   care: { body: `
     <div class="prose"><p>교회에 처음 오신 분들이 신앙의 기초를 다지고 교회 공동체에 잘 정착하실 수 있도록 5주 과정의 새가족 양육을 진행합니다.</p></div>
     <ol class="steps">
@@ -225,3 +249,28 @@ const POST_BODY = {
   overseas: ['선교지에서 소식을 전해 왔습니다.', '현지 교회 주일학교가 꾸준히 성장하고 있으며, 새 모임 처소를 위해 기도를 부탁드립니다.'],
   elder: ['노인대학 소식을 전합니다.', '어르신들과 함께 즐거운 시간을 보냈습니다. 봉사해 주신 선생님들께 감사드립니다.']
 };
+
+/* ---------- v8 부서 게시판 (A 담당) ----------
+   부서마다 board.html?b=dept-<id> 게시판. 샘플 글은 가짜(사진 포함).
+   글쓰기 규칙 'dept' = 그 부서 관리자(Store.canManageDept)만.
+   기존 화면 코드(member.js 글쓰기, site.js 글쓰기 버튼)는 'all'/'admin'만 알기 때문에,
+   읽는 순간 관리자면 'all', 아니면 'admin'으로 바뀌어 보이게 한다(관리자 모드는 원래 통과). */
+const DEPT_POSTS = {
+  infant: ['11월 부모님과 함께한 예배', '유아부 성탄 선물 준비', '아기 찬양 율동 연습', '유아부 새 교재 안내'],
+  kinder: ['성탄 발표회 연습 사진', '유치부 가을 소풍', '이달의 암송 말씀', '유치부 부모 모임 안내'],
+  elem1: ['초등1부 달란트 시장', '11월 암송 대회', '공과 공부 시간 사진', '겨울 성경학교 미리 보기'],
+  elem2: ['초등2부 큐티 나눔', '소그룹 나눔 시간 사진', '친구 초청 주일', '겨울 성경학교 준비'],
+  youth: ['겨울 수련회 준비 모임', '11월 셋째 주 예배 스케치', '시험 기간 응원 간식 나눔', '찬양팀 연습 사진'],
+  young1: ['청년부 연합 예배 사진', '대학 청년 소그룹 시작', '가을 봉사 활동 다녀왔습니다', '성탄 준비 모임 안내'],
+  young2: ['직장 청년 말씀 나눔', '11월 둘째 주 모임 사진', '청년부 연합 예배 안내', '송년 모임 준비'],
+  young3: ['신혼부부 가정 예배 나눔', '부부 소그룹 모임 사진', '가정 세미나 안내', '성탄 가족 사진 촬영']
+};
+const deptBoard = id => 'dept-' + id;
+DEPTS.forEach(d => {
+  const key = deptBoard(d.id);
+  BOARDS[key] = { title: d.name + ' 게시판', titles: DEPT_POSTS[d.id], photo: true, dept: d.id };
+  Object.defineProperty(WRITE_RULE, key, { enumerable: true, configurable: true,
+    get: () => (typeof window !== 'undefined' && window.Store && window.Store.canManageDept && window.Store.canManageDept(d.id)) ? 'all' : 'admin' });
+  POST_BODY[key] = [d.name + ' 소식을 전합니다.', '함께해 주신 선생님들과 부모님, 성도님들께 감사드립니다. 앞으로도 ' + d.name + '를 위해 기도해 주세요.'];
+});
+const deptRule = b => (BOARDS[b] && BOARDS[b].dept) ? 'dept' : (WRITE_RULE[b] || 'none');   // 규칙 이름이 필요할 때

@@ -533,10 +533,55 @@
 
   /* 기본 일정은 같은 id의 저장된 수정본/숨김으로 덮어쓴다. */
   const baseEvents = () => EVENTS.map((e, i) => ({ ...e, id: 'base-event-' + i }));
-  function events() {
+  /* 일정 구분(dept): '' = 교회 전체, 그 밖에는 DEPTS 의 id. 예전에 저장된 일정에는 dept 가 없으니 '' 로 본다.
+     DEPTS 는 부서 페이지 구역(A)이 data.js 에 넣는다. 아직 없으면 빈 목록. */
+  const deptList = () => (typeof DEPTS !== 'undefined' && Array.isArray(DEPTS)) ? DEPTS : [];
+  const eventDeptIds = () => deptList().map(d => d.id);
+  const eventDeptName = id => { if (!id) return '교회 전체'; const d = deptList().find(x => x.id === id); return d ? d.name : (GROUP_NAMES[id] || id); };
+  function events(opt) {
     const saved = read(K.events, []), ids = new Set(saved.map(e => e.id));
-    return baseEvents().filter(e => !ids.has(e.id)).concat(saved).filter(e => !e.hidden).sort((a, b) => a.date.localeCompare(b.date));
+    let list = baseEvents().filter(e => !ids.has(e.id)).concat(saved).filter(e => !e.hidden).map(e => (typeof e.dept === 'string' ? e : { ...e, dept: '' }));
+    if (opt && typeof opt.dept === 'string') list = list.filter(e => e.dept === opt.dept);
+    if (opt && Array.isArray(opt.depts)) list = list.filter(e => opt.depts.includes(e.dept));
+    return list.sort((a, b) => a.date.localeCompare(b.date));
   }
+  /* 일정 권한: 관리자는 전부, 부서 대표는 자기 부서 일정만. 교회 전체 일정은 관리자만. */
+  function canEditEventDept(dept) {
+    if (isAdmin()) return true;
+    if (!dept || !me() || activeBan()) return false;
+    const s = window.Store;
+    return !!(s && typeof s.canManageDept === 'function' ? s.canManageDept(dept) : false);
+  }
+  /* 내가 일정을 올릴 수 있는 구분 목록 [{id,name}] (관리자는 '교회 전체' 포함) */
+  function eventDeptChoices() {
+    const out = isAdmin() ? [{ id: '', name: '교회 전체' }] : [];
+    deptList().forEach(d => { if (canEditEventDept(d.id)) out.push({ id: d.id, name: d.name }); });
+    return out;
+  }
+  const canAddEvent = () => eventDeptChoices().length > 0;
+  /* ---- 보기 선택: 달력에 보일 구분 ('' = 교회 전체). 저장 키 pdh_schedview = { <회원id|'guest'>: [...] } ---- */
+  K.schedview = 'pdh_schedview';
+  const eventViewOptions = () => [''].concat(eventDeptIds());
+  function eventViewDefault() {
+    const all = eventViewOptions(), m = me();
+    if (!m) return all;
+    const mine = (m.groups || []).filter(g => g && g.status === 'approved').map(g => g.id)
+      .concat(((window.Store && window.Store.leaderOf) ? window.Store.leaderOf(m.id).groups : []));
+    const picks = eventDeptIds().filter(id => mine.includes(id));
+    return picks.length ? [''].concat(picks) : all;
+  }
+  function eventView() {
+    const m = me(), key = m ? m.id : 'guest', saved = read(K.schedview, {});
+    if (saved && Array.isArray(saved[key])) { const ok = eventViewOptions(); return saved[key].filter(id => ok.includes(id)); }
+    return eventViewDefault();
+  }
+  function setEventView(list) {
+    const m = me(), key = m ? m.id : 'guest', ok = eventViewOptions();
+    const saved = read(K.schedview, {}) || {};
+    saved[key] = (Array.isArray(list) ? list : []).filter((id, i, a) => ok.includes(id) && a.indexOf(id) === i);
+    return write(K.schedview, saved);
+  }
+  const visibleEvents = () => events({ depts: eventView() });
   function eventError(f) {
     const valid = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && Number.isFinite(new Date(s + 'T00:00:00').getTime()) &&
       (() => { const d = new Date(s + 'T00:00:00'); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) === s; })();
@@ -544,31 +589,37 @@
     if (!valid(f.date) || (f.end && !valid(f.end))) return '올바른 날짜를 입력해 주세요.';
     if (f.end && f.end < f.date) return '종료일은 시작일 이후여야 합니다.';
     if (String(f.place || '').length > 100) return '장소는 100자 이내로 입력해 주세요.';
+    if (f.dept && !eventDeptIds().includes(f.dept)) return '구분을 다시 선택해 주세요.';
     return '';
   }
   function saveEvent(f) {
-    if (!isAdmin()) return { ok: false, error: '관리자만 일정을 변경할 수 있습니다.' };
+    if (!canAddEvent()) return { ok: false, error: '관리자 또는 부서 대표만 일정을 변경할 수 있습니다.' };
     const error = eventError(f); if (error) return { ok: false, error };
-    if (f.id && !events().some(e => e.id === f.id)) return { ok: false, error: '일정을 찾을 수 없습니다.' };
-    const event = { id: f.id || 'event-' + uid(), title: String(f.title).trim(), date: f.date, end: f.end || '', place: String(f.place || '').trim() };
+    const old = f.id ? events().find(e => e.id === f.id) : null;
+    if (f.id && !old) return { ok: false, error: '일정을 찾을 수 없습니다.' };
+    const dept = typeof f.dept === 'string' ? f.dept : (old ? old.dept : '');
+    if (old && !canEditEventDept(old.dept)) return { ok: false, error: old.dept ? '이 부서 일정은 해당 부서 대표나 관리자만 바꿀 수 있습니다.' : '교회 전체 일정은 관리자만 바꿀 수 있습니다.' };
+    if (!canEditEventDept(dept)) return { ok: false, error: dept ? '이 부서의 일정은 해당 부서 대표나 관리자만 올릴 수 있습니다.' : '교회 전체 일정은 관리자만 올릴 수 있습니다.' };
+    const event = { id: f.id || 'event-' + uid(), title: String(f.title).trim(), date: f.date, end: f.end || '', place: String(f.place || '').trim(), dept };
     const list = read(K.events, []).filter(e => e.id !== event.id); list.push(event);
     if (!write(K.events, list)) return { ok: false, error: '일정을 저장하지 못했습니다.' };
-    logAdmin('other', event.title, '일정 ' + (f.id ? '수정' : '추가') + ' · ' + event.date + (event.end ? ' ~ ' + event.end : '') + ' · ' + event.place);
+    logAdmin('other', event.title, '일정 ' + (f.id ? '수정' : '추가') + ' · ' + eventDeptName(dept) + ' · ' + event.date + (event.end ? ' ~ ' + event.end : '') + ' · ' + event.place);
     return { ok: true, event };
   }
   function deleteEvent(id) {
-    if (!isAdmin()) return { ok: false, error: '관리자만 일정을 삭제할 수 있습니다.' };
     const event = events().find(e => e.id === id); if (!event) return { ok: false, error: '일정을 찾을 수 없습니다.' };
+    if (!canEditEventDept(event.dept)) return { ok: false, error: event.dept ? '이 부서 일정은 해당 부서 대표나 관리자만 삭제할 수 있습니다.' : '교회 전체 일정은 관리자만 삭제할 수 있습니다.' };
     const list = read(K.events, []).filter(e => e.id !== id);
     if (baseEvents().some(e => e.id === id)) list.push({ id, hidden: true });
     if (!write(K.events, list)) return { ok: false, error: '일정을 삭제하지 못했습니다.' };
-    logAdmin('other', event.title, '일정 삭제 · ' + event.date);
+    logAdmin('other', event.title, '일정 삭제 · ' + eventDeptName(event.dept) + ' · ' + event.date);
     return { ok: true };
   }
 
   window.Store = { me, usernameTaken, signup, hasRequiredConsents, signupBirthError, login, logout, updateProfile, cancelPending, changePassword, withdraw, resetAll, isAdmin, setAdmin, pendingList, resolvePending,
     SENS, SENS_LABEL, allPosts, getPost, canSeePost, setPostHidden, hiddenPosts, appeals, pendingAppeal, submitAppeal, resolveAppeal, activeBan, writeError, sanctionUser, liftSanction, verifyPassword, commentHref, savePost, deletePost, addView, myPosts, isMine, commentsOf, commentCount, addComment, deleteComment, sanitize, resizeImage, usageKB, today };
-  Object.assign(window.Store, { adminLogs, canReadPost, prayerMessage, setPostPinned, visitBoard, isNewPost, matchesSearch, events, eventError, saveEvent, deleteEvent });
+  Object.assign(window.Store, { adminLogs, canReadPost, prayerMessage, setPostPinned, visitBoard, isNewPost, matchesSearch, events, eventError, saveEvent, deleteEvent,
+    canEditEventDept, eventDeptChoices, canAddEvent, eventDeptName, eventView, eventViewDefault, setEventView, visibleEvents });
   /* v3-A 회원 확장 내보내기 (A 채팅 구역) */
   Object.assign(window.Store, { userCard, profileOf, postsOfUser, statusOf, privOf, setPrivacy, PRIV_FIELDS, PRIV_LABEL, PRIV_DEFAULT, GROUP_NAMES, EDU, PARISHES, parishName, groupName, groupText,
     leaderIds, setLeader, leaderOf, isLeader, affilQueue, resolveAffil, signupList, resolveSignup, prefs, setPref, allMembers });
@@ -657,4 +708,77 @@
   const api = { NOTIF_TYPES, notify, myNotifs, unreadCount, readNotif, readAllNotifs, notifPrefs, setNotifPref, myComments, report, reports, resolveReport, deleteReport };
   if (!window.Store.userCard) api.userCard = cardFallback;
   Object.assign(window.Store, api);
+
+  /* ---------- v8 부서 ---------- (A 담당) */
+  // 부서 관리: 관리자 모드이거나 그 부서 대표. 제재 중이면 불가.
+  const canManageDept = d => !!d && !!me() && !activeBan() && (isAdmin() || leaderIds('group', d).includes(me().id));
+  K.depts = 'pdh_depts';                                   // { <id>: { banner, avatar, intro } } — resetAll·usageKB에도 포함
+  const DEPT_LIST = () => (typeof DEPTS !== 'undefined' && Array.isArray(DEPTS)) ? DEPTS : [];
+  const deptInfo = id => DEPT_LIST().find(d => d.id === id) || null;
+  /* 부서 정보 = 기본값(DEPTS) + 관리자가 바꾼 값 */
+  function dept(id) {
+    const base = deptInfo(id); if (!base) return null;
+    const c = read(K.depts, {})[id] || {};
+    return Object.assign({}, base, { banner: c.banner || base.banner || 'img/hero-interior.jpg', avatar: c.avatar || '', intro: c.intro || base.intro || '', board: 'dept-' + id,
+      custom: { banner: !!c.banner, avatar: !!c.avatar, intro: !!c.intro } });
+  }
+  // 부서 대표도 부서 관리를 하므로, 관리자 모드가 아니어도 관리 기록에 남긴다.
+  function logDept(target, detail) {
+    const m = me(); if (!m) return;
+    const list = read(K.adminlog, []);
+    list.push({ at: Date.now(), by: m.id, byName: m.name + (isAdmin() ? '' : ' (부서 대표)'), type: 'other', target: String(target || ''), detail: String(detail || '') });
+    write(K.adminlog, list.slice(-500));
+  }
+  const DEPT_FIELD = { banner: '배너 사진', avatar: '대표 이미지', intro: '소개 글' };
+  /* patch: { banner?, avatar?, intro? } — 빈 문자열이면 기본값으로 되돌림 */
+  function saveDept(id, patch) {
+    const base = deptInfo(id); if (!base) return { ok: false, error: '없는 부서입니다.' };
+    if (!canManageDept(id)) return { ok: false, error: '이 부서의 관리자만 바꿀 수 있습니다.' };
+    const all = read(K.depts, {}), c = Object.assign({}, all[id]), changed = [];
+    for (const k of Object.keys(DEPT_FIELD)) {
+      if (!patch || !(k in patch)) continue;
+      const v = String(patch[k] || '').trim();
+      if (k === 'intro' && v.length > 1000) return { ok: false, error: '소개 글은 1000자 이내로 써 주세요.' };
+      if (k !== 'intro' && v && !IMG_OK.test(v)) return { ok: false, error: '사진 파일만 올릴 수 있습니다.' };
+      if ((c[k] || '') === v) continue;
+      if (v) c[k] = v; else delete c[k];
+      changed.push(DEPT_FIELD[k] + (v ? ' 변경' : ' 기본으로'));
+    }
+    if (!changed.length) return { ok: true, changed };
+    if (Object.keys(c).length) all[id] = c; else delete all[id];
+    if (!write(K.depts, all)) return { ok: false, error: '저장 공간이 부족해 저장하지 못했습니다. 더 작은 사진을 고르거나, 예전 글의 사진을 지운 뒤 다시 해 주세요.' };
+    logDept(base.name, '부서 페이지 · ' + changed.join(', '));
+    return { ok: true, changed };
+  }
+  const resetDept = id => saveDept(id, { banner: '', avatar: '', intro: '' });
+
+  /* 포토앨범 자동 등록: 부서 게시판 글에 사진이 1장 이상 있으면 그 글이 곧 앨범.
+     글을 지우거나 숨기면 빠지고, 글 속 사진이 바뀌면 같이 바뀐다(따로 저장하지 않고 매번 글에서 만든다). */
+  const imgSrcs = html => { const out = [], re = /<img\b[^>]*?\ssrc="([^"]+)"/gi; let m; while ((m = re.exec(String(html || '')))) out.push(m[1].replace(/&amp;/g, '&')); return out; };
+  function deptAlbums(d) {
+    const list = [];
+    DEPT_LIST().forEach((dp, di) => {
+      if (d && dp.id !== d) return;
+      const b = 'dept-' + dp.id;
+      rawPosts().filter(p => p.board === b && !p.hidden && canReadPost(p)).forEach(p => {
+        const photos = imgSrcs(p.html); if (!photos.length) return;
+        list.push({ key: 'p:' + b + ':' + p.id, dept: dp.id, deptName: dp.name, board: b, postId: p.id, title: p.title, date: p.date, at: p.at || 0, photos, cover: photos[0] });
+      });
+      if (activeBan()) return;
+      boardPosts(b).forEach(p => {                       // 시안 샘플 글: 글 보기 화면과 같은 사진 3장
+        if (!p.hasPhoto) return;
+        const photos = PHOTOS.slice(1, 4);
+        list.push({ key: 'p:' + b + ':' + p.id, dept: dp.id, deptName: dp.name, board: b, postId: String(p.id), title: p.title, date: p.date, at: dateAt(p.date), photos, cover: photos[(p.id + di) % photos.length], sample: true });
+      });
+    });
+    return list.sort((x, y) => y.date.localeCompare(x.date) || y.at - x.at);
+  }
+  /* 교회 포토앨범: 교회 앨범(ALBUMS) + 모든 부서 앨범. f = 'all' | 'church' | 부서 id */
+  function allAlbums(f) {
+    const church = ALBUMS.map(a => ({ key: String(a.id), id: a.id, dept: '', deptName: '', title: a.title, date: a.date, at: dateAt(a.date), photos: a.photos, cover: a.photos[0] }));
+    const list = !f || f === 'all' ? church.concat(deptAlbums()) : f === 'church' ? church : deptInfo(f) ? deptAlbums(f) : [];
+    return list.sort((x, y) => y.date.localeCompare(x.date) || y.at - x.at);
+  }
+  const deptAlbum = key => deptAlbums().find(a => a.key === key) || null;
+  Object.assign(window.Store, { canManageDept, dept, saveDept, resetDept, deptAlbums, deptAlbum, allAlbums });
 })();

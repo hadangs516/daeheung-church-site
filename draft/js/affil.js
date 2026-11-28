@@ -103,7 +103,7 @@
   /* ---------- 화면 만들기 ---------- */
   var ic = function (n) { return '<span class="ms af-ic" aria-hidden="true">' + n + '</span>'; };
   var big = function (act, v, icon, t, sub) {
-    return '<button type="button" class="af-big" data-af="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : '') + '>' + ic(icon) +
+    return '<button type="button" class="af-big" data-af="' + act + '"' + (v != null ? ' data-v="' + esc(v) + '"' : '') + '>' +
       '<span class="af-big-t"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + ic('chevron_right').replace('af-ic', 'af-ic af-go') + '</button>';
   };
   var yn = function (yes, no, yesT, noT) {

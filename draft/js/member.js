@@ -10,10 +10,11 @@
   const safeNext = n => /^[\w-]+\.html(\?[\w=&%.\-]*)?$/.test(n || '') ? n : 'home.html';
   const QUOTA_MSG = '저장 공간이 가득 찼습니다. 사진을 줄이거나 예전 글을 지운 뒤 다시 저장해 주세요.';
 
-  const trial = extra => `<div class="trial-box" role="note"><span class="ms">science</span><div><b>시험용 — 실제 비밀번호를 쓰지 마세요.</b><p>이 계정과 글은 이 브라우저에만 저장됩니다. ${extra || ''}</p></div></div>`;
+  const trial = extra => `<div class="trial-box" role="note"><div><b>시험용 — 실제 비밀번호를 쓰지 마세요.</b><p>이 계정과 글은 이 브라우저에만 저장됩니다. ${extra || ''}</p></div></div>`;
   const pwf = (name, ac, meter) => `<span class="pw-wrap"><input name="${name}" type="password" autocomplete="${ac}"${meter ? ' data-oninput="pw-meter"' : ''}><button type="button" class="pw-eye" data-action="pw-toggle" aria-label="비밀번호 보기"><span class="ms">visibility</span></button></span>${meter ? '<div class="pw-meter" data-lv="0" aria-live="polite"><span class="pw-bars"><i></i><i></i><i></i></span><b></b></div>' : ''}`;
   const field = (label, input, key, hint, div) => `<div class="fld">${div ? `<div role="group"><span class="fld-l">${label}</span>${input}</div>` : `<label><span class="fld-l">${label}</span>${input}</label>`}${hint ? `<p class="fld-h">${hint}</p>` : ''}<p class="field-err" data-err="${key}" role="alert"></p></div>`;
-  const avatar = u => `<span class="avatar-m">${u && u.photo ? `<img src="${u.photo}" alt="">` : '<span class="ms">person</span>'}</span>`;
+  const ini = n => { n = String(n || '').trim(); return n && !/^[○]+$/.test(n) ? [...n][0] : ''; };
+  const avatar = u => `<span class="avatar-m">${u && u.photo ? `<img src="${u.photo}" alt="">` : ini(u && u.name)}</span>`;
   const rankOpts = sel => RANKS.map(r => `<option${r === sel ? ' selected' : ''}>${r}</option>`).join('');
 
   function setErr(form, key, msg) {
@@ -36,7 +37,7 @@
         <button class="btn block" type="submit">로그인</button>
       </form>
       <div class="mb-links"><a href="join.html${location.search}">회원가입</a><button type="button" data-action="soon">비밀번호 찾기</button></div>
-      <p class="mb-guest"><span class="ms">info</span>로그인하지 않아도 지금은 글쓰기와 댓글을 쓸 수 있습니다. 이때 작성자는 “게스트”로 표시됩니다.</p></div>`;
+      <p class="mb-guest">로그인하지 않아도 지금은 글쓰기와 댓글을 쓸 수 있습니다. 이때 작성자는 “게스트”로 표시됩니다.</p></div>`;
   }
   Actions.login = async form => {
     clearErr(form);
@@ -91,7 +92,7 @@
   /* 소속: 선택 창(Affil.open)에서 고른 결과를 칩으로 보여 줌. 상태는 요소의 data-sel 에 JSON 으로 담는다 */
   const affBlock = (sel, orig) => `<div class="fld"><span class="fld-l">소속 <i class="opt">(선택 · 없으면 그대로 두세요)</i></span>
       <div class="aff" data-aff data-sel="${esc(JSON.stringify(sel.map(g => ({ id: g.id, role: g.role }))))}" data-orig="${esc(JSON.stringify(orig || []))}"><div class="aff-chips"></div>
-        <button type="button" class="btn line" data-action="aff-open"><span class="ms">groups</span>소속 선택</button></div>
+        <button type="button" class="btn line" data-action="aff-open">소속 선택</button></div>
       <p class="fld-h">교육부서·청년부·전도회·찬양대 등. 부서 대표님이 확인하면 승인됩니다.</p></div>`;
   function affDraw(box) {
     const sel = JSON.parse(box.dataset.sel || '[]'), orig = JSON.parse(box.dataset.orig || '[]');
@@ -231,8 +232,8 @@
   }
   const badgeHtml = u => {
     const st = Store.statusOf(u);
-    if (st === 'rejected') return '<em class="badge hold"><span class="ms">info</span>승인 확인 중</em>';
-    return (st === 'pending' || u.pending) ? '<em class="badge wait"><span class="ms">hourglass_top</span>승인 대기 중</em>' : '<em class="badge ok"><span class="ms">verified</span>승인됨</em>';
+    if (st === 'rejected') return '<em class="badge hold">승인 확인 중</em>';
+    return (st === 'pending' || u.pending) ? '<em class="badge wait">승인 대기 중</em>' : '<em class="badge ok">승인됨</em>';
   };
   const dotDate = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()); };
   const dotTime = t => { const d = new Date(t), p = n => String(n).padStart(2, '0'); return dotDate(t) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
@@ -251,7 +252,7 @@
       <aside class="mp-side"><div class="mp-me">${avatar(u)}<div class="mp-me-t"><b>${esc(u.name)}</b><span>${esc(u.rank)}${aff.length ? ' · ' + esc(aff.join(' · ')) : ''}</span>${badgeHtml(u)}</div></div></aside>
       <section class="mp-main">${TAB === 'settings' ? '' : `<div class="tabs" role="tablist">${tabs.map(t => `<a href="#${t[0]}" role="tab" data-action="mp-tab" data-tab="${t[0]}"${t[0] === TAB ? ' class="on" aria-selected="true"' : ''}>${t[1]}</a>`).join('')}</div>`}
         <div class="mp-panel" data-panel="${TAB}">${panel(u)}</div></section>
-      <aside class="mp-test" aria-label="시험용 도구"><p class="mp-test-t"><span class="ms">science</span>시험용 도구</p>
+      <aside class="mp-test" aria-label="시험용 도구"><p class="mp-test-t">시험용 도구</p>
         <label class="switch"><input type="checkbox" role="switch" data-action="admin-toggle"${admin ? ' checked' : ''}><span class="sw"></span><span class="sw-t">시험용 관리자 모드</span></label>
         <p class="sw-h">켜면 공지 글쓰기, 익명 글 작성자 확인, 가입·정보 변경 승인, 부서 대표 지정, 신고 확인을 해볼 수 있습니다.</p></aside></div>`;
     affInit(C);
@@ -265,8 +266,8 @@
     if (TAB === 'settings') return panelSettings(u);
     /* 내 정보 (보기 화면) */
     const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-    const notice = (Store.statusOf(u) === 'pending' ? `<div class="pend-box"><div><b><span class="ms">hourglass_top</span>가입 승인 대기 중</b><p>관리자가 확인하면 승인됩니다. 그 전에도 홈페이지는 그대로 이용하실 수 있습니다.</p></div></div>`
-      : Store.statusOf(u) === 'rejected' ? `<div class="pend-box"><div><b><span class="ms">info</span>가입 승인이 아직 되지 않았어요</b><p>교회 사무실에 문의해 주세요.</p></div></div>` : '') + pendBox(u);
+    const notice = (Store.statusOf(u) === 'pending' ? `<div class="pend-box"><div><b>가입 승인 대기 중</b><p>관리자가 확인하면 승인됩니다. 그 전에도 홈페이지는 그대로 이용하실 수 있습니다.</p></div></div>`
+      : Store.statusOf(u) === 'rejected' ? `<div class="pend-box"><div><b>가입 승인이 아직 되지 않았어요</b><p>교회 사무실에 문의해 주세요.</p></div></div>` : '') + pendBox(u);
     return `${Store.writeError() ? `<p class="note-box ban-notice" role="alert">${esc(Store.writeError())}</p>` : ''}${notice}<div class="mp-view"><div class="mp-photo">${avatar(u)}<div class="mp-v-id"><b class="mp-v-name">${esc(u.name)}</b><span class="mp-v-rank">${esc(u.rank)}</span>
         <a class="mp-prof" href="profile.html?u=${u.id}">내 프로필 보기<span class="ms">chevron_right</span></a></div>
         <div class="mp-v-btns"><button type="button" class="mp-gear" data-action="mp-tab" data-tab="settings" aria-label="설정"><span class="ms" aria-hidden="true">settings</span></button></div></div>
@@ -276,7 +277,7 @@
   function pendBox(u) {
     if (!u.pending) return '';
     const rows = Store.SENS.filter(k => k in u.pending).map(k => `<li><b>${Store.SENS_LABEL[k]}</b> ${esc(u[k] || '(없음)')} <span class="ms">arrow_forward</span> ${esc(u.pending[k] || '(없음)')}</li>`).join('');
-    return `<div class="pend-box"><div><b><span class="ms">hourglass_top</span>승인 대기 중</b><p>교회에서 승인하기 전까지는 이전 정보가 표시됩니다.</p><ul>${rows}</ul></div><button type="button" class="btn sm line" data-action="pending-cancel">요청 취소</button></div>`;
+    return `<div class="pend-box"><div><b>승인 대기 중</b><p>교회에서 승인하기 전까지는 이전 정보가 표시됩니다.</p><ul>${rows}</ul></div><button type="button" class="btn sm line" data-action="pending-cancel">요청 취소</button></div>`;
   }
 
   /* ---------- 내 활동: 내가 쓴 글·댓글·답글 (최신순) ---------- */
@@ -299,11 +300,11 @@
   /* ---------- 내 정보 수정 ---------- */
   function panelProfile(u) {
     const p = u.pending || {}, val = k => (k in p ? p[k] : u[k]);
-    const need = '<span class="need-ok"><span class="ms">verified_user</span>변경 시 교회 승인 필요</span>';
-    const wait = k => k in p ? `<p class="fld-w"><span class="ms">hourglass_top</span>승인 대기 중 · 지금 표시되는 정보: ${esc(u[k] || '(없음)')}</p>` : '';
+    const need = '<span class="need-ok">변경 시 교회 승인 필요</span>';
+    const wait = k => k in p ? `<p class="fld-w">승인 대기 중 · 지금 표시되는 정보: ${esc(u[k] || '(없음)')}</p>` : '';
     return `${pendBox(u)}<form class="mb-form wide" data-action="profile-save" novalidate>
         <div class="mp-photo">${avatar(u)}<div><p class="fld-l">프로필 사진 <i class="opt">바로 반영</i></p>
-          <button type="button" class="btn sm line" data-action="photo-pick"><span class="ms">photo_camera</span>사진 변경</button>
+          <button type="button" class="btn sm line" data-action="photo-pick">사진 변경</button>
           ${u.photo ? '<button type="button" class="btn sm line" data-action="photo-clear">삭제</button>' : ''}
           <input type="file" accept="image/*" hidden data-action="photo-file"></div></div>
         ${bioField('바로 반영', u.bio)}
@@ -329,8 +330,8 @@
   function settingsIndex() {
     const icon = name => `<span class="ms" aria-hidden="true">${name}</span>`;
     const arrow = icon('chevron_right');
-    const category = (key, symbol) => `<button type="button" class="set-row${key === 'leave' ? ' danger-t' : ''}" data-action="set-sub" data-k="${key}">${icon(symbol)}<span>${settingsTitles[key]}</span>${arrow}</button>`;
-    const link = (url, label, symbol) => `<a class="set-row" href="${url}">${icon(symbol)}<span>${label}</span>${arrow}</a>`;
+    const category = (key, symbol) => `<button type="button" class="set-row${key === 'leave' ? ' danger-t' : ''}" data-action="set-sub" data-k="${key}"><span>${settingsTitles[key]}</span>${arrow}</button>`;
+    const link = (url, label, symbol) => `<a class="set-row" href="${url}"><span>${label}</span>${arrow}</a>`;
     const section = (title, rows) => `<section class="set-group"><h4>${title}</h4>${rows}</section>`;
     return back + '<h3 class="mp-h">설정</h3>' +
       section('계정', category('profile', 'manage_accounts') + category('password', 'lock')) +
@@ -338,8 +339,8 @@
       section('알림', category('notif', 'notifications')) +
       section('화면', category('view', 'display_settings')) +
       section('기타', link('privacy.html', '개인정보 처리방침', 'policy') + link('terms.html', '이용약관', 'description') +
-        `<div class="set-row">${icon('info')}<span>앱 버전</span><small>v${APP_VERSION}</small></div>
-         <button type="button" class="set-row" data-action="logout">${icon('logout')}<span>로그아웃</span>${arrow}</button>` + category('leave', 'person_remove'));
+        `<div class="set-row"><span>앱 버전</span><small>v${APP_VERSION}</small></div>
+         <button type="button" class="set-row" data-action="logout"><span>로그아웃</span>${arrow}</button>` + category('leave', 'person_remove'));
   }
   function panelSettings(u) {
     if (!SUB) return settingsIndex();
@@ -353,7 +354,7 @@
         <p class="fld-h" style="margin-top:14px">“전체 공개”는 로그인하지 않은 분도 볼 수 있습니다. <a class="mp-prof" href="profile.html?u=${u.id}">내 프로필 미리 보기<span class="ms">chevron_right</span></a></p>`;
     } else if (SUB === 'notif') {
       const pf = Store.notifPrefs ? Store.notifPrefs() : {}, hist = Store.myNotifs ? Store.myNotifs() : [];
-      h = `<p class="note-box"><span class="ms">info</span>알림은 휴대폰으로 울리지 않습니다. 홈페이지에 들어오면 위쪽 종(알림함)에 쌓여서 보입니다.</p><p class="set-lead">받고 싶은 알림만 켜 두세요. 종류별로 끄고 켤 수 있습니다.</p><ul class="set-list sw-list">${(Store.NOTIF_TYPES || []).filter(t => !t.adminOnly || Store.isAdmin()).map(t => `<li><div><b>${t.label}</b><p>${t.desc}</p></div>
+      h = `<p class="note-box">알림은 휴대폰으로 울리지 않습니다. 홈페이지에 들어오면 위쪽 종(알림함)에 쌓여서 보입니다.</p><p class="set-lead">받고 싶은 알림만 켜 두세요. 종류별로 끄고 켤 수 있습니다.</p><ul class="set-list sw-list">${(Store.NOTIF_TYPES || []).filter(t => !t.adminOnly || Store.isAdmin()).map(t => `<li><div><b>${t.label}</b><p>${t.desc}</p></div>
           <label class="switch"><input type="checkbox" role="switch" data-action="notif-pref" data-type="${t.id}"${pf[t.id] !== false ? ' checked' : ''} aria-label="${t.label} 알림"><span class="sw"></span></label></li>`).join('')}</ul>
         <h4 class="set-h">알림 기록 <span class="muted">(알림함에서 지워져도 여기에 남습니다)</span></h4>
         ${hist.length ? `<ul class="nh-list">${hist.slice(0, 80).map(n => `<li class="${n.read ? '' : 'unread'}"><a href="${esc(n.link || '#')}" data-action="nh-go" data-id="${n.id}"><span class="nh-t">${esc(n.text)}</span><span class="nh-d">${dotTime(n.at)}${n.read ? '' : ' · 안 읽음'}</span></a></li>`).join('')}</ul>` : '<p class="empty" style="padding:36px 0">아직 받은 알림이 없습니다.</p>'}`;
@@ -385,7 +386,7 @@
     const count = { signup: admin ? Store.signupList().length : 0, profile: admin ? Store.pendingList().length : 0, affil: Store.affilQueue().length,
       reports: admin ? Store.reports().filter(r => !r.done).length : 0, appeals: admin ? Store.appeals().filter(a => a.status === 'pending').length : 0 };
     if (!SUB || !allowed(SUB)) {
-      const row = (key, icon) => allowed(key) ? `<a class="set-row admin-row" href="#admin/${key}"><span class="ms" aria-hidden="true">${icon}</span><span>${adminTitles[key]}</span>${count[key] ? `<b class="admin-count" aria-label="대기 ${count[key]}건">${count[key]}</b>` : ''}<span class="ms" aria-hidden="true">chevron_right</span></a>` : '';
+      const row = (key, icon) => allowed(key) ? `<a class="set-row admin-row" href="#admin/${key}"><span>${adminTitles[key]}</span>${count[key] ? `<b class="admin-count" aria-label="대기 ${count[key]}건">${count[key]}</b>` : ''}<span class="ms" aria-hidden="true">chevron_right</span></a>` : '';
       const section = (title, body) => body ? `<section class="set-group"><h4>${title}</h4>${body}</section>` : '';
       return back + '<h3 class="mp-h">관리</h3>' + section('승인', row('signup', 'person_add') + row('profile', 'manage_accounts') + row('affil', 'groups')) +
         section('게시물', row('reports', 'flag') + row('appeals', 'gavel') + row('hidden', 'visibility_off')) + section('회원', row('members', 'people') + row('leaders', 'supervisor_account')) + section('기록', row('log', 'history'));
@@ -545,17 +546,17 @@
   function profile(C) {
     const id = Q.get('u'), p = id && Store.profileOf(id);
     document.title = (p ? p.name + '님' : '프로필') + ' | ' + CHURCH.name;
-    if (!p) { C.innerHTML = '<div class="mb-card"><p class="empty" style="padding:48px 0"><span class="ms big">person_off</span><br>찾을 수 없는 회원입니다.</p><div class="btn-row center" style="margin-top:0"><a class="btn line" href="home.html">홈으로</a></div></div>'; return; }
+    if (!p) { C.innerHTML = '<div class="mb-card"><p class="empty" style="padding:48px 0">찾을 수 없는 회원입니다.</p><div class="btn-row center" style="margin-top:0"><a class="btn line" href="home.html">홈으로</a></div></div>'; return; }
     const F = p.fields, row = (l, v) => v ? `<div><dt>${l}</dt><dd>${v}</dd></div>` : '';
     const chips = a => (Array.isArray(a) ? a : [a]).map(t => `<span class="chip${t.includes('승인 대기') ? ' wait' : t.includes('승인 안 됨') ? ' no' : ''}">${esc(t)}</span>`).join('');
     const posts = p.demo ? [] : Store.postsOfUser(p.id);
     const sub = [F.position, ...(Array.isArray(F.groups) ? F.groups : [])].filter(Boolean).join(' · ');
-    C.innerHTML = `<div class="pf"><section class="pf-card"><span class="avatar-m pf-av">${p.avatar ? `<img src="${p.avatar}" alt="">` : '<span class="ms">person</span>'}</span>
+    C.innerHTML = `<div class="pf"><section class="pf-card"><span class="avatar-m pf-av">${p.avatar ? `<img src="${p.avatar}" alt="">` : ini(p.name)}</span>
         <div class="pf-id"><h2>${esc(p.name)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
-        ${p.self ? '<a class="btn sm line pf-edit" href="mypage.html#settings/privacy"><span class="ms">visibility</span>공개 범위 바꾸기</a>' : ''}
+        ${p.self ? '<a class="btn sm line pf-edit" href="mypage.html#settings/privacy">공개 범위 바꾸기</a>' : ''}
         ${F.bio ? `<p class="pf-bio">${esc(F.bio).replace(/\n/g, '<br>')}</p>` : ''}
         <dl class="info mp-dl pf-dl">${row('직분', 'position' in F ? esc(F.position) : '')}${row('소속', 'groups' in F ? chips(F.groups) : '')}${row('교구', 'parish' in F ? chips(F.parish) : '')}${row('생년월일', 'birth' in F ? fmtBirth(F.birth) : '')}${row('연락처', 'phone' in F ? esc(F.phone) : '')}</dl>
-        ${p.self ? '<p class="fld-h pf-note"><span class="ms">info</span>내가 보는 화면이라 모든 정보가 보입니다. 다른 분에게는 공개 범위에 맞춰 보입니다.</p>' : (!Store.me() && p.needLogin) ? '<p class="fld-h pf-note"><span class="ms">lock</span>로그인하면 더 많은 정보를 볼 수 있어요.</p>' : ''}</section>
+        ${p.self ? '<p class="fld-h pf-note">내가 보는 화면이라 모든 정보가 보입니다. 다른 분에게는 공개 범위에 맞춰 보입니다.</p>' : (!Store.me() && p.needLogin) ? '<p class="fld-h pf-note">로그인하면 더 많은 정보를 볼 수 있어요.</p>' : ''}</section>
       <section class="pf-posts"><h3 class="mp-h">쓴 글 <b>${posts.length}</b></h3>${posts.length ? `<ul class="my-list">${posts.map(x => `<li><div><span class="my-b">${esc((BOARDS[x.board] || {}).title || x.board)}</span><a href="board-view.html?b=${x.board}&id=${x.id}">${esc(x.title)}${UI.hiddenBadge(x)}</a><span class="my-d">${x.date}</span></div></li>`).join('')}</ul>` : '<p class="empty" style="padding:44px 0">아직 쓴 글이 없습니다.</p>'}</section></div>`;
   }
   /* profile.html 은 site.js 의 틀 목록에 없어도 열리도록, 필요하면 틀을 직접 만든다 */
@@ -573,7 +574,7 @@
   function write(C, board, editId) {
     const B = BOARDS[board], rule = WRITE_RULE[board] || 'none', m = Store.me();
     const back = 'board.html?b=' + board;
-    const stop = (icon, msg, extra) => { C.innerHTML = `<div class="mb-card"><p class="empty" style="padding:40px 0"><span class="ms big">${icon}</span><br>${msg}</p>${extra || ''}<div class="btn-row center" style="margin-top:8px"><a class="btn line" href="${back}">목록으로</a></div></div>`; };
+    const stop = (icon, msg, extra) => { C.innerHTML = `<div class="mb-card"><p class="empty" style="padding:40px 0">${msg}</p>${extra || ''}<div class="btn-row center" style="margin-top:8px"><a class="btn line" href="${back}">목록으로</a></div></div>`; };
     if (Store.writeError()) return stop('block', esc(Store.writeError()));
     if (!B || rule === 'none') return stop('block', '이 게시판에는 글쓰기가 없습니다.');
     if (rule === 'admin' && !Store.isAdmin()) return stop('lock', '이 게시판은 교회에서만 글을 올릴 수 있습니다.', '<p class="fld-h" style="text-align:center">시험 중에는 마이페이지에서 “시험용 관리자 모드”를 켜면 쓸 수 있습니다.</p><div class="btn-row center" style="margin-top:12px"><a class="btn" href="mypage.html">마이페이지로</a></div>');
@@ -581,7 +582,7 @@
     if (editId) { post = Store.getPost(editId); if (!post || post.board !== board || !Store.isMine(post.owner)) return stop('search_off', '수정할 수 있는 글이 아닙니다.'); }
     const who = m ? esc(m.name) : '게스트';
     C.innerHTML = `<form class="wr" data-action="post-save" data-board="${board}" data-edit="${post ? post.id : ''}" novalidate>
-      <p class="wr-as"><span class="ms">edit_note</span>${B.title} · 작성자 <b>${who}</b>${m ? '' : ' <i class="opt">(로그인하지 않아 게스트로 표시됩니다)</i>'}</p>
+      <p class="wr-as">${B.title} · 작성자 <b>${who}</b>${m ? '' : ' <i class="opt">(로그인하지 않아 게스트로 표시됩니다)</i>'}</p>
       <input class="wr-title" name="title" maxlength="100" placeholder="제목을 입력하세요" value="${post ? esc(post.title) : ''}" aria-label="제목">
       ${B.anon ? `<div class="wr-anon" role="radiogroup" aria-label="작성자 표시"><span>작성자 표시</span><label><input type="radio" name="nm" value="real"${post && post.anon ? '' : ' checked'}> 이름 공개 (${who})</label><label><input type="radio" name="nm" value="anon"${post && post.anon ? ' checked' : ''}> 익명</label></div>` : ''}
       ${board === 'prayer' ? `<fieldset class="wr-audience"><legend>공개 범위 (필수)</legend>${[['all', '모든 사람에게'], ['approved', '승인된 회원에게만'], ['staff', '교역자에게만']].map(([value, label]) => `<label><input type="radio" name="audience" value="${value}" required${(post?.audience || 'all') === value ? ' checked' : ''}${!m && value !== 'all' ? ' disabled' : ''}> ${label}</label>`).join('')}${!m ? '<p class="fld-h">로그인하면 선택할 수 있어요</p>' : ''}<p class="fld-h">댓글도 글과 같은 범위로 공개됩니다. 작성자와 관리자는 항상 볼 수 있습니다.</p></fieldset>` : ''}
@@ -597,12 +598,23 @@
         </div>
         <div class="ed" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문" data-placeholder="내용을 입력하세요. 사진은 한 줄에 한 장씩 크게 들어갑니다."></div>
       </div>
-      <p class="wr-hint"><span class="ms">info</span>사진은 긴 변 1200px 정도로 줄여 저장됩니다. 붙여넣으면 글자 모양은 지워지고 글자만 들어갑니다. <span data-usage></span></p>
+      <p class="wr-hint">사진은 긴 변 1200px 정도로 줄여 저장됩니다. 붙여넣으면 글자 모양은 지워지고 글자만 들어갑니다. <span data-usage></span></p>
       <p class="field-err" data-err="form" role="alert"></p>
       <div class="btn-row end"><a class="btn line" href="${post ? 'board-view.html?b=' + board + '&id=' + post.id : back}">취소</a><button class="btn" type="submit">${post ? '수정 완료' : '등록'}</button></div></form>`;
     const ed = $('#ed'); if (post) ed.innerHTML = Store.sanitize(post.html);
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
     initEditor(ed); usage();
+    if (!post && Q.get('photo') === '1') photoFirst(C, B);   // v8 부서 "사진 올리기"
+  }
+  /* v8: write.html?…&photo=1 — 사진 고르기를 바로 연다. 브라우저가 막는 경우를 위해 사진 버튼 강조 + 안내도 함께 */
+  function photoFirst(C, B) {
+    const btn = C.querySelector('.tb-img'), input = C.querySelector('[data-action="img-file"]'), wrap = C.querySelector('.ed-wrap');
+    if (!btn || !input) return;
+    btn.style.boxShadow = '0 0 0 3px var(--navy)'; btn.style.borderRadius = '8px';
+    btn.addEventListener('click', () => { btn.style.boxShadow = ''; }, { once: true });
+    if (wrap) wrap.insertAdjacentHTML('beforebegin', `<p class="note-box" role="status" data-photo-hint style="margin:0 0 12px"><span>위의 <b>‘사진’</b> 버튼을 눌러 사진을 고르세요.${B && B.dept ? ' 사진이 든 글은 부서 앨범에 자동으로 모입니다.' : ''}</span></p>`);
+    const ua = navigator.userActivation;
+    if (!ua || ua.isActive) { try { input.click(); } catch (e) {} }
   }
   const usage = () => { const s = $('[data-usage]'); if (s) s.textContent = '저장 공간 약 ' + Store.usageKB().toLocaleString() + 'KB / 5,000KB 사용 중.'; };
 
@@ -684,7 +696,7 @@
         <div class="cmt-top">${nmH}${c.mine ? '<em class="me">내 댓글</em>' : ''}<time title="${c.at ? UI.abs(c.at) : c.date}">${c.at ? UI.rel(c.at) : c.date}</time>
           <button type="button" class="cmt-more" data-action="cmt-more" data-id="${c.id}" data-del="${(c.mine || admin) && !c.fake ? 1 : ''}" aria-label="댓글 메뉴" aria-haspopup="menu" aria-expanded="false"><span class="ms">more_vert</span></button></div>
         <p class="cmt-text">${esc(c.text).replace(/\n/g, '<br>')}</p>
-        <button type="button" class="cmt-re-btn" data-action="cmt-reply" data-id="${c.id}"><span class="ms">subdirectory_arrow_right</span>답글</button></div></div>`;
+        <button type="button" class="cmt-re-btn" data-action="cmt-reply" data-id="${c.id}">답글</button></div></div>`;
     };
     const tops = list.filter(c => !c.parent), kids = id => list.filter(c => c.parent === id);
     root.innerHTML = `<section class="cmt-box" aria-label="댓글"><h3 class="cmt-h">댓글 <b>${list.length}</b></h3>
@@ -696,7 +708,7 @@
   function cmtForm(m, anonOk, parent) {
     if (Store.writeError()) return `<p class="note-box ban-notice" role="note">${esc(Store.writeError())}</p>`;
     return `<form class="cmt-form${parent ? ' reply' : ''}" data-action="cmt-add"${parent ? ` data-parent="${parent}"` : ''} novalidate>
-        <p class="cmt-as"><span class="ms">person</span>${m ? esc(m.name) + '(으)로 작성' : '로그인하지 않아 “게스트”로 작성됩니다'}</p>
+        <p class="cmt-as">${m ? esc(m.name) + '(으)로 작성' : '로그인하지 않아 “게스트”로 작성됩니다'}</p>
         ${anonOk ? `<div class="wr-anon"><label><input type="radio" name="nm" value="real" checked> 이름 공개</label><label><input type="radio" name="nm" value="anon"> 익명</label></div>` : ''}
         <textarea name="text" rows="${parent ? 2 : 3}" maxlength="500" placeholder="${parent ? '답글을 입력하세요' : '댓글을 입력하세요'}" aria-label="${parent ? '답글' : '댓글'}"></textarea>
         <p class="field-err" data-err="text" role="alert"></p>
