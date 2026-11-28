@@ -90,10 +90,12 @@
   };
   const BIRTH_ERR = '생년월일을 숫자로 입력해 주세요. (예: 1951년 4월 1일)';
   /* 소속: 선택 창(Affil.open)에서 고른 결과를 칩으로 보여 줌. 상태는 요소의 data-sel 에 JSON 으로 담는다 */
-  const affBlock = (sel, orig) => `<div class="fld"><span class="fld-l">소속 <i class="opt">(선택 · 없으면 그대로 두세요)</i></span>
+  const NEED_GROUP = '<span class="need-ok">변경 시 부서 대표 승인 필요</span>', NEED_PARISH = '<span class="need-ok">변경 시 교구 대표 승인 필요</span>';
+  /* edit=true(내 정보 수정): 소속 이름표 옆에 승인 배지와 바꿀 때의 설명을 보여 준다. 가입 화면은 그대로 */
+  const affBlock = (sel, orig, edit) => `<div class="fld"><span class="fld-l">소속 <i class="opt">(선택 · 없으면 그대로 두세요)</i>${edit ? ' ' + NEED_GROUP : ''}</span>
       <div class="aff" data-aff data-sel="${esc(JSON.stringify(sel.map(g => ({ id: g.id, role: g.role }))))}" data-orig="${esc(JSON.stringify(orig || []))}"><div class="aff-chips"></div>
         <button type="button" class="btn line" data-action="aff-open">소속 선택</button></div>
-      <p class="fld-h">교육부서·청년부·전도회·찬양대 등. 부서 대표님이 확인하면 승인됩니다.</p></div>`;
+      <p class="fld-h">${edit ? '소속을 새로 고르면 그 부서 대표님의 승인이 필요합니다. 승인 전에는 “승인 대기”로 보입니다.' : '교육부서·청년부·전도회·찬양대 등. 부서 대표님이 확인하면 승인됩니다.'}</p></div>`;
   function affDraw(box) {
     const sel = JSON.parse(box.dataset.sel || '[]'), orig = JSON.parse(box.dataset.orig || '[]');
     box.querySelector('.aff-chips').innerHTML = sel.length ? sel.map(g => {
@@ -215,7 +217,7 @@
      화면 이동은 주소의 # 로: #info(내 정보) #activity(내 활동) #admin(관리: 관리자·대표만, #approve 호환)
      #settings 및 #settings/<항목> */
   const settingsTitles = { profile: '내 정보 수정', password: '비밀번호 변경', privacy: '공개 범위', notif: '알림', view: '화면', leave: '탈퇴하기' };
-  const adminTitles = { signup: '가입 승인', profile: '정보 변경 승인', affil: '소속·교구 승인', reports: '신고 관리', appeals: '이의신청', hidden: '숨긴 글', members: '회원 목록·이용 제재', leaders: '부서 대표·교구장 지정', log: '관리 기록' };
+  const adminTitles = { signup: '가입 승인', profile: '정보 변경 승인', affil: '소속·교구 승인', reports: '신고 관리', appeals: '이의신청', hidden: '숨긴 글', members: '회원 목록·이용 제재', leaders: '부서 대표·교구장 지정', log: '관리 기록', site: '사이트 편집' };   // v9: site (B)
   const logTypes = { '': '전체', approval: '승인', sanction: '제재', post: '게시물', report: '신고·이의', other: '기타' };
   let TAB = 'info', SUB = '', ACT = 'all', MEMBER_QUERY = '', LOG_QUERY = '', LOG_TYPE = '';
   function route() {
@@ -313,8 +315,8 @@
         <div>${field('직분 ' + need, `<select name="rank">${rankOpts(val('rank'))}</select>`, 'rank')}${wait('rank')}</div>
         <div>${field('생년월일 ' + need, birthHtml(val('birth')), 'birth', null, true)}${wait('birth')}</div>
         <div>${field('연락처 ' + need, `<input name="phone" type="tel" inputmode="tel" value="${esc(val('phone'))}" placeholder="010-0000-0000" data-oninput="phone-fmt">`, 'phone')}${wait('phone')}</div></div>
-        ${affBlock((u.groups || []).map(g => ({ id: g.id, role: g.role })), u.groups)}
-        ${field('교구 <i class="opt">(선택)</i> ' + parishText(u, true), `<select name="parish" data-action="parish-state" data-current="${esc(u.parish?.id || '')}">${parishOpts(u.parish && u.parish.id)}</select><span class="fld-h" data-parish-state aria-live="polite"></span>`, 'parish', '바꾸면 교구장님의 승인이 다시 필요합니다.')}
+        ${affBlock((u.groups || []).map(g => ({ id: g.id, role: g.role })), u.groups, true)}
+        ${field('교구 <i class="opt">(선택)</i> ' + parishText(u, true) + ' ' + NEED_PARISH, `<select name="parish" data-action="parish-state" data-current="${esc(u.parish?.id || '')}">${parishOpts(u.parish && u.parish.id)}</select><span class="fld-h" data-parish-state aria-live="polite"></span>`, 'parish', '교구를 바꾸면 그 교구 대표(교구장)님의 승인이 다시 필요합니다.')}
         <p class="field-err" data-err="form" role="alert"></p>
         <div class="btn-row end"><button type="button" class="btn line" data-action="mp-tab" data-tab="settings">취소</button><button class="btn" type="submit">저장</button></div></form>`;
   }
@@ -349,7 +351,7 @@
     else if (SUB === 'password') h = panelPassword();
     else if (SUB === 'privacy') {
       const pv = Store.privOf(u);
-      h = `<p class="set-lead">내 정보를 누구에게 보여 줄지 정해요. 이름과 사진은 글을 쓸 때 항상 보입니다.</p><ul class="set-list">${Store.PRIV_FIELDS.map(([k, l]) => `<li><label for="pv-${k}">${l}</label>
+      h = `<p class="set-lead">내 정보를 누구에게 보여 줄지 정해요. 이름과 사진은 글을 쓸 때 항상 보입니다. “내가 쓴 글”은 내 프로필의 쓴 글 목록에 적용되고, 익명으로 쓴 글은 항상 빠집니다.</p><ul class="set-list">${Store.PRIV_FIELDS.map(([k, l]) => `<li><label for="pv-${k}">${l}</label>
           <select id="pv-${k}" data-action="priv-set" data-key="${k}">${Object.keys(Store.PRIV_LABEL).map(v => `<option value="${v}"${pv[k] === v ? ' selected' : ''}>${Store.PRIV_LABEL[v]}</option>`).join('')}</select></li>`).join('')}</ul>
         <p class="fld-h" style="margin-top:14px">“전체 공개”는 로그인하지 않은 분도 볼 수 있습니다. <a class="mp-prof" href="profile.html?u=${u.id}">내 프로필 미리 보기<span class="ms">chevron_right</span></a></p>`;
     } else if (SUB === 'notif') {
@@ -389,10 +391,11 @@
       const row = (key, icon) => allowed(key) ? `<a class="set-row admin-row" href="#admin/${key}"><span>${adminTitles[key]}</span>${count[key] ? `<b class="admin-count" aria-label="대기 ${count[key]}건">${count[key]}</b>` : ''}<span class="ms" aria-hidden="true">chevron_right</span></a>` : '';
       const section = (title, body) => body ? `<section class="set-group"><h4>${title}</h4>${body}</section>` : '';
       return back + '<h3 class="mp-h">관리</h3>' + section('승인', row('signup', 'person_add') + row('profile', 'manage_accounts') + row('affil', 'groups')) +
-        section('게시물', row('reports', 'flag') + row('appeals', 'gavel') + row('hidden', 'visibility_off')) + section('회원', row('members', 'people') + row('leaders', 'supervisor_account')) + section('기록', row('log', 'history'));
+        section('게시물', row('reports', 'flag') + row('appeals', 'gavel') + row('hidden', 'visibility_off')) + section('회원', row('members', 'people') + row('leaders', 'supervisor_account')) + section('기록', row('log', 'history')) + section('사이트', row('site', 'web'));   // v9: 사이트 편집(B)
     }
     let h = '';
     if (['signup', 'profile', 'affil', 'reports', 'leaders'].includes(SUB)) h = panelApprove();
+    else if (SUB === 'site') h = window.SiteEdit ? SiteEdit.adminPanel() : '';   // v9: js/siteedit.js (B)
     else if (SUB === 'log') {
       const q = LOG_QUERY.toLocaleLowerCase(), list = Store.adminLogs().filter(l => (!LOG_TYPE || l.type === LOG_TYPE) && (l.target + ' ' + l.detail).toLocaleLowerCase().includes(q));
       h = `<form class="log-tools" data-action="log-filter" role="search"><label>종류<select name="type">${Object.entries(logTypes).map(([k, v]) => `<option value="${k}"${k === LOG_TYPE ? ' selected' : ''}>${v}</option>`).join('')}</select></label><label>대상·내용<input name="q" type="search" value="${esc(LOG_QUERY)}" placeholder="대상·내용 검색"></label><button type="submit" class="btn sm line">검색</button></form><p class="fld-h">최근 500개까지 보관합니다. ${list.length}건</p>` +
@@ -422,17 +425,33 @@
     const r = Store.resolveAppeal(el.dataset.id, accepted, values.reply);
     if (!r.ok) return toast(r.error, 'error'); drawMy(); toast('이의신청을 처리했습니다');
   };
+  /* 제재 동작은 모든 페이지에서 쓴다: data-action="sanction-open" data-id="회원id" [data-reason="미리 채울 사유"] (글·댓글 ⋮ 메뉴는 {dataset:{id, reason}} 만 넘겨도 됨).
+     끝나면 마이페이지 관리 화면이면 그 자리만 다시 그리고, 다른 페이지면 새로 고침해서 제재 상태를 반영한다. */
+  const sanctionDone = msg => { if ($('.mp')) { drawMy(); toast(msg); } else { toastLater(msg); location.reload(); } };
   Actions['sanction-open'] = async el => {
     if (!Store.isAdmin()) return;
-    const values = await UI.formDialog({ title: '이용 제재', body: '<label class="fld">제재 기간<select name="duration" data-action="sanction-duration"><option value="days">일수 지정</option><option value="permanent">영구</option></select></label><label class="fld">일수 (1~3650일)<input name="days" type="number" min="1" max="3650" step="1" value="7" required autofocus></label><label class="fld">제재 사유<textarea name="reason" rows="3" maxlength="500" required></textarea></label>', submit: '제재하기', validate: v => v.reason.trim() ? '' : '제재 사유를 입력해 주세요.' });
+    const id = el.dataset.id, who = Store.userCard ? Store.userCard(id) : null;
+    const body = (who ? `<p class="sanc-who"><b>${esc(who.name)}</b>님에게 이용 제재를 적용합니다.</p>` : '') + `<label class="fld">제재 기간<select name="duration" data-action="sanction-duration"><option value="days">일수 지정</option><option value="permanent">영구</option></select></label><label class="fld">일수 (1~3650일)<input name="days" type="number" min="1" max="3650" step="1" value="7" required autofocus></label><label class="fld">제재 사유<textarea name="reason" rows="3" maxlength="500" required>${esc(String(el.dataset.reason || '').slice(0, 500))}</textarea></label>`;
+    const values = await UI.formDialog({ title: '이용 제재', body, submit: '제재하기', validate: v => v.reason.trim() ? '' : '제재 사유를 입력해 주세요.' });
     if (!values) return;
-    const r = Store.sanctionUser(el.dataset.id, values.duration === 'permanent' ? null : Number(values.days), values.reason);
-    if (!r.ok) return toast(r.error, 'error'); drawMy(); toast('이용 제재를 적용했습니다');
+    const r = Store.sanctionUser(id, values.duration === 'permanent' ? null : Number(values.days), values.reason);
+    if (!r.ok) return toast(r.error, 'error'); sanctionDone('이용 제재를 적용했습니다');
   };
   Actions['sanction-duration'] = el => { const input = el.form.elements.days; input.disabled = el.value === 'permanent'; input.required = !input.disabled; };
   Actions['sanction-lift'] = async el => {
     if (!Store.isAdmin() || !(await Modal.confirm('이 회원의 이용 제재를 해제할까요?', { title: '이용 제재 해제', ok: '해제' }))) return;
-    const r = Store.liftSanction(el.dataset.id); if (!r.ok) return toast(r.error, 'error'); drawMy(); toast('이용 제재를 해제했습니다');
+    const r = Store.liftSanction(el.dataset.id); if (!r.ok) return toast(r.error, 'error'); sanctionDone('이용 제재를 해제했습니다');
+  };
+  /* 제재 버튼 한 개: 제재 대상(Store.sanctionTarget/reportTarget 결과 t)이 회원이면 [이용 제재]/[제재 해제], 아니면 이유 안내(또는 빈 문자열) */
+  const sanctionBtn = (t, o) => {
+    o = o || {};
+    if (!t) return '';
+    if (t.kind === 'guest') return '<span class="sanc-none">게스트 글</span>';
+    if (t.kind === 'gone') return '<span class="sanc-none">탈퇴한 회원</span>';
+    if (t.kind === 'demo') return '<span class="sanc-none">시험용 샘플 글</span>';
+    if (t.kind !== 'member') return '';
+    return t.banned ? `<button type="button" class="btn sm line sanc-btn" data-action="sanction-lift" data-id="${esc(t.id)}">${o.liftLabel || '제재 해제'}</button>`
+      : `<button type="button" class="btn sm line danger-t sanc-btn" data-action="sanction-open" data-id="${esc(t.id)}"${o.reason ? ` data-reason="${esc(o.reason)}"` : ''}>${o.label || '이용 제재'}</button>`;
   };
 
   /* ---------- 승인·신고·대표 지정: 기존 기능을 해당 관리 상세에서 표시 ---------- */
@@ -455,7 +474,7 @@
       const R = Store.reports ? Store.reports() : [], KL = { post: '글', comment: '댓글', image: '사진' };
       h += sec('신고 목록', R.filter(r => !r.done).length, R.length ? `<ul class="my-list rp-list">${R.map(r => `<li class="${r.done ? 'done' : ''}"><div><span class="act-k k-rp">${KL[r.kind] || r.kind}</span><b>${esc(r.reason || '사유 없음')}</b>${r.label ? ' · ' + esc(r.label) : ''}${r.text ? `<p class="act-t">${esc(r.text)}</p>` : ''}
           <span class="my-d">${esc(r.byName || '')} · ${dotTime(r.at)}${r.done ? ' · 처리됨' : ''}${r.link ? ` · <a class="plain" href="${esc(r.link)}">신고된 곳 보기</a>` : ''}</span></div>
-          <div class="my-act">${r.done ? '' : `<button type="button" class="btn sm" data-action="rp-done" data-id="${r.id}">처리 완료</button>`}<button type="button" class="btn sm line" data-action="rp-del" data-id="${r.id}">지우기</button></div></li>`).join('')}</ul>` : none('들어온 신고가 없습니다.'));
+          <div class="my-act rp-act">${sanctionBtn(Store.reportTarget ? Store.reportTarget(r) : null, { label: '신고된 사람 제재', liftLabel: '신고된 사람 제재 해제', reason: '신고: ' + (r.reason || '사유 없음') })}${r.done ? '' : `<button type="button" class="btn sm" data-action="rp-done" data-id="${r.id}">처리 완료</button>`}<button type="button" class="btn sm line" data-action="rp-del" data-id="${r.id}">지우기</button></div></li>`).join('')}</ul>` : none('들어온 신고가 없습니다.'));
     }
     return h || '<p class="empty">승인할 내용이 없습니다.</p>';
   }
@@ -549,15 +568,18 @@
     if (!p) { C.innerHTML = '<div class="mb-card"><p class="empty" style="padding:48px 0">찾을 수 없는 회원입니다.</p><div class="btn-row center" style="margin-top:0"><a class="btn line" href="home.html">홈으로</a></div></div>'; return; }
     const F = p.fields, row = (l, v) => v ? `<div><dt>${l}</dt><dd>${v}</dd></div>` : '';
     const chips = a => (Array.isArray(a) ? a : [a]).map(t => `<span class="chip${t.includes('승인 대기') ? ' wait' : t.includes('승인 안 됨') ? ' no' : ''}">${esc(t)}</span>`).join('');
-    const posts = p.demo ? [] : Store.postsOfUser(p.id);
+    const posts = p.demo ? [] : Store.postsOfUser(p.id, 10), pp = p.posts || { visible: true, level: 'all' };   // 쓴 글 목록은 '내가 쓴 글' 공개 범위를 따른다(최근 10개)
+    const postsMsg = pp.level === 'members' && !Store.me() ? '로그인하면 쓴 글을 볼 수 있어요.' : '쓴 글을 공개하지 않습니다.';
+    const admBtn = p.sanction ? `<div class="pf-adm">${p.sanction.banned ? '<span class="chip no">이용 제재 중</span>' : ''}<button type="button" class="btn sm line sanc-btn${p.sanction.banned ? '' : ' danger-t'}" data-action="${p.sanction.banned ? 'sanction-lift' : 'sanction-open'}" data-id="${esc(p.id)}">${p.sanction.banned ? '제재 해제' : '이용 제재'}</button></div>` : '';
     const sub = [F.position, ...(Array.isArray(F.groups) ? F.groups : [])].filter(Boolean).join(' · ');
     C.innerHTML = `<div class="pf"><section class="pf-card"><span class="avatar-m pf-av">${p.avatar ? `<img src="${p.avatar}" alt="">` : ini(p.name)}</span>
         <div class="pf-id"><h2>${esc(p.name)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
-        ${p.self ? '<a class="btn sm line pf-edit" href="mypage.html#settings/privacy">공개 범위 바꾸기</a>' : ''}
+        ${p.self ? '<a class="btn sm line pf-edit" href="mypage.html#settings/privacy">공개 범위 바꾸기</a>' : ''}${admBtn}
         ${F.bio ? `<p class="pf-bio">${esc(F.bio).replace(/\n/g, '<br>')}</p>` : ''}
         <dl class="info mp-dl pf-dl">${row('직분', 'position' in F ? esc(F.position) : '')}${row('소속', 'groups' in F ? chips(F.groups) : '')}${row('교구', 'parish' in F ? chips(F.parish) : '')}${row('생년월일', 'birth' in F ? fmtBirth(F.birth) : '')}${row('연락처', 'phone' in F ? esc(F.phone) : '')}</dl>
         ${p.self ? '<p class="fld-h pf-note">내가 보는 화면이라 모든 정보가 보입니다. 다른 분에게는 공개 범위에 맞춰 보입니다.</p>' : (!Store.me() && p.needLogin) ? '<p class="fld-h pf-note">로그인하면 더 많은 정보를 볼 수 있어요.</p>' : ''}</section>
-      <section class="pf-posts"><h3 class="mp-h">쓴 글 <b>${posts.length}</b></h3>${posts.length ? `<ul class="my-list">${posts.map(x => `<li><div><span class="my-b">${esc((BOARDS[x.board] || {}).title || x.board)}</span><a href="board-view.html?b=${x.board}&id=${x.id}">${esc(x.title)}${UI.hiddenBadge(x)}</a><span class="my-d">${x.date}</span></div></li>`).join('')}</ul>` : '<p class="empty" style="padding:44px 0">아직 쓴 글이 없습니다.</p>'}</section></div>`;
+      <section class="pf-posts"><h3 class="mp-h">쓴 글${pp.visible ? ` <b>${posts.length}</b>` : ''}</h3>${!pp.visible ? `<p class="empty" style="padding:44px 0" data-posts-private>${postsMsg}</p>`
+        : posts.length ? `<ul class="my-list">${posts.map(x => `<li><div><span class="my-b">${esc((BOARDS[x.board] || {}).title || x.board)}</span><a href="board-view.html?b=${x.board}&id=${x.id}">${esc(x.title)}</a><span class="my-d">${x.date}</span></div></li>`).join('')}</ul>${posts.length >= 10 ? '<p class="fld-h pf-more">최근 글 10개까지 보여 드립니다.</p>' : ''}` : '<p class="empty" style="padding:44px 0">아직 쓴 글이 없습니다.</p>'}</section></div>`;
   }
   /* profile.html 은 site.js 의 틀 목록에 없어도 열리도록, 필요하면 틀을 직접 만든다 */
   function mountProfile() {
@@ -737,8 +759,10 @@
   Actions['cmt-reply-cancel'] = el => el.closest('.cmt-form').remove();
   Actions['cmt-more'] = el => {
     const root = el.closest('[data-cmt-root]'), id = el.dataset.id;
+    const au = Store.isAdmin() ? Store.sanctionTarget('comment', root.dataset.board, root.dataset.post, id) : null;   // 관리자에게만: 댓글 작성자 제재
     UI.menu(el, [
       el.dataset.del && { label: '삭제', icon: 'delete', danger: true, onClick: () => Actions['cmt-del'](el) },
+      au && au.kind === 'member' && { label: au.banned ? '작성자 제재 해제' : '작성자 이용 제재', icon: 'gavel', danger: true, onClick: () => Actions[au.banned ? 'sanction-lift' : 'sanction-open']({ dataset: { id: au.id } }) },
       !el.closest('.cmt-it').querySelector('.me') && { label: '신고하기', icon: 'flag', danger: true, onClick: () => UI.report({ kind: 'comment', id: root.dataset.board + ':' + root.dataset.post + ':' + id, label: (el.closest('.cmt-it').querySelector('.cmt-text').textContent || '').slice(0, 40), link: Store.commentHref(root.dataset.board, root.dataset.post, id) }) }
     ]);
   };
@@ -749,5 +773,8 @@
   };
 
 
-  window.Member = { login, join, mypage, profile, mountProfile, write, comments, trial };
+  /* 로그인한 회원이 어느 페이지를 열든 한 번 가볍게 확인: 승인 신청 후 7일이 지나도 대기 중이면 알림함에 문의 안내(신청마다 한 번) */
+  try { if (window.Store && Store.checkStale) Store.checkStale(); } catch (e) {}
+
+  window.Member = { login, join, mypage, profile, mountProfile, write, comments, trial, sanctionBtn };
 })();

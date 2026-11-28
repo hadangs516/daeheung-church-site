@@ -31,7 +31,8 @@
   /* 배너 위 작은 경로 한 줄: 홈 > 메뉴 묶음 > 부서 (메뉴에 부서가 없으면 교육부서 묶음) */
   function crumbHtml(D) {
     const has = h => g => g.items.some(it => it[1] === h);
-    const g = MENU.find(has('dept.html?d=' + id)) || MENU.find(has('page.html?s=education'));
+    const M = Store.menu ? Store.menu() : MENU;   // v9(B): 관리자가 바꾼 메뉴 기준
+    const g = M.find(has('dept.html?d=' + id)) || M.find(has('page.html?s=education'));
     const sep = '<span class="ms" aria-hidden="true">chevron_right</span>';
     return `<p class="dp-crumb"><a href="home.html">홈</a>${sep}${g ? esc(g.label) + sep : ''}<b>${esc(D.name)}</b></p>`;
   }
@@ -43,7 +44,8 @@
   const posts = () => Store.allPosts(board).filter(p => !p.locked);
 
   /* ---------- 조각 ---------- */
-  const albumCard = a => `<li><a href="album-view.html?a=${encodeURIComponent(a.key)}"><span class="dp-cover"><img src="${esc(a.cover)}" alt="" loading="lazy"><span class="dp-cnt">${a.photos.length}장</span></span>
+  /* v9 사진 틀: 가로형 4:3, 사진은 통째로(contain) + 같은 사진을 흐리게 깐 배경. 틀 CSS는 home.css의 .ph */
+  const albumCard = a => `<li><a href="album-view.html?a=${encodeURIComponent(a.key)}"><span class="dp-cover ph"><img class="ph-bg" src="${esc(a.cover)}" alt="" aria-hidden="true" loading="lazy"><img class="ph-fg" src="${esc(a.cover)}" alt="" loading="lazy"><span class="dp-cnt">${a.photos.length}장</span></span>
       <span class="dp-at">${esc(a.title)}</span><span class="dp-ad">${a.date}</span></a></li>`;
   const eventItem = (e, edit) => `<li class="dp-ev"><span class="dp-ev-d">${fmtDay(e.date)}</span><span class="dp-ev-t"><b>${esc(e.title)}</b><span>${e.end ? '~ ' + fmtDay(e.end) + ' · ' : ''}${esc(e.place || '장소 미정')}</span></span>
       ${edit ? `<span class="dp-ev-act"><button type="button" class="btn sm line" data-action="dept-ev-edit" data-id="${esc(e.id)}">수정</button><button type="button" class="btn sm line danger-t" data-action="dept-ev-del" data-id="${esc(e.id)}">삭제</button></span>` : ''}</li>`;
@@ -60,20 +62,20 @@
         ${albums.length ? `<div class="dp-row"><button type="button" class="dp-nav prev" data-action="dept-strip" data-d="-1" aria-label="앞 사진 보기" hidden><span class="ms">chevron_left</span></button>
           <ul class="dp-strip">${albums.map(albumCard).join('')}</ul>
           <button type="button" class="dp-nav next" data-action="dept-strip" data-d="1" aria-label="다음 사진 보기"><span class="ms">chevron_right</span></button></div>`
-          : `<p class="dp-empty">아직 올라온 사진이 없습니다.${can ? ' 사진 탭에서 올릴 수 있습니다.' : ''}</p>`}</section>
+          : `<p class="dp-empty">아직 올라온 사진이 없습니다.${Store.canPhotoDept(id) ? ' 사진 탭에서 올릴 수 있습니다.' : ''}</p>`}</section>
       <section class="dp-sec">${secHd('최근 글', '<a class="dp-more-link" href="#posts">더보기</a>')}
         ${ps.length ? `<ul class="dp-posts">${ps.map(postItem).join('')}</ul>` : '<p class="dp-empty">아직 올라온 글이 없습니다.</p>'}</section>`;
   }
   function postsTab(can) {
     const ps = posts(), shown = ps.slice(0, 15);
-    return `<section class="dp-sec">${secHd(`${esc(Store.dept(id).name)} 게시판 <small>${ps.length}건</small>`, can ? `<a class="btn" href="write.html?b=${board}">글쓰기</a>` : '')}
+    return `<section class="dp-sec">${secHd(`${esc(Store.dept(id).name)} 게시판 <small>${ps.length}건</small>`, Store.canWriteDept(id) ? `<a class="btn" href="write.html?b=${board}">글쓰기</a>` : '')}
         ${shown.length ? `<ul class="dp-posts">${shown.map(postItem).join('')}</ul>` : '<p class="dp-empty">아직 올라온 글이 없습니다.</p>'}
         <div class="btn-row center"><a class="btn line" href="board.html?b=${board}">게시판에서 전체 보기 · 검색</a></div></section>`;
   }
   function photosTab(can) {
-    const albums = Store.deptAlbums(id);
-    return `<section class="dp-sec">${secHd(`사진 <small>${albums.length}개 앨범</small>`, can ? `<a class="btn" href="write.html?b=${board}&photo=1">사진 올리기</a>` : '')}
-        ${can ? '<p class="dp-note">사진이 들어간 글을 올리면 이 부서 사진과 교회 포토앨범에 함께 실립니다. 글을 지우거나 숨기면 앨범에서도 빠집니다.</p>' : ''}
+    const albums = Store.deptAlbums(id), canP = Store.canPhotoDept(id);
+    return `<section class="dp-sec">${secHd(`사진 <small>${albums.length}개 앨범</small>`, canP ? `<a class="btn" href="write.html?b=${board}&photo=1">사진 올리기</a>` : '')}
+        ${canP ? '<p class="dp-note">사진이 들어간 글을 올리면 이 부서 사진과 교회 포토앨범에 함께 실립니다. 글을 지우거나 숨기면 앨범에서도 빠집니다.</p>' : ''}
         ${albums.length ? `<ul class="dp-grid">${albums.map(albumCard).join('')}</ul>` : '<p class="dp-empty">아직 올라온 사진이 없습니다.</p>'}
         <div class="btn-row center"><a class="btn line" href="album.html?f=${id}">교회 포토앨범에서 보기</a></div></section>`;
   }
@@ -87,7 +89,7 @@
 
   /* ---------- 그리기 ---------- */
   function draw() {
-    const D = Store.dept(id), can = Store.canManageDept(id), tab = tabNow();
+    const D = Store.dept(id), can = Store.canManageDept(id), tab = tabNow(), role = Store.deptRole(id);
     setTitles(D);
     const av = D.avatar ? `<img src="${esc(D.avatar)}" alt="${esc(D.name)} 대표 이미지">` : `<span class="dp-mark" aria-hidden="true">${esc(MARK[id] || D.name.charAt(0))}</span>`;
     const body = { home: homeTab, posts: postsTab, photos: photosTab, events: eventsTab }[tab](can);
@@ -97,7 +99,7 @@
       <div class="dp-head">
         <div class="dp-av">${av}</div>
         <div class="dp-tx">
-          <h3 class="dp-name">${esc(D.name)}</h3>
+          <h3 class="dp-name">${esc(D.name)}${role ? `<span class="dp-role" data-role="${role}" title="이 부서에서 내 역할">${esc(Store.DEPT_ROLE_LABEL[role])}</span>` : ''}</h3>
           <p class="dp-meta"><span>${esc(D.target)}</span><span>${esc(D.time)}</span><span>${esc(D.place)}</span></p>
           <div class="dp-intro"><p class="dp-intro-t" id="dp-intro">${esc(D.intro)}</p><button type="button" class="dp-intro-more" data-action="dept-intro" aria-expanded="false" aria-controls="dp-intro" hidden>…더보기</button></div>
         </div>
@@ -159,7 +161,60 @@
     draw(); toast('일정을 삭제했습니다');
   };
 
-  /* ---------- 부서 관리 창: 배너·대표 이미지·소개 글 ---------- */
+  /* ---------- 담당자 영역 (부서 관리 창 안) ----------
+     대표·관리자는 공동 관리·글·사진 담당·사진 담당을, 공동 관리자는 글·사진 담당·사진 담당을 주고 뺀다.
+     담당자 변경은 위쪽 [저장]과 상관없이 누르는 즉시 저장된다. 창 안에서는 toast가 가려지므로 안내를 창 안에 적는다.
+     입력칸·선택칸은 form="dp-st-none"으로 부서 관리 폼과 떼어 둔다(Enter로 폼이 저장되지 않게). */
+  const ROLE_ORDER = ['photo', 'writer', 'manager'];            // 약한 것부터: 새 담당자의 기본 선택은 사진 담당
+  const roleOpts = sel => ROLE_ORDER.filter(r => Store.grantableRoles(id).indexOf(r) >= 0).map(r => `<option value="${r}"${r === sel ? ' selected' : ''}>${esc(Store.DEPT_ROLE_LABEL[r])}</option>`).join('');
+  const who = (name, rank, note) => `<span class="dp-st-who"><b>${esc(name)}</b>${rank || note ? `<small>${esc([rank, note].filter(Boolean).join(' · '))}</small>` : ''}</span>`;
+  function staffRows() {
+    const list = Store.deptStaff(id);
+    if (!list.length) return '<li class="dp-st-none">아직 정해진 담당자가 없습니다.</li>';
+    return list.map(s => s.editable
+      ? `<li class="dp-st-row">${who(s.name, s.rank)}<select class="dp-st-sel" form="dp-st-none" data-action="dept-staff-role" data-uid="${esc(s.id)}" aria-label="${esc(s.name)} 역할">${roleOpts(s.role)}</select><button type="button" class="btn sm line danger-t" data-action="dept-staff-del" data-uid="${esc(s.id)}" aria-label="${esc(s.name)} 담당자에서 빼기">빼기</button></li>`
+      : `<li class="dp-st-row">${who(s.name, s.rank)}<span class="dp-st-fixed">${esc(Store.DEPT_ROLE_LABEL[s.role])}</span></li>`).join('');
+  }
+  function foundRows(q) {
+    q = String(q || '').trim(); if (!q) return '';
+    const found = Store.deptCandidates(id, q);
+    if (!found.length) return '<li class="dp-st-none">찾는 회원이 없습니다. 가입 승인이 끝난 회원만 나옵니다.</li>';
+    return found.map(c => `<li class="dp-st-row">${who(c.name, c.rank, c.mine ? '이 부서 소속' : '')}<select class="dp-st-sel" form="dp-st-none" aria-label="${esc(c.name)} 역할">${roleOpts('photo')}</select><button type="button" class="btn sm" data-action="dept-staff-add" data-uid="${esc(c.id)}" aria-label="${esc(c.name)} 담당자로 추가">추가</button></li>`).join('');
+  }
+  function staffSection() {
+    const may = Store.grantableRoles(id); if (!may.length) return '';
+    return `<fieldset class="dp-staff"><legend>담당자</legend>
+      <p class="fld-h">${Store.deptRole(id) === 'manager' ? '글·사진 담당과 사진 담당을 정할 수 있습니다. 공동 관리는 부서 대표나 관리자만 줄 수 있습니다.' : '부서 일을 나눠 맡을 회원을 정합니다.'} 바꾸면 위의 [저장]을 누르지 않아도 바로 적용되고, 받는 회원에게 알림이 갑니다.</p>
+      <ul class="dp-st-list">${staffRows()}</ul>
+      <label class="fld">회원 이름으로 찾기<input type="search" class="dp-st-q" form="dp-st-none" data-oninput="dept-staff-q" maxlength="20" autocomplete="off" placeholder="이름 일부를 적어 주세요"></label>
+      <ul class="dp-st-found" aria-live="polite"></ul>
+      <p class="dp-st-msg" role="status"></p>
+      <dl class="dp-st-desc">${ROLE_ORDER.slice().reverse().filter(r => may.indexOf(r) >= 0).map(r => `<div><dt>${esc(Store.DEPT_ROLE_LABEL[r])}</dt><dd>${esc(Store.DEPT_ROLE_DESC[r])}</dd></div>`).join('')}</dl></fieldset>`;
+  }
+  function staffRefresh(box, msg, bad) {
+    box.querySelector('.dp-st-list').innerHTML = staffRows();
+    box.querySelector('.dp-st-found').innerHTML = foundRows(box.querySelector('.dp-st-q').value);
+    const m = box.querySelector('.dp-st-msg'); m.textContent = msg || ''; m.classList.toggle('bad', !!bad);
+  }
+  Actions['dept-staff-q'] = el => { el.closest('.dp-staff').querySelector('.dp-st-found').innerHTML = foundRows(el.value); };
+  const staffName = el => { const b = el.closest('li').querySelector('.dp-st-who b'); return b ? b.textContent : ''; };
+  Actions['dept-staff-add'] = btn => {
+    const box = btn.closest('.dp-staff'), role = btn.closest('li').querySelector('select').value, name = staffName(btn);
+    const r = Store.setDeptRole(id, btn.dataset.uid, role);
+    if (!r.ok) return staffRefresh(box, r.error, true);
+    box.querySelector('.dp-st-q').value = '';
+    staffRefresh(box, name + '님을 담당자로 추가했습니다. (' + Store.DEPT_ROLE_LABEL[role] + ')');
+  };
+  Actions['dept-staff-role'] = sel => {
+    const box = sel.closest('.dp-staff'), name = staffName(sel), r = Store.setDeptRole(id, sel.dataset.uid, sel.value);
+    staffRefresh(box, r.ok ? name + '님의 역할을 바꿨습니다. (' + Store.DEPT_ROLE_LABEL[sel.value] + ')' : r.error, !r.ok);
+  };
+  Actions['dept-staff-del'] = btn => {
+    const box = btn.closest('.dp-staff'), name = staffName(btn), r = Store.setDeptRole(id, btn.dataset.uid, '');
+    staffRefresh(box, r.ok ? name + '님을 담당자에서 뺐습니다.' : r.error, !r.ok);
+  };
+
+  /* ---------- 부서 관리 창: 배너·대표 이미지·소개 글 + 담당자 ---------- */
   Actions['dept-manage'] = async () => {
     if (!Store.canManageDept(id)) return;
     const D = Store.dept(id);
@@ -168,7 +223,7 @@
         <label class="fld">대표 이미지 <i class="opt">정사각형으로 잘려 둥글게 보입니다</i><input type="file" name="avatar" accept="image/*"></label>
         <label class="fld">소개 글<textarea name="intro" rows="5" maxlength="1000">${esc(D.intro)}</textarea></label>
         <label class="dp-reset"><input type="checkbox" name="reset" value="1"> 배너·대표 이미지·소개 글을 모두 처음 상태로 되돌리기</label>
-        <p class="fld-h">사진은 이 기기에 줄여서 저장됩니다. 저장 공간이 부족하면 더 작은 사진을 골라 주세요.</p>`,
+        <p class="fld-h">사진은 이 기기에 줄여서 저장됩니다. 저장 공간이 부족하면 더 작은 사진을 골라 주세요.</p>${staffSection()}`,
       submit: '저장' });
     if (!v) return;
     if (v.reset) {

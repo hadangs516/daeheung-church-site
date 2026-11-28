@@ -127,12 +127,25 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 .map-btns a{flex:1;text-align:center;padding:10px 0;border:1px solid #cfd5e2;border-radius:8px;font-size:16px;font-weight:600;color:var(--navy)}
 .map-btns a:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
 
+/* 사진 미리보기 틀 .ph (v9) — 홈 포토앨범·교회 포토앨범·부서 사진이 함께 쓴다.
+   가로형 4:3. 사진은 통째로 보이고(contain), 남는 위아래·양옆은 같은 사진을 흐리게 깐 배경이 채운다.
+   가로 사진은 거의 빈틈이 없고, 세로 사진은 잘리지 않는다. 마크업: <span class="ph"><img class="ph-bg"><img class="ph-fg">…</span> */
+.ph{position:relative;display:block;overflow:hidden;aspect-ratio:4/3;background:#e6eaf1;border-radius:10px}
+.ph img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
+.ph .ph-bg{object-fit:cover;transform:scale(1.25);-webkit-filter:blur(14px);filter:blur(14px);opacity:.75}
+.ph .ph-fg{object-fit:contain;transition:transform .3s}
+
 /* photos */
-.photos{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:14px 10px}
-.photos a{display:flex;flex-direction:column;height:100%}
-.photos img{flex:1;min-height:90px;width:100%;height:0;object-fit:cover;border-radius:8px;transition:opacity .15s}
-.photos span{display:block;margin-top:6px;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.photos a:hover img{opacity:.85}
+.photos{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;align-content:start}
+.photos li:nth-child(n+5){display:none}
+.photos a{display:block}
+.photos .ph-t{display:block;margin-top:8px;font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photos a:hover .ph-fg{transform:scale(1.04)}
+.photos a:hover .ph-t{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:1180px) and (min-width:721px){
+  .photos{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .photos li:nth-child(n+5){display:block}
+}
 
 /* ---------- footer ---------- */
 .ft{background:var(--navy);color:#d7deeb;padding:48px 0 0}
@@ -185,8 +198,8 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
   .c3,.c4,.grid>.card:last-child{grid-column:1/-1}
   .card{padding:22px 20px 24px}
   .card-hd h2{font-size:21px}
-  .photos{grid-template-columns:1fr 1fr;grid-template-rows:none}
-  .photos img{flex:none;height:auto;aspect-ratio:4/3}
+  .photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+  .photos li:nth-child(n+5){display:block}
   .ft{padding-top:36px}
   .ft-in{flex-direction:column;align-items:flex-start;gap:18px;padding-bottom:28px}
   .ft-logo{border:0;padding:0}

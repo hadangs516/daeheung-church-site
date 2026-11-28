@@ -1,6 +1,6 @@
 /* 시안용 가짜 데이터 (실제 성도 이름·사진 없음) */
 // x.y.z: 주 버전 = 사이트 구조 세대(v1, v2, v4(폐기), v3는 네 번째 구조 → 4), 부 버전 = 기능 업데이트, 패치 = 작은 수정.
-const APP_VERSION = '4.3.0';
+const APP_VERSION = '4.4.0';
 const CHURCH = {
   name: '포항대흥교회',
   address: '경북 포항시 남구 희망대로 466',
@@ -10,7 +10,8 @@ const CHURCH = {
   visitorTotal: '356,420'
 };
 
-/* 확정 메뉴 (menu/current v18) */
+/* 기본 메뉴 (v9). 관리자가 사이트 편집에서 바꾸면 저장된 메뉴가 쓰인다 → 화면 코드는 MENU 대신 Store.menu() 를 읽는다.
+   v9: 교육·양육 = 새가족양육 → 유아부~중고등부 → 제1~3청년부. '교육부서'·'평신도사역훈련' 메뉴는 지웠다. */
 const MENU = [
   { label: '교회소개', items: [
     ['인사말', 'page.html?s=greeting'], ['목회비전', 'page.html?s=vision'], ['교회연혁', 'page.html?s=history'],
@@ -22,7 +23,8 @@ const MENU = [
     ['주보', 'board.html?b=bulletin'], ['새벽기도회', 'board.html?b=dawn'], ['모닥불 기도회', 'page.html?s=bonfire']
   ]},
   { label: '교육·양육', items: [
-    ['교육부서', 'page.html?s=education'], ['새가족양육', 'page.html?s=care'], ['평신도사역훈련', 'page.html?s=training'],
+    ['새가족양육', 'page.html?s=care'],
+    ['유아부', 'dept.html?d=infant'], ['유치부', 'dept.html?d=kinder'], ['초등1부', 'dept.html?d=elem1'], ['초등2부', 'dept.html?d=elem2'], ['중고등부', 'dept.html?d=youth'],
     ['제1청년부', 'dept.html?d=young1'], ['제2청년부', 'dept.html?d=young2'], ['제3청년부', 'dept.html?d=young3']
   ]},
   { label: '선교·봉사', items: [
@@ -223,9 +225,6 @@ const PAGES = {
       <li><b>1주</b>구원의 확신</li><li><b>2주</b>하나님과의 교제</li><li><b>3주</b>말씀과 기도</li><li><b>4주</b>교회 공동체</li><li><b>5주</b>섬김과 수료</li>
     </ol>
     <dl class="info"><div><dt>시간</dt><dd>주일 1·2부 예배 후 (5주)</dd></div><div><dt>장소</dt><dd>2층 새가족실</dd></div></dl>` },
-  training: { body: `
-    <div class="prose"><p>평신도 지도자를 세우는 1년 과정의 훈련입니다. 말씀 공부와 기도, 실천 과제를 통해 교회를 섬기는 일꾼으로 준비됩니다.</p></div>
-    ${TBL(['과정','기간','내용'], [['기초반','3~6월','성경 개관, 기도 생활'],['성장반','9~11월','제자의 삶, 섬김'],['리더반','이듬해 3~6월','소그룹 인도, 상담 기초']])}` },
   youth1: { body: `
     <figure class="img-wide"><img src="img/album-1.jpg" alt=""></figure>
     <div class="prose"><p>제1청년부는 대학생 청년들이 함께 찬양하고 교제하는 공동체입니다. 주일 예배 후 모임과 봉사 활동을 합니다.</p></div>
@@ -239,6 +238,16 @@ const PAGES = {
     <div class="prose"><p>제3청년부는 결혼 후 3년까지의 신혼부부들이 함께 가정을 세워 가는 공동체입니다.</p></div>
     <dl class="info"><div><dt>대상</dt><dd>결혼 후 3년까지 신혼부부</dd></div><div><dt>모임</dt><dd>주일 오후 1:40 · 1층 2교육예배실</dd></div><div><dt>문의</dt><dd>교회 사무실 054-275-3121</dd></div></dl>` }
 };
+/* v9 사이트 편집(B): 기본 페이지의 제목과, 메뉴에 없을 때 빌려 쓸 대메뉴 이름. [제목, 대메뉴 이름?]
+   평신도사역훈련(training)은 v9에서 지웠다 → page.html?s=training 은 "없는 페이지" 안내가 나온다. */
+const PAGE_INFO = {
+  greeting: ['인사말'], vision: ['목회비전'], history: ['교회연혁'], 'worship-info': ['예배안내'], staff: ['섬기는 분들'],
+  directions: ['찾아오시는 길'], shuttle: ['차량 안내'], sns: ['교회 SNS'], praise1: ['1부 예배 찬양'], praise2: ['2부 예배 찬양'],
+  bonfire: ['모닥불 기도회'], education: ['교육부서', '교육·양육'], care: ['새가족양육'],
+  youth1: ['제1청년부 안내', '교육·양육'], youth2: ['제2청년부 안내', '교육·양육'], youth3: ['제3청년부 안내', '교육·양육']
+};
+/* 사이트 기본 정보 기본값 (푸터 등). 관리자가 바꾸면 Store.siteInfo() 가 저장된 값을 돌려준다 */
+const SITE_INFO_DEFAULT = { worship: '주일 1부 오전 9:30 · 2부 낮 12:00 · 오후 예배 3:30 · 수요기도회 오후 8:00 · 새벽기도회 월~토 오전 5:00' };
 
 /* 게시판 글 본문 (종류별 예시) */
 const POST_BODY = {
@@ -252,7 +261,8 @@ const POST_BODY = {
 
 /* ---------- v8 부서 게시판 (A 담당) ----------
    부서마다 board.html?b=dept-<id> 게시판. 샘플 글은 가짜(사진 포함).
-   글쓰기 규칙 'dept' = 그 부서 관리자(Store.canManageDept)만.
+   글쓰기 규칙 'dept' = 그 부서에서 글·사진을 올릴 수 있는 사람(Store.canPhotoDept: 관리자·대표·공동 관리·글·사진 담당·사진 담당).
+   사진 담당은 사진이 든 글만 저장된다(Store.postError).
    기존 화면 코드(member.js 글쓰기, site.js 글쓰기 버튼)는 'all'/'admin'만 알기 때문에,
    읽는 순간 관리자면 'all', 아니면 'admin'으로 바뀌어 보이게 한다(관리자 모드는 원래 통과). */
 const DEPT_POSTS = {
@@ -270,7 +280,7 @@ DEPTS.forEach(d => {
   const key = deptBoard(d.id);
   BOARDS[key] = { title: d.name + ' 게시판', titles: DEPT_POSTS[d.id], photo: true, dept: d.id };
   Object.defineProperty(WRITE_RULE, key, { enumerable: true, configurable: true,
-    get: () => (typeof window !== 'undefined' && window.Store && window.Store.canManageDept && window.Store.canManageDept(d.id)) ? 'all' : 'admin' });
+    get: () => (typeof window !== 'undefined' && window.Store && window.Store.canPhotoDept && window.Store.canPhotoDept(d.id)) ? 'all' : 'admin' });
   POST_BODY[key] = [d.name + ' 소식을 전합니다.', '함께해 주신 선생님들과 부모님, 성도님들께 감사드립니다. 앞으로도 ' + d.name + '를 위해 기도해 주세요.'];
 });
 const deptRule = b => (BOARDS[b] && BOARDS[b].dept) ? 'dept' : (WRITE_RULE[b] || 'none');   // 규칙 이름이 필요할 때

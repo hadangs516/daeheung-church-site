@@ -486,6 +486,17 @@
 .pf-dl .chip{margin:2px 6px 2px 0}
 .pf-note{display:flex;gap:6px;align-items:flex-start;text-align:left;margin-top:10px}
 .pf-posts{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 28px 14px;min-width:0}
+.pf-more{margin:6px 0 14px;text-align:center}
+/* v9: 관리자용 이용 제재 버튼(프로필·신고 목록)과 승인 배지 줄바꿈 */
+.pf-adm{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:14px}
+.sanc-btn{min-height:44px}
+.sanc-none{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:15px;color:var(--muted)}
+.sanc-who{margin:0 0 12px;font-size:17px;line-height:1.6}
+.rp-act{flex-wrap:wrap;justify-content:flex-end}
+.rp-list li{flex-wrap:wrap}
+.rp-list li>div:first-child{flex:1 1 280px}
+.fld-l .need-ok,.fld-l .chip{vertical-align:middle}
+.fld-l .chip{margin-left:4px;padding:3px 10px;font-size:14px}
 
 /* 글자 크게 보기 (설정) */
 html.big-text #sub,html.big-text .ft{zoom:1.18}

@@ -1,5 +1,5 @@
 /* 공통: 헤더·푸터·하위 메뉴·페이지 틀 렌더링 (시안용)
-   불러오는 순서: data.js → store.js → ui.js → member.js → site.js */
+   불러오는 순서: data.js → store.js → ui.js → member.js → siteedit.js → site.js → affil.js (dept.html 은 끝에 dept.js) */
 (function () {
   if (UI.enforceBan()) return;
   const Q = new URLSearchParams(location.search);
@@ -8,19 +8,27 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const MEMBER_PAGES = { 'login.html': ['로그인', 'login'], 'join.html': ['회원가입', 'join'], 'mypage.html': ['마이페이지', 'mypage'], 'profile.html': ['프로필', 'profile'] };
 
+  /* v9: 메뉴는 Store.menu() (관리자가 사이트 편집에서 바꾼 것 반영). 일반 페이지는 Store.pageOf(slug) */
+  const M = Store.menu();
+  const pageSlug = file === 'page.html' ? (Q.get('p') || Q.get('s') || '') : '';
+  const PG = file === 'page.html' ? Store.pageOf(pageSlug) : null;
+  const extLink = h => /^https:/.test(h) ? ' target="_blank" rel="noopener"' : '';   // 메뉴의 바깥 주소는 새 창
   /* 현재 페이지가 어느 메뉴 항목인지 */
   function currentHref() {
-    if (file === 'page.html') return 'page.html?s=' + Q.get('s');
+    if (file === 'page.html') return PG ? PG.href : 'page.html?s=' + pageSlug;
     if (file === 'board.html' || file === 'board-view.html' || file === 'write.html') return 'board.html?b=' + Q.get('b');
     if (file.startsWith('sermon')) return 'sermons.html';
     if (file.startsWith('album')) return 'album.html';
     if (file === 'schedule.html') return 'schedule.html';
-    if (file === 'dept.html') { const h = 'dept.html?d=' + Q.get('d'); return MENU.some(g => g.items.some(it => it[1] === h)) ? h : 'page.html?s=education'; }   // v8 부서 페이지
+    if (file === 'dept.html') return 'dept.html?d=' + Q.get('d');   // v8 부서 페이지 (v9: 부서마다 메뉴 항목이 있다)
     return null;
   }
   const cur = currentHref();
   let curGroup = -1, curItem = null;
-  MENU.forEach((g, gi) => g.items.forEach(it => { if (it[1] === cur) { curGroup = gi; curItem = it; } }));
+  M.forEach((g, gi) => g.items.forEach(it => { if (curGroup < 0 && it[1] === cur) { curGroup = gi; curItem = it; } }));
+  /* 메뉴에 없는 부서·페이지는 비슷한 대메뉴를 빌려 쓴다 (부서 → 부서가 있는 대메뉴, 페이지 → PAGE_INFO 의 대메뉴 이름) */
+  if (curGroup < 0 && file === 'dept.html') curGroup = M.findIndex(g => g.items.some(it => /^dept\.html/.test(it[1])));
+  if (curGroup < 0 && PG && PG.group) curGroup = M.findIndex(g => g.label === PG.group);
 
   /* ---------- 헤더 + 로그인 영역 ---------- */
   const here = encodeURIComponent(file + location.search);
@@ -37,9 +45,9 @@
     const headerBlock = document.createElement('div'); headerBlock.className = 'site-header';
     const topBar = hd.previousElementSibling; topBar.before(headerBlock); headerBlock.append(topBar, hd);
     hd.innerHTML = `<div class="wrap hd-in">
-      <a class="logo" href="home.html"><img class="logo-img" src="img/brand/icon-192.png" alt=""><span class="logo-txt">${CHURCH.name}</span></a>
-      <nav class="gnb" id="gnb"><div class="gnb-user">${authLinks(true)}</div><ul>${MENU.map((g, gi) => `<li class="${gi === curGroup ? 'cur' : ''}"><a href="${g.items[0][1]}">${g.label}</a>
-        <ul class="sub">${g.items.map(it => `<li><a href="${it[1]}"${it === curItem ? ' class="on"' : ''}>${it[0]}</a></li>`).join('')}</ul></li>`).join('')}</ul></nav>
+      <a class="logo" href="home.html"><img class="logo-img" src="img/brand/icon-192.png" alt=""><span class="logo-txt">${esc(CHURCH.name)}</span></a>
+      <nav class="gnb" id="gnb"><div class="gnb-user">${authLinks(true)}</div><ul>${M.map((g, gi) => `<li class="${gi === curGroup ? 'cur' : ''}"><a href="${esc(g.items[0][1])}"${extLink(g.items[0][1])}>${esc(g.label)}</a>
+        <ul class="sub">${g.items.map(it => `<li><a href="${esc(it[1])}"${extLink(it[1])}${it === curItem ? ' class="on"' : ''}>${esc(it[0])}</a></li>`).join('')}</ul></li>`).join('')}</ul><a class="gnb-map" href="sitemap.html">사이트맵 <span class="ms" aria-hidden="true">chevron_right</span></a></nav>
       <div class="hd-r">${bellBtn('bell-m')}<button class="burger" id="burger" aria-label="메뉴 열기"><span class="ms">menu</span></button></div></div>`;
     const sizeHeader = () => document.documentElement.style.setProperty('--header-height', headerBlock.getBoundingClientRect().height + 'px');
     sizeHeader();
@@ -92,12 +100,13 @@
   };
 
   /* ---------- 푸터 ---------- */
-  const legalPages = [['개인정보 처리방침', 'privacy.html'], ['이용약관', 'terms.html']];
+  const legalPages = [['개인정보 처리방침', 'privacy.html'], ['이용약관', 'terms.html'], ['사이트맵', 'sitemap.html']];   // v9: 사이트맵
   const legalPage = legalPages.find(it => it[1] === file);
   const ft = $('#ft');
+  const info = Store.siteInfo();   // v9: 관리자가 고친 기본 정보 (교회 이름·주소·전화·팩스는 CHURCH 에도 반영됨)
   if (ft) ft.innerHTML = `<div class="wrap ft-in">
-      <div class="ft-logo">${CHURCH.name}</div>
-      <div class="ft-info"><p>${CHURCH.address}</p><p><span>전화 ${CHURCH.phone}</span><span>팩스 ${CHURCH.fax}</span></p></div>
+      <div class="ft-logo">${esc(CHURCH.name)}</div>
+      <div class="ft-info"><p>${esc(CHURCH.address)}</p><p>${CHURCH.phone ? `<span>전화 ${esc(CHURCH.phone)}</span>` : ''}${CHURCH.fax ? `<span>팩스 ${esc(CHURCH.fax)}</span>` : ''}</p>${info.worship ? `<p class="ft-worship">${esc(info.worship)}</p>` : ''}</div>
       <div class="ft-visit"><p class="lb">방문자</p><p>오늘 <b>${CHURCH.visitorToday}</b><i></i>전체 <b>${CHURCH.visitorTotal}</b></p></div>
     </div><div class="wrap ft-copy"><nav class="ft-legal" aria-label="이용 안내">${legalPages.map(([label, url]) => `<a href="${url}">${label}</a>`).join('')}</nav>Copyright © ${CHURCH.name}. All Rights Reserved. <small>v${APP_VERSION}</small></div>`;
 
@@ -122,16 +131,19 @@
   if (legalPage) curItem = legalPage;
   const legalArticle = legalPage && sub.querySelector('.legal-doc');
   const legalTitle = legalArticle?.querySelector('h1').textContent;
-  const group = legalPage ? { label: '이용 안내', items: legalPages } : MENU[curGroup] || MENU[0];
-  const title = curItem ? curItem[0] : '';
+  /* v9: 메뉴에 없는 페이지는 그 페이지 하나만 있는 '안내' 묶음, 없는 페이지는 '이용 안내'(사이트맵 포함) 묶음 */
+  if (file === 'page.html' && PG && curGroup < 0) curItem = [PG.title, PG.href];
+  const LEGAL = { label: '이용 안내', items: legalPages };
+  const group = legalPage || (file === 'page.html' && !PG) ? LEGAL : M[curGroup] || (file === 'page.html' ? { label: '안내', items: [curItem] } : M[0]);
+  const title = file === 'page.html' ? (PG ? PG.title : '없는 페이지') : curItem ? curItem[0] : '';
   const heading = file === 'write.html' ? (Q.get('edit') ? '글 수정' : '글쓰기') : title;
   document.title = heading + ' | ' + CHURCH.name;
   sub.insertAdjacentHTML('beforebegin', `<section class="sv" style="background-image:url(${GROUP_IMG[curGroup] || GROUP_IMG[0]})">
-      <div class="wrap sv-in"><p class="sv-group">${group.label}</p><h1 class="sv-title">${legalTitle || title}</h1></div></section>
-    <nav class="snb-m" aria-label="${group.label} 하위 메뉴"><div class="wrap"><ul>${group.items.map(it => `<li><a href="${it[1]}"${it === curItem ? ' class="on"' : ''}>${it[0]}</a></li>`).join('')}</ul></div></nav>`);
+      <div class="wrap sv-in"><p class="sv-group">${esc(group.label)}</p><h1 class="sv-title">${legalTitle || esc(title)}</h1></div></section>
+    <nav class="snb-m" aria-label="${esc(group.label)} 하위 메뉴"><div class="wrap"><ul>${group.items.map(it => `<li><a href="${esc(it[1])}"${extLink(it[1])}${it === curItem ? ' class="on"' : ''}>${esc(it[0])}</a></li>`).join('')}</ul></div></nav>`);
   sub.innerHTML = `<div class="wrap sub-wrap">
-      <aside class="snb"><h2>${group.label}</h2><ul>${group.items.map(it => `<li><a href="${it[1]}"${it === curItem ? ' class="on"' : ''}>${it[0]}<span class="ms">chevron_right</span></a></li>`).join('')}</ul></aside>
-      <main class="sub-main"><div class="sub-hd"><h2>${heading}</h2><p class="crumb">홈<span class="ms">chevron_right</span>${group.label}<span class="ms">chevron_right</span>${file === 'write.html' ? title + '<span class="ms">chevron_right</span>' : ''}<b>${heading}</b></p></div>
+      <aside class="snb"><h2>${esc(group.label)}</h2><ul>${group.items.map(it => `<li><a href="${esc(it[1])}"${extLink(it[1])}${it === curItem ? ' class="on"' : ''}>${esc(it[0])}<span class="ms">chevron_right</span></a></li>`).join('')}</ul></aside>
+      <main class="sub-main"><div class="sub-hd"><h2>${esc(heading)}</h2><p class="crumb">홈<span class="ms">chevron_right</span>${esc(group.label)}<span class="ms">chevron_right</span>${file === 'write.html' ? esc(title) + '<span class="ms">chevron_right</span>' : ''}<b>${esc(heading)}</b></p></div>
       <div id="content"></div></main></div>`;
   const C = $('#content');
   const mobileSubnav = $('.snb-m');
@@ -158,11 +170,16 @@
     legalArticle.querySelector('h1').remove();
     C.append(legalArticle);
   }
+  /* v9 사이트맵 (그리는 것은 siteedit.js) */
+  if (file === 'sitemap.html') { if (window.SiteEdit) SiteEdit.sitemap(C); else C.innerHTML = ''; }
+  /* v9: 일반 페이지 = Store.pageOf(slug). 관리자·페이지 담당자에게 '이 페이지 편집', ?edit=1 이면 편집 화면 */
   if (file === 'page.html') {
-    const P = PAGES[Q.get('s')];
-    C.innerHTML = P ? `<div class="page-body">${P.body}</div>` : '<p class="empty">준비 중입니다.</p>';
-    if (['praise1', 'praise2'].includes(Q.get('s'))) {
-      const table = C.querySelector('.tbl-wrap');
+    const canEdit = !!PG && Store.canEditPage(pageSlug) && !!window.SiteEdit;
+    if (canEdit && Q.get('edit') === '1') SiteEdit.pageEditor(C, pageSlug);
+    else C.innerHTML = PG ? (canEdit ? SiteEdit.editBar(pageSlug) : '') + `<div class="page-body">${PG.body}</div>`
+      : `<div class="empty-page"><p class="empty">찾으시는 페이지가 없습니다.<br>주소가 바뀌었거나 지워진 페이지일 수 있습니다.</p>${Store.isAdmin() ? '<p class="fld-h" style="text-align:center">관리자: 지운 페이지는 마이페이지 &gt; 관리 &gt; 사이트 편집 &gt; 페이지에서 되살릴 수 있습니다.</p>' : ''}<div class="btn-row center"><a class="btn" href="home.html">홈으로</a><a class="btn line" href="sitemap.html">사이트맵 보기</a></div></div>`;
+    const table = PG && !PG.edited && ['praise1', 'praise2'].includes(pageSlug) && Q.get('edit') !== '1' ? C.querySelector('.tbl-wrap') : null;   // 고친 페이지엔 찬양 검색 없음
+    if (table) {
       table.insertAdjacentHTML('beforebegin', '<label class="archive-search">지난 찬양 검색<input type="search" data-oninput="praise-search" placeholder="날짜 또는 곡 이름 (예: 11월, 11.08)"></label><p class="empty" data-praise-empty hidden role="status">검색 결과가 없습니다.</p>');
       Actions['praise-search'] = input => {
         let count = 0;
@@ -247,6 +264,7 @@
     const who = UI.who(p.authorId), nm = esc(p.author);
     const byAv = who.href ? `<a class="by-av" href="${who.href}" aria-label="${nm} 프로필 보기">${UI.avatar(who.card, p.author)}</a>` : `<span class="by-av">${UI.avatar(null, p.author)}</span>`;
     const byNm = who.href ? `<a class="by-name" href="${who.href}">${nm}</a>` : `<span class="by-name">${nm}</span>`;
+    const au = U && Store.isAdmin() ? Store.sanctionTarget('post', b, id) : null;   // 관리자에게만: 글쓴이 이용 제재 (게스트·샘플 글·본인 글은 없음)
     Actions['post-more'] = btn => UI.menu(btn, [
       Store.isAdmin() && { label: p.pinned ? '고정 해제' : '상단 고정', icon: 'push_pin', onClick: () => {
         const result = Store.setPostPinned(b, id, !p.pinned);
@@ -261,6 +279,7 @@
       } },
       canDel && { label: '삭제', icon: 'delete', danger: true, onClick: () => Actions['post-del']({ dataset: { id, board: b } }) },
       canDel && { sep: true },
+      au && au.kind === 'member' && { label: au.banned ? '작성자 제재 해제' : '작성자 이용 제재', icon: 'gavel', danger: true, onClick: () => Actions[au.banned ? 'sanction-lift' : 'sanction-open']({ dataset: { id: au.id } }) },
       { label: '신고하기', icon: 'flag', danger: true, onClick: () => UI.report({ kind: 'post', id: b + ':' + id, label: p.title }) }
     ]);
     C.innerHTML = `<article class="post" data-img-ctx="post:${b}:${id}" data-img-label="${esc(p.title)}"><header class="post-hd"><h3>${esc(p.title)}${UI.audienceBadge(p)}${UI.hiddenBadge(p)}</h3>
@@ -310,7 +329,7 @@
     const href = a => a.dept ? 'album-view.html?a=' + encodeURIComponent(a.key) : 'album-view.html?a=' + a.id;
     const cmts = a => a.dept ? Store.commentCount(a.board, a.postId) : Store.commentCount('album', a.id);
     C.innerHTML = `<nav class="tabs al-filter" aria-label="앨범 고르기">${F.map(([k, label]) => `<a href="album.html${k === 'all' ? '' : '?f=' + k}"${k === f ? ' class="on" aria-current="true"' : ''}>${label}</a>`).join('')}</nav>
-      ${list.length ? `<ul class="album-grid">${list.slice((page - 1) * size, page * size).map(a => `<li><a href="${href(a)}"><span class="cover"><img src="${a.cover}" alt="" loading="lazy"><span class="cnt">${a.photos.length}장</span></span>
+      ${list.length ? `<ul class="album-grid">${list.slice((page - 1) * size, page * size).map(a => `<li><a href="${href(a)}"><span class="cover ph"><img class="ph-bg" src="${a.cover}" alt="" aria-hidden="true" loading="lazy"><img class="ph-fg" src="${a.cover}" alt="" loading="lazy"><span class="cnt">${a.photos.length}장</span></span>
       <span class="al-t">${a.dept ? `<em class="chip" style="margin-right:8px;vertical-align:2px;font-size:14px;padding:3px 10px">${esc(a.deptName)}</em>` : ''}${esc(a.title)}</span><span class="al-d">${a.date} · 댓글 ${cmts(a)}개</span></a></li>`).join('')}</ul>` : '<p class="empty">아직 올라온 앨범이 없습니다.</p>'}` + pager(list.length, size, page);
   }
   if (file === 'album-view.html' && /^p:/.test(Q.get('a') || '')) {
