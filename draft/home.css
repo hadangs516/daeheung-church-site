@@ -223,3 +223,10 @@ button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
 .post-hidden{display:inline-block;flex:none;margin-inline-start:.4em;padding:1px 6px;border-radius:4px;background:#edf0f5;color:#49576c;font:600 12px/1.5 Pretendard,sans-serif;vertical-align:middle;white-space:nowrap}
 [data-slot="home-notice"] .d{margin-inline-start:auto}
 [data-slot="home-notice"] .post-hidden{margin-inline-start:0}
+
+/* ---------- v10 내용 ---------- */
+.bulletin .bulletin-cover{padding:0;display:flex;align-items:center;justify-content:center}
+.bulletin .bulletin-cover img{position:static;display:block;width:100%;height:100%;object-fit:contain}
+.bulletin .b-info{flex-wrap:wrap;gap:4px 10px}
+.photos .ph-date{display:block;margin-top:3px;font-size:14px;color:var(--muted)}
+.ft-denomination{margin-top:8px;font-size:15px;font-weight:400}

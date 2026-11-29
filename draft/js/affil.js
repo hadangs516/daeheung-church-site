@@ -29,18 +29,18 @@
       { id: 'young2', name: '청년2부', section: 'young', roles: ['member'] },
       { id: 'young3', name: '청년3부', section: 'young', roles: ['member'] }
     ] },
-    { id: 'men', title: '남전도회', items: [1, 2, 3, 4, 5].map(function (n) {
+    { id: 'men', title: '남전도회', items: [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) {
       return { id: 'men' + n, name: '제' + n + '남전도회', section: 'men', roles: ['member'] };
     }) },
-    { id: 'women', title: '여전도회', items: [1, 2, 3, 4, 5].map(function (n) {
+    { id: 'women', title: '여전도회', items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(function (n) {
       return { id: 'women' + n, name: '제' + n + '여전도회', section: 'women', roles: ['member'] };
     }) },
     { id: 'serve', title: '찬양·봉사', items: [
-      { id: 'choir1',   name: '시온찬양대',   section: 'serve', roles: ['member'] },
-      { id: 'choir2',   name: '호산나찬양대', section: 'serve', roles: ['member'] },
-      { id: 'praise',   name: '찬양팀',       section: 'serve', roles: ['member'] },
+      { id: 'choir1',   name: '에셀찬양대',   section: 'serve', roles: ['member'] },
+      { id: 'choir2',   name: '할렐루야찬양대', section: 'serve', roles: ['member'] },
+      { id: 'praise',   name: '마라나타 찬양단', section: 'serve', roles: ['member'] },
       { id: 'newcomer', name: '새가족부',     section: 'serve', roles: ['member'] },
-      { id: 'media',    name: '방송부',       section: 'serve', roles: ['member'] }
+      { id: 'media',    name: '미디어사역부', section: 'serve', roles: ['member'] }
     ] }
   ];
   var BY_ID = {}, ORDER = {}, SECTION = {};
