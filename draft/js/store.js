@@ -148,20 +148,14 @@
   const sendNotif = o => { try { if (window.Store && window.Store.notify) window.Store.notify(o); } catch (e) {} };   // B가 만드는 알림. 없으면 건너뜀
   const EDU = ['infant', 'kinder', 'elem1', 'elem2', 'youth'];
   const GROUP_NAMES = { infant: '유아부', kinder: '유치부', elem1: '초등1부', elem2: '초등2부', youth: '중고등부', young1: '청년1부', young2: '청년2부', young3: '청년3부',
-    choir1: '에셀찬양대', choir2: '할렐루야찬양대', praise: '마라나타 찬양단', newcomer: '새가족부', media: '미디어사역부' };
-  for (let i = 1; i <= 17; i++) { if (i <= 8) GROUP_NAMES['men' + i] = '제' + i + '남전도회'; GROUP_NAMES['women' + i] = '제' + i + '여전도회'; }
+    choir1: '시온찬양대', choir2: '호산나찬양대', praise: '찬양팀', newcomer: '새가족부', media: '방송부' };
+  for (let i = 1; i <= 5; i++) { GROUP_NAMES['men' + i] = '제' + i + '남전도회'; GROUP_NAMES['women' + i] = '제' + i + '여전도회'; }
   const PARISHES = Array.from({ length: 8 }, (_, i) => ({ id: 'p' + (i + 1), name: (i + 1) + '교구' }));
   const parishName = id => { const p = PARISHES.find(x => x.id === id); return p ? p.name : ''; };
   const groupName = id => GROUP_NAMES[id] || id;
   const groupText = g => groupName(g.id) + (g.role === 'teacher' ? ' 교사' : '');   // 학생은 부서 이름만
   const PRIV_FIELDS = [['position', '직분'], ['groups', '소속'], ['parish', '교구'], ['birth', '생년월일'], ['phone', '연락처'], ['bio', '자기소개'], ['posts', '내가 쓴 글']];
   const PRIV_DEFAULT = { position: 'all', groups: 'all', parish: 'members', birth: 'none', phone: 'none', bio: 'all', posts: 'all' };
-  // v10 가상 회원은 한 번만 합친다. 기존 회원·세션·대표·관리자 설정은 유지한다.
-  if (!read('pdh_content10', false)) {
-    const current = users(), ids = new Set(current.map(u => u.id)), names = new Set(current.map(u => u.username));
-    const examples = SAMPLE_MEMBERS.filter(u => !ids.has(u.id) && !names.has(u.username));
-    if (saveUsers(current.concat(JSON.parse(JSON.stringify(examples))))) write('pdh_content10', true);
-  }
   const PRIV_LABEL = { all: '전체 공개', members: '로그인 회원만', none: '비공개' };
   const leaders = () => { const L = read(K.leaders, null) || {}; return { groups: L.groups || {}, parishes: L.parishes || {} }; };
   const leaderIds = (kind, id) => (leaders()[kind === 'group' ? 'groups' : 'parishes'][id] || []);
@@ -280,11 +274,7 @@
   /* 프로필 '쓴 글' 목록: 최근 글부터. 익명·숨긴 글·내가 볼 권한 없는 글은 뺀다. limit 이 있으면 그 개수까지 */
   const postsOfUser = (id, limit) => {
     if (!canSeeUserPosts(id)) return [];
-    const list = rawPosts().filter(p => p.owner === id && !p.anon && !p.hidden && canSeePost(p));
-    if ((users().find(u => u.id === id) || {}).sample) Object.keys(BOARDS).forEach(b => {
-      boardPosts(b).filter(p => p.authorId === id && !p.anon && canSeePost(p)).forEach(p => list.push(Object.assign({}, p, { id: String(p.id), at: dateAt(p.date) })));
-    });
-    list.sort((a, b) => b.at - a.at);
+    const list = rawPosts().filter(p => p.owner === id && !p.anon && !p.hidden && canSeePost(p)).sort((a, b) => b.at - a.at);
     return limit > 0 ? list.slice(0, limit) : list;
   };
   const prefs = () => Object.assign({ bigText: false }, read(K.prefs, {}));
@@ -392,8 +382,7 @@
   function fakeComments(b, id) {
     const anon = !!(BOARDS[b] && BOARDS[b].anon);
     return Array.from({ length: fakeCount(b, id) }, (_, i) => { const date = BOARD_DATES[(id + i) % BOARD_DATES.length];
-      const member = SAMPLE_MEMBERS[(id + i) % SAMPLE_MEMBERS.length], anonymous = anon && i % 2 === 0;
-      return { id: 'f' + b + id + '-' + i, fake: true, name: anonymous ? '익명' : member.name, authorId: anonymous ? null : member.id, text: CMT_POOL[(id + i) % CMT_POOL.length], date, at: dateAt(date, 9 + i) }; });
+      return { id: 'f' + b + id + '-' + i, fake: true, name: anon ? '익명' : '○○○', authorId: anon ? null : 'demo:○○○', text: CMT_POOL[(id + i) % CMT_POOL.length], date, at: dateAt(date, 9 + i) }; });
   }
   const postFor = (b, id) => rawPosts().find(p => p.board === b && p.id === String(id)) || boardPosts(b).find(p => String(p.id) === String(id));
   const canReadThread = (b, id) => b === 'album' ? !activeBan() : canSeePost(postFor(b, id));
@@ -402,6 +391,7 @@
   /* 한 게시판의 전체 글(고정 글 → 내가 쓴 글 → 기존 글) */
   function allPosts(b) {
     const fake = boardPosts(b).map(p => Object.assign(p, { id: String(p.id), comments: commentCount(b, p.id) }));
+    fake.forEach(p => { p.authorId = BOARDS[b].anon ? null : 'demo:' + p.author; });
     const mine = rawPosts().filter(p => p.board === b && (!p.hidden || isMine(p.owner) || isAdmin())).sort((x, y) => y.at - x.at).map(p => ({
       id: p.id, board: b, audience: p.audience || 'all', title: p.title, date: p.date, author: displayAuthor(p), authorId: p.anon || !users().some(u => u.id === p.owner) ? null : p.owner, at: p.at, views: p.views || 0, pinned: false, user: true, owner: p.owner, hidden: !!p.hidden, hiddenBy: p.hiddenBy,
       hasPhoto: /<img/.test(p.html), hasFile: false, comments: commentCount(b, p.id) }));
@@ -927,7 +917,7 @@
       if (activeBan()) return;
       boardPosts(b).forEach(p => {                       // 시안 샘플 글: 글 보기 화면과 같은 사진 3장
         if (!p.hasPhoto) return;
-        const photos = boardPhotos(b);
+        const photos = PHOTOS.slice(1, 4);
         list.push({ key: 'p:' + b + ':' + p.id, dept: dp.id, deptName: dp.name, board: b, postId: String(p.id), title: p.title, date: p.date, at: dateAt(p.date), photos, cover: photos[(p.id + di) % photos.length], sample: true });
       });
     });
@@ -1282,6 +1272,53 @@
   }
   applyInfo(siteInfoOf(siteRaw()));
 
+  /* --- v11 부서별 위원 명단 (pdh_site.committees, 기본값은 data.js COMMITTEES) ---
+     고칠 수 있는 사람 = 관리자 + 'committee' 페이지 담당자. 사이트 설정 내려받기·불러오기에 함께 들어간다. */
+  const CM_MAX_DEPTS = 30, CM_MAX_MEMBERS = 60;
+  const cmDefault = () => (typeof COMMITTEES !== 'undefined' ? COMMITTEES : []).map(d => ({ id: d.id, name: d.name, desc: d.desc || '', members: d.members.map(x => ({ role: x.role, name: x.name, title: x.title || '' })) }));
+  /* 받은 명단을 검사해서 저장 형식으로 바꾼다. 빈 줄(이름·맡은 일 모두 빈 것)은 버린다 */
+  function normalizeCommittees(input) {
+    if (!Array.isArray(input)) return { error: '위원 명단 형식이 올바르지 않습니다.' };
+    if (input.length > CM_MAX_DEPTS) return { error: '부서는 ' + CM_MAX_DEPTS + '개까지 둘 수 있습니다.' };
+    const ids = new Set(), out = [], bad = v => /[<>]/.test(v);
+    for (const d of input) {
+      if (!isObj(d)) return { error: '위원 명단 형식이 올바르지 않습니다.' };
+      const name = oneLine(d.name), desc = oneLine(d.desc);
+      if (!name || name.length > 20 || bad(name)) return { error: '부서 이름은 1~20자로 써 주세요. (< > 기호는 쓸 수 없습니다)' };
+      if (desc.length > 100 || bad(desc)) return { error: '“' + name + '” 소개는 100자까지 쓸 수 있습니다. (< > 기호는 쓸 수 없습니다)' };
+      let id = String(d.id || ''); if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || ids.has(id)) { do { id = 'c' + uid(); } while (ids.has(id)); } ids.add(id);
+      const members = [];
+      for (const x of Array.isArray(d.members) ? d.members : []) {
+        if (!isObj(x)) return { error: '위원 명단 형식이 올바르지 않습니다.' };
+        const role = oneLine(x.role), nm = oneLine(x.name), title = oneLine(x.title);
+        if (!role && !nm && !title) continue;
+        if (!nm || nm.length > 20 || bad(nm)) return { error: '“' + name + '”: 위원 이름은 1~20자로 써 주세요.' };
+        if (role.length > 12 || title.length > 12 || bad(role) || bad(title)) return { error: '“' + name + '”: 맡은 일과 직분은 12자까지 쓸 수 있습니다.' };
+        members.push({ role, name: nm, title });
+      }
+      if (members.length > CM_MAX_MEMBERS) return { error: '“' + name + '” 위원은 ' + CM_MAX_MEMBERS + '명까지 둘 수 있습니다.' };
+      out.push({ id, name, desc, members });
+    }
+    return { list: out };
+  }
+  function committees() { const s = siteRaw(); return Array.isArray(s.committees) ? (normalizeCommittees(s.committees).list || cmDefault()) : cmDefault(); }
+  const canEditCommittees = () => canEditPage('committee');
+  function saveCommittees(list) {
+    if (!canEditCommittees()) return { ok: false, error: '위원 명단을 고칠 권한이 없습니다. 관리자나 이 페이지 담당자만 고칠 수 있습니다.' };
+    const r = normalizeCommittees(list); if (r.error) return { ok: false, error: r.error };
+    const s = siteRaw(); s.committees = r.list;
+    if (!saveSiteRaw(s)) return { ok: false, error: '저장하지 못했습니다. 저장 공간을 확인해 주세요.' };
+    logSite('부서별 위원', '부서 ' + r.list.length + '개 · 위원 ' + r.list.reduce((n, d) => n + d.members.length, 0) + '명으로 저장');
+    return { ok: true, list: r.list };
+  }
+  function resetCommittees() {
+    if (!isAdmin()) return { ok: false, error: '관리자만 처음 명단으로 되돌릴 수 있습니다.' };
+    const s = siteRaw(); delete s.committees;
+    if (!saveSiteRaw(s)) return { ok: false, error: '저장하지 못했습니다.' };
+    logSite('부서별 위원', '처음 명단으로 되돌리기');
+    return { ok: true };
+  }
+
   /* --- 백업·되돌리기 --- */
   function exportSite() {
     if (!isAdmin()) return '';
@@ -1313,6 +1350,7 @@
       const n = normInfo(d.info, infoDefault()), e = infoError(n); if (e) return { error: '기본 정보 — ' + e };
       const keep = {}, def = infoDefault(); INFO_KEYS.forEach(k => { if (n[k] !== def[k]) keep[k] = n[k]; }); if (Object.keys(keep).length) out.info = keep;
     }
+    if (Array.isArray(d.committees)) { const r = normalizeCommittees(d.committees); if (r.error) return { error: '부서별 위원 — ' + r.error }; out.committees = r.list; }
     return { site: out };
   }
   /* json: exportSite() 로 받은 글자(또는 그 객체). 불러오기 전 상태는 pdh_site_prev 에 남겨 undoSite() 로 되돌린다 */
@@ -1333,7 +1371,7 @@
     const kept = write(K.sitePrev, siteRaw());
     if (!saveSiteRaw({})) return { ok: false, error: '저장하지 못했습니다.' };
     applyInfo(siteInfoOf({}));
-    logSite('전체', '처음 상태로 되돌리기 (메뉴·페이지·기본 정보·담당자)');
+    logSite('전체', '처음 상태로 되돌리기 (메뉴·페이지·기본 정보·담당자·부서별 위원)');
     return { ok: true, undo: kept };
   }
   const hasSiteUndo = () => isObj(read(K.sitePrev, null));
@@ -1350,13 +1388,7 @@
     const s = siteRaw();
     return { menu: editMenu(s), customMenu: Array.isArray(s.menu), menuUndo: Array.isArray(s.menuHist) ? s.menuHist.length : 0, info: siteInfoOf(s), pages: pageList(), siteUndo: hasSiteUndo(), maxGroups: SITE_MAX_GROUPS, maxItems: SITE_MAX_ITEMS };
   }
-  // 기본 대메뉴의 id는 순서·이름을 고쳐도 유지된다. 새 대메뉴는 기본 전경 사진.
-  function menuImage(label) {
-    const group = editMenu(siteRaw()).find(g => g.label === label);
-    const match = group && /^g([0-4])$/.exec(group.id);
-    return match ? GROUP_IMG[+match[1]] : 'img/hero-exterior.jpg';
-  }
-  Object.assign(window.Store, { menu, menuImage, siteData, saveMenu, undoMenu, resetMenu, menuHrefError, savePage, deletePage, restorePage, purgePage, resetPage, undoPage, pageOf, pageList, makeSlug,
+  Object.assign(window.Store, { menu, siteData, saveMenu, undoMenu, resetMenu, menuHrefError, savePage, deletePage, restorePage, purgePage, resetPage, undoPage, pageOf, pageList, makeSlug,
     setPageManagers, canEditPage, myPages, siteLinks, sanitizePage, siteInfo: () => siteInfoOf(siteRaw()), siteInfoDefault: infoDefault, saveSiteInfo, resetSiteInfo: () => saveSiteInfo(infoDefault()),
-    exportSite, importSite, resetSite, undoSite, hasSiteUndo });
+    exportSite, importSite, resetSite, undoSite, hasSiteUndo, committees, saveCommittees, resetCommittees, canEditCommittees });
 })();

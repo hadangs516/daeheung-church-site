@@ -350,35 +350,3 @@
   .cal-tools{gap:12px;flex-wrap:wrap}
   .bd-list .prayer-locked .t-txt{white-space:normal}
 }
-
-/* ---------- v10 내용 ---------- */
-.staff-section + .staff-section{margin-top:36px}
-.staff-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 18px}
-.staff-cards li{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;text-align:center}
-.staff-cards img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px}
-.staff-cards b{font-size:23px;color:var(--ink)}
-.staff-cards li>span:last-child{font-size:17px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
-.staff-initial{display:flex;align-items:center;justify-content:center;width:96px;height:96px;flex-shrink:0;border-radius:50%;background:var(--bg);border:1px solid var(--line);color:var(--navy);font-size:36px}
-.staff-names{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 24px}
-.staff-names li{min-width:0;padding:12px 0;border-bottom:1px solid var(--line)}
-.staff-names b{display:block;font-size:23px;color:var(--ink)}
-.staff-names span{display:block;margin-top:4px;font-size:17px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
-.bul-grid .bulletin-cover{padding:0;display:flex;align-items:center;justify-content:center}
-.bul-grid .bulletin-cover img{position:static;display:block;width:100%;height:100%;object-fit:contain}
-.bulletin-pending{padding:24px;font-size:18px;line-height:1.6;text-align:center}
-.bulletin-summary{margin-bottom:28px}
-.bulletin-pages{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
-.bulletin-pages figure{margin:0;min-width:0}
-.bulletin-pages button{display:block;width:100%;min-height:44px;padding:0;border:1px solid var(--line);background:var(--card);cursor:zoom-in}
-.bulletin-pages img{display:block;width:100%;height:auto}
-.bulletin-pages figcaption{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:17px}
-.bulletin-pages figcaption a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
-.ft-denomination{margin-top:8px;font-size:15px;font-weight:400}
-@media(max-width:900px){
-  .staff-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .staff-names{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:600px){
-  .staff-cards,.staff-names{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
-  .staff-cards b,.staff-names b{font-size:22px}
-}

@@ -26,6 +26,57 @@
       <section class="sm-other"><h3 class="sm-h">그 밖의 페이지</h3><ul class="sm-list sm-wide">${others.map(x => link(x[0], x[1])).join('')}</ul></section>`;
   };
 
+  /* ================= v11 부서별 위원 명단 (page.html?s=committee) =================
+     보기: 부서 바로가기 + 부서마다 위원 카드. 고치기(관리자·페이지 담당자): 같은 자리에서 표처럼 고치고 저장. */
+  const cmWho = x => `<li class="cm-m"><span class="cm-role">${esc(x.role || '위원')}</span><b class="cm-name">${esc(x.name)}</b>${x.title ? `<span class="cm-title">${esc(x.title)}</span>` : ''}</li>`;
+  function cmView(box) {
+    const L = Store.committees(), can = Store.canEditCommittees();
+    box.innerHTML = `${can ? `<div class="se-bar"><p>부서를 더하거나 빼고 위원 이름을 고치려면 이 버튼을 누르세요. (위의 ‘이 페이지 편집’은 맨 위 소개 글만 고칩니다)</p><div class="se-bar-btns"><button type="button" class="btn sm" data-action="cm-edit">위원 명단 고치기</button></div></div>` : ''}
+      ${L.length ? `<nav class="cm-jump" aria-label="부서 바로가기">${L.map(d => `<a href="#cm-${esc(d.id)}">${esc(d.name)}</a>`).join('')}</nav>
+      ${L.map(d => `<section class="cm-dept" id="cm-${esc(d.id)}"><h3 class="h3">${esc(d.name)}</h3>${d.desc ? `<p class="cm-desc">${esc(d.desc)}</p>` : ''}
+        ${d.members.length ? `<ul class="cm-list">${d.members.map(cmWho).join('')}</ul>` : '<p class="empty">아직 등록된 위원이 없습니다.</p>'}</section>`).join('')}`
+      : '<p class="empty">아직 등록된 부서가 없습니다.</p>'}`;
+  }
+  const cmRow = x => `<li class="cm-er"><label><span>맡은 일</span><input name="role" maxlength="12" value="${esc(x.role)}" placeholder="예: 부장"></label><label><span>이름</span><input name="name" maxlength="20" value="${esc(x.name)}" placeholder="이름"></label><label><span>직분</span><input name="title" maxlength="12" value="${esc(x.title)}" placeholder="예: 장로"></label>
+    <span class="cm-er-btns"><button type="button" class="btn sm line" data-action="cm-row-up">위로</button><button type="button" class="btn sm line danger-t" data-action="cm-row-del">빼기</button></span></li>`;
+  const cmDeptEd = d => `<fieldset class="cm-ed" data-id="${esc(d.id || '')}"><legend>${esc(d.name || '새 부서')}</legend>
+    <div class="fld-grid"><label class="fld">부서 이름<input name="dname" maxlength="20" value="${esc(d.name)}" required></label><label class="fld">한 줄 소개<input name="ddesc" maxlength="100" value="${esc(d.desc)}" placeholder="이 부서가 하는 일 (비워도 됩니다)"></label></div>
+    <ul class="cm-rows">${d.members.map(cmRow).join('')}</ul>
+    <div class="btn-row cm-ed-btns"><button type="button" class="btn sm" data-action="cm-row-add">위원 추가</button><button type="button" class="btn sm line" data-action="cm-dept-up">부서 순서 위로</button><button type="button" class="btn sm line danger-t" data-action="cm-dept-del">이 부서 지우기</button></div></fieldset>`;
+  function cmEditor(box) {
+    box.innerHTML = `<form class="cm-form" data-action="cm-save" novalidate><p class="se-help">맡은 일(부장·차장·총무·위원 등), 이름, 직분을 적어 주세요. 이름을 비운 줄은 저장할 때 빠집니다. 저장하기 전에는 홈페이지에 바뀌지 않습니다.</p>
+      <div class="cm-eds">${Store.committees().map(cmDeptEd).join('')}</div>
+      <div class="btn-row"><button type="button" class="btn line" data-action="cm-dept-add">부서 추가</button></div>
+      <p class="field-err" data-err="form" role="alert"></p>
+      <div class="btn-row end">${Store.isAdmin() ? '<button type="button" class="btn line" data-action="cm-reset">처음 명단으로</button>' : ''}<button type="button" class="btn line" data-action="cm-cancel">취소</button><button class="btn" type="submit">저장</button></div></form>`;
+    const first = box.querySelector('input'); if (first) first.focus();
+  }
+  const cmBox = el => el.closest('.cm-box');
+  SE.committees = box => { box.classList.add('cm-box'); cmView(box); };
+  Actions['cm-edit'] = el => cmEditor(cmBox(el));
+  Actions['cm-cancel'] = async el => { if (await Modal.confirm('고친 내용을 저장하지 않고 닫을까요?', { title: '취소', ok: '닫기' })) cmView(cmBox(el)); };
+  Actions['cm-row-add'] = el => { const ul = el.closest('.cm-ed').querySelector('.cm-rows'); ul.insertAdjacentHTML('beforeend', cmRow({ role: '위원', name: '', title: '' })); ul.lastElementChild.querySelector('[name="name"]').focus(); };
+  Actions['cm-row-del'] = el => el.closest('.cm-er').remove();
+  Actions['cm-row-up'] = el => { const li = el.closest('.cm-er'), p = li.previousElementSibling; if (p) { li.parentNode.insertBefore(li, p); el.focus(); } };
+  Actions['cm-dept-add'] = el => { const w = cmBox(el).querySelector('.cm-eds'); w.insertAdjacentHTML('beforeend', cmDeptEd({ id: '', name: '', desc: '', members: [{ role: '부장', name: '', title: '' }] })); w.lastElementChild.querySelector('[name="dname"]').focus(); };
+  Actions['cm-dept-up'] = el => { const f = el.closest('.cm-ed'), p = f.previousElementSibling; if (p) { f.parentNode.insertBefore(f, p); el.focus(); } };
+  Actions['cm-dept-del'] = async el => {
+    const f = el.closest('.cm-ed'), n = f.querySelector('[name="dname"]').value.trim() || '이 부서';
+    if (await Modal.confirm('“' + n + '”와 그 위원 명단을 지울까요? 저장을 눌러야 실제로 지워집니다.', { title: '부서 지우기', ok: '지우기' })) f.remove();
+  };
+  Actions['cm-save'] = form => {
+    const list = Array.prototype.map.call(form.querySelectorAll('.cm-ed'), f => ({ id: f.dataset.id, name: f.querySelector('[name="dname"]').value, desc: f.querySelector('[name="ddesc"]').value,
+      members: Array.prototype.map.call(f.querySelectorAll('.cm-er'), li => ({ role: li.querySelector('[name="role"]').value, name: li.querySelector('[name="name"]').value, title: li.querySelector('[name="title"]').value })) }));
+    const r = Store.saveCommittees(list);
+    if (!r.ok) { form.querySelector('[data-err="form"]').textContent = r.error; return; }
+    cmView(cmBox(form)); toast('위원 명단을 저장했습니다');
+  };
+  Actions['cm-reset'] = async el => {
+    if (!await Modal.confirm('부서별 위원 명단을 처음 명단으로 되돌릴까요? 지금 명단은 사라집니다. (사이트 설정 내려받기로 미리 백업해 둘 수 있습니다)', { title: '처음 명단으로', ok: '되돌리기' })) return;
+    const r = Store.resetCommittees(); if (!r.ok) return toast(r.error, 'error');
+    cmView(cmBox(el)); toast('처음 명단으로 되돌렸습니다');
+  };
+
   /* ================= 일반 페이지: 편집 안내 줄 ================= */
   SE.editBar = slug => {
     const p = Store.pageOf(slug), admin = Store.isAdmin(); if (!p) return '';
@@ -381,24 +432,23 @@
     return `<p class="se-help">홈페이지 맨 아래(푸터)와 맨 위 교회 이름에 쓰이는 정보입니다. 비워 두면 그 줄은 보이지 않습니다(교회 이름은 꼭 써야 합니다).</p>
       <form class="mb-form se-info" data-action="se-info-save" novalidate>
         ${f('name', '교회 이름', 30)}${f('address', '주소', 100)}${f('phone', '전화', 20, '숫자와 - 만')}${f('fax', '팩스', 20, '숫자와 - 만')}
-        <label class="fld">예배 시간 요약<textarea name="worship" rows="3" maxlength="300">${esc(i.worship)}</textarea></label><p class="fld-h">푸터에 한 줄로 보입니다 · 처음 값: ${esc(d.worship || '(없음)')}</p>
         <p class="field-err" data-err="form" role="alert"></p>
         <div class="btn-row end"><button type="button" class="btn line" data-action="se-info-reset">처음 값으로</button><button class="btn" type="submit">저장</button></div></form>`;
   }
   Actions['se-info-save'] = form => {
-    const patch = {}; ['name', 'address', 'phone', 'fax', 'worship'].forEach(k => { patch[k] = form.elements[k].value; });
+    const patch = {}; ['name', 'address', 'phone', 'fax'].forEach(k => { patch[k] = form.elements[k].value; });
     const r = Store.saveSiteInfo(patch), err = form.querySelector('[data-err="form"]');
     if (!r.ok) { err.textContent = r.error; return; }
     toastLater('기본 정보를 저장했습니다'); location.reload();   // 머리글·푸터에 바로 보이게
   };
   Actions['se-info-reset'] = async () => {
-    if (!await Modal.confirm('교회 이름·주소·전화·팩스·예배 시간 요약을 처음 값으로 되돌릴까요?', { title: '처음 값으로', ok: '되돌리기' })) return;
+    if (!await Modal.confirm('교회 이름·주소·전화·팩스를 처음 값으로 되돌릴까요?', { title: '처음 값으로', ok: '되돌리기' })) return;
     const r = Store.resetSiteInfo(); if (!r.ok) return toast(r.error, 'error'); toastLater('처음 값으로 되돌렸습니다'); location.reload();
   };
 
   /* ---------- 백업·되돌리기 ---------- */
   function drawBackup() {
-    return `<section class="se-sec"><h4 class="se-h">사이트 설정 내려받기 (백업)</h4><p>메뉴·페이지 내용·새 페이지·기본 정보·페이지 담당자를 파일 하나(.json)로 내려받습니다. 큰 변경 전에 한 번씩 받아 두세요. 회원·글·댓글은 들어가지 않습니다.</p>
+    return `<section class="se-sec"><h4 class="se-h">사이트 설정 내려받기 (백업)</h4><p>메뉴·페이지 내용·새 페이지·기본 정보·페이지 담당자·부서별 위원을 파일 하나(.json)로 내려받습니다. 큰 변경 전에 한 번씩 받아 두세요. 회원·글·댓글은 들어가지 않습니다.</p>
         <button type="button" class="btn" data-action="se-export">사이트 설정 내려받기</button></section>
       <section class="se-sec"><h4 class="se-h">불러오기</h4><p>내려받아 둔 파일로 사이트 설정을 바꿉니다. 지금 설정은 덮어써지지만, 불러온 뒤 ‘그 전 상태로 돌아가기’로 한 번 되돌릴 수 있습니다.</p>
         <button type="button" class="btn line" data-action="se-import">파일 골라 불러오기</button><input type="file" accept=".json,application/json" hidden data-action="se-import-file"></section>

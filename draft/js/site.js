@@ -29,8 +29,6 @@
   /* 메뉴에 없는 부서·페이지는 비슷한 대메뉴를 빌려 쓴다 (부서 → 부서가 있는 대메뉴, 페이지 → PAGE_INFO 의 대메뉴 이름) */
   if (curGroup < 0 && file === 'dept.html') curGroup = M.findIndex(g => g.items.some(it => /^dept\.html/.test(it[1])));
   if (curGroup < 0 && PG && PG.group) curGroup = M.findIndex(g => g.label === PG.group);
-  /* v10 색 테마: 대메뉴 번호를 body에 붙여 theme.css가 그 대메뉴 색을 쓰게 한다(6·7번째 대메뉴는 색을 돌려 씀) */
-  if (curGroup >= 0 && document.body && document.body.setAttribute) document.body.setAttribute('data-g', String(curGroup % 5));
 
   /* ---------- 헤더 + 로그인 영역 ---------- */
   const here = encodeURIComponent(file + location.search);
@@ -105,18 +103,16 @@
   const legalPages = [['개인정보 처리방침', 'privacy.html'], ['이용약관', 'terms.html'], ['사이트맵', 'sitemap.html']];   // v9: 사이트맵
   const legalPage = legalPages.find(it => it[1] === file);
   const ft = $('#ft');
-  const info = Store.siteInfo();   // v9: 관리자가 고친 기본 정보 (교회 이름·주소·전화·팩스는 CHURCH 에도 반영됨)
+  /* v11: 푸터에서 예배 시간 줄을 뺐다. 교회 이름·주소·전화·팩스는 관리자가 고친 값이 CHURCH 에 반영되어 있다 */
   if (ft) ft.innerHTML = `<div class="wrap ft-in">
-      <div class="ft-logo">${esc(CHURCH.name)}<p class="ft-denomination">${esc(CHURCH.denomination)}</p></div>
-      <div class="ft-info"><p>${esc(CHURCH.address)}</p><p>${CHURCH.phone ? `<span>전화 ${esc(CHURCH.phone)}</span>` : ''}${CHURCH.fax ? `<span>팩스 ${esc(CHURCH.fax)}</span>` : ''}</p>${info.worship ? `<p class="ft-worship">${esc(info.worship)}</p>` : ''}</div>
+      <div class="ft-logo">${esc(CHURCH.name)}</div>
+      <div class="ft-info"><p>${esc(CHURCH.address)}</p><p>${CHURCH.phone ? `<span>전화 ${esc(CHURCH.phone)}</span>` : ''}${CHURCH.fax ? `<span>팩스 ${esc(CHURCH.fax)}</span>` : ''}</p></div>
       <div class="ft-visit"><p class="lb">방문자</p><p>오늘 <b>${CHURCH.visitorToday}</b><i></i>전체 <b>${CHURCH.visitorTotal}</b></p></div>
     </div><div class="wrap ft-copy"><nav class="ft-legal" aria-label="이용 안내">${legalPages.map(([label, url]) => `<a href="${url}">${label}</a>`).join('')}</nav>Copyright © ${CHURCH.name}. All Rights Reserved. <small>v${APP_VERSION}</small></div>`;
 
   /* ---------- 홈: 공지사항은 저장된 글까지 포함해서 보여줌 ---------- */
   const hn = $('[data-slot="home-notice"]');
   if (hn) hn.innerHTML = Store.allPosts('notice').slice(0, 6).map(p => `<li><a href="board-view.html?b=notice&id=${p.id}"><span class="t">${esc(p.title)}</span>${UI.hiddenBadge(p)}<span class="d">${p.date.slice(5)}</span></a></li>`).join('');
-  const hp = $('[data-slot="home-photos"]');
-  if (hp) hp.innerHTML = Store.allAlbums('church').slice(0, 6).map(a => `<li><a href="album-view.html?a=${a.id}"><span class="ph"><img class="ph-bg" src="${esc(a.cover)}" alt="" aria-hidden="true" loading="lazy"><img class="ph-fg" src="${esc(a.cover)}" alt="" loading="lazy"></span><span class="ph-t">${esc(a.title)}</span><time class="ph-date" datetime="${a.date.replaceAll('.', '-')}">${a.date}</time></a></li>`).join('');
 
   /* ---------- 하위 페이지 공통 틀 ---------- */
   const sub = $('#sub');
@@ -142,7 +138,7 @@
   const title = file === 'page.html' ? (PG ? PG.title : '없는 페이지') : curItem ? curItem[0] : '';
   const heading = file === 'write.html' ? (Q.get('edit') ? '글 수정' : '글쓰기') : title;
   document.title = heading + ' | ' + CHURCH.name;
-  sub.insertAdjacentHTML('beforebegin', `<section class="sv" style="background-image:url(${Store.menuImage(group.label)})">
+  sub.insertAdjacentHTML('beforebegin', `<section class="sv" style="background-image:url(${GROUP_IMG[curGroup] || GROUP_IMG[0]})">
       <div class="wrap sv-in"><p class="sv-group">${esc(group.label)}</p><h1 class="sv-title">${legalTitle || esc(title)}</h1></div></section>
     <nav class="snb-m" aria-label="${esc(group.label)} 하위 메뉴"><div class="wrap"><ul>${group.items.map(it => `<li><a href="${esc(it[1])}"${extLink(it[1])}${it === curItem ? ' class="on"' : ''}>${esc(it[0])}</a></li>`).join('')}</ul></div></nav>`);
   sub.innerHTML = `<div class="wrap sub-wrap">
@@ -182,6 +178,7 @@
     if (canEdit && Q.get('edit') === '1') SiteEdit.pageEditor(C, pageSlug);
     else C.innerHTML = PG ? (canEdit ? SiteEdit.editBar(pageSlug) : '') + `<div class="page-body">${PG.body}</div>`
       : `<div class="empty-page"><p class="empty">찾으시는 페이지가 없습니다.<br>주소가 바뀌었거나 지워진 페이지일 수 있습니다.</p>${Store.isAdmin() ? '<p class="fld-h" style="text-align:center">관리자: 지운 페이지는 마이페이지 &gt; 관리 &gt; 사이트 편집 &gt; 페이지에서 되살릴 수 있습니다.</p>' : ''}<div class="btn-row center"><a class="btn" href="home.html">홈으로</a><a class="btn line" href="sitemap.html">사이트맵 보기</a></div></div>`;
+    if (PG && pageSlug === 'committee' && Q.get('edit') !== '1' && window.SiteEdit) { const box = document.createElement('div'); C.append(box); SiteEdit.committees(box); }   // v11 부서별 위원
     const table = PG && !PG.edited && ['praise1', 'praise2'].includes(pageSlug) && Q.get('edit') !== '1' ? C.querySelector('.tbl-wrap') : null;   // 고친 페이지엔 찬양 검색 없음
     if (table) {
       table.insertAdjacentHTML('beforebegin', '<label class="archive-search">지난 찬양 검색<input type="search" data-oninput="praise-search" placeholder="날짜 또는 곡 이름 (예: 11월, 11.08)"></label><p class="empty" data-praise-empty hidden role="status">검색 결과가 없습니다.</p>');
@@ -217,7 +214,7 @@
     if (!total) { C.innerHTML = tools + `<p class="empty">${q ? '검색 결과가 없습니다.' : '등록된 글이 없습니다.'}</p>` + foot(''); }
     else if (B.bulletin) {
       C.innerHTML = tools + `<ul class="bul-grid">${view.map(p => `<li><a href="board-view.html?b=${b}&id=${p.id}">
-        <span class="b-cover bulletin-cover">${p.images.length ? `<img src="${esc(p.images[0])}" alt="${esc(p.title)} 1면" loading="lazy">` : '<span class="bulletin-pending">주보 자료 확인 중</span>'}</span>
+        <span class="b-cover"><span class="b-church">${CHURCH.name}</span><span class="b-title">주 보</span><span class="b-no">${esc(p.title.replace(' 주보', ''))}</span><img src="${PHOTOS[(+p.id + 3) % 5]}" alt=""></span>
         <span class="bul-t">${p.pinned ? '<em class="pin-badge">공지</em>' : ''}${esc(p.title)}${newBadge(p)}${UI.hiddenBadge(p)}</span></a></li>`).join('')}</ul>` + foot(pager(total, size, page));
     } else {
       C.innerHTML = tools + `<ul class="bd-list"><li class="bd-head"><span class="no">번호</span><span class="t">제목</span><span class="w">글쓴이</span><span class="d">날짜</span><span class="v">조회</span></li>
@@ -246,8 +243,10 @@
     const mine = !!U && Store.isMine(U.owner), canDel = mine || (!!U && Store.isAdmin());
     let body = '';
     if (B.bulletin) {
-      body = `${p.issue ? `<p class="page-lead">${esc(p.issue)}</p>` : ''}${p.summary.length ? `<div class="prose bulletin-summary">${p.summary.map(t => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
-        ${p.unavailable ? `<p class="note-box">${esc(p.note)}</p>` : `<div class="bulletin-pages" data-gallery>${p.images.map((src, n) => `<figure><button type="button" data-view data-src="${esc(src)}" aria-label="${esc(p.title)} ${n + 1}면 크게 보기"><img src="${esc(src)}" alt="${esc(p.title)} ${n + 1}면" loading="lazy"></button><figcaption>${n + 1}면 · <a href="${esc(src)}" download>이미지 내려받기</a></figcaption></figure>`).join('')}</div>`}`;
+      const heads = ['예배 순서', '교회 소식', '이번 주 말씀', '섬기는 분들'];
+      body = `<div class="bul-pages">${heads.map((h, n) => `<figure class="bul-page"><div class="paper"><p class="pp-hd">${CHURCH.name} 주보 · ${p.date}</p><p class="pp-t">${h}</p>${'<i></i>'.repeat(9)}</div><figcaption>${n + 1}면</figcaption></figure>`).join('')}</div>
+        <div class="btn-row center" style="margin-top:28px"><button type="button" class="btn line" data-action="soon">주보 내려받기</button></div>
+        <p class="note-box">실제 사이트에서는 주보 사진이 들어가고, 누르면 크게 보고 내려받을 수 있습니다.</p>`;
     } else if (U) {
       body = `<div class="rt" data-gallery>${Store.sanitize(U.html).replace(/<img /g, '<img data-view loading="lazy" ')}</div>`;
     } else if (b === 'prayer') {
@@ -257,7 +256,7 @@
       body = `<div class="prose">${pb ? pb.map(t => `<p>${t}</p>`).join('') : `<p>${esc(p.title)} 내용을 알려 드립니다.</p>
         <p>성도 여러분의 많은 관심과 기도 부탁드립니다.</p>
         <p>· 일시: 2026년 11월 22일(주일) 오후 3:30<br>· 장소: 본당<br>· 문의: 교회 사무실 ${CHURCH.phone}</p>`}</div>
-        ${p.hasPhoto ? `<div class="post-photos" data-gallery>${boardPhotos(b).map((s, n) => `<img src="${s}" alt="${esc(B.title)} 활동 사진 ${n + 1}" loading="lazy" data-view>`).join('')}</div>` : ''}
+        ${B.photo ? `<div class="post-photos" data-gallery>${PHOTOS.slice(1, 4).map(s => `<img src="${s}" alt="" data-view>`).join('')}</div>` : ''}
         ${B.file || p.hasFile ? '<div class="attach"><a href="#" data-action="soon">안내문.pdf</a><span class="size">(320KB)</span><button type="button" class="btn sm line" data-action="soon">내려받기</button></div>' : ''}`;
     }
     /* 같은 게시판의 다른 글 (현재 글과 가까운 5개) */
