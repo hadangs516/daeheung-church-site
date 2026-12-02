@@ -26,57 +26,6 @@
       <section class="sm-other"><h3 class="sm-h">그 밖의 페이지</h3><ul class="sm-list sm-wide">${others.map(x => link(x[0], x[1])).join('')}</ul></section>`;
   };
 
-  /* ================= v11 부서별 위원 명단 (page.html?s=committee) =================
-     보기: 부서 바로가기 + 부서마다 위원 카드. 고치기(관리자·페이지 담당자): 같은 자리에서 표처럼 고치고 저장. */
-  const cmWho = x => `<li class="cm-m"><span class="cm-role">${esc(x.role || '위원')}</span><b class="cm-name">${esc(x.name)}</b>${x.title ? `<span class="cm-title">${esc(x.title)}</span>` : ''}</li>`;
-  function cmView(box) {
-    const L = Store.committees(), can = Store.canEditCommittees();
-    box.innerHTML = `${can ? `<div class="se-bar"><p>부서를 더하거나 빼고 위원 이름을 고치려면 이 버튼을 누르세요. (위의 ‘이 페이지 편집’은 맨 위 소개 글만 고칩니다)</p><div class="se-bar-btns"><button type="button" class="btn sm" data-action="cm-edit">위원 명단 고치기</button></div></div>` : ''}
-      ${L.length ? `<nav class="cm-jump" aria-label="부서 바로가기">${L.map(d => `<a href="#cm-${esc(d.id)}">${esc(d.name)}</a>`).join('')}</nav>
-      ${L.map(d => `<section class="cm-dept" id="cm-${esc(d.id)}"><h3 class="h3">${esc(d.name)}</h3>${d.desc ? `<p class="cm-desc">${esc(d.desc)}</p>` : ''}
-        ${d.members.length ? `<ul class="cm-list">${d.members.map(cmWho).join('')}</ul>` : '<p class="empty">아직 등록된 위원이 없습니다.</p>'}</section>`).join('')}`
-      : '<p class="empty">아직 등록된 부서가 없습니다.</p>'}`;
-  }
-  const cmRow = x => `<li class="cm-er"><label><span>맡은 일</span><input name="role" maxlength="12" value="${esc(x.role)}" placeholder="예: 부장"></label><label><span>이름</span><input name="name" maxlength="20" value="${esc(x.name)}" placeholder="이름"></label><label><span>직분</span><input name="title" maxlength="12" value="${esc(x.title)}" placeholder="예: 장로"></label>
-    <span class="cm-er-btns"><button type="button" class="btn sm line" data-action="cm-row-up">위로</button><button type="button" class="btn sm line danger-t" data-action="cm-row-del">빼기</button></span></li>`;
-  const cmDeptEd = d => `<fieldset class="cm-ed" data-id="${esc(d.id || '')}"><legend>${esc(d.name || '새 부서')}</legend>
-    <div class="fld-grid"><label class="fld">부서 이름<input name="dname" maxlength="20" value="${esc(d.name)}" required></label><label class="fld">한 줄 소개<input name="ddesc" maxlength="100" value="${esc(d.desc)}" placeholder="이 부서가 하는 일 (비워도 됩니다)"></label></div>
-    <ul class="cm-rows">${d.members.map(cmRow).join('')}</ul>
-    <div class="btn-row cm-ed-btns"><button type="button" class="btn sm" data-action="cm-row-add">위원 추가</button><button type="button" class="btn sm line" data-action="cm-dept-up">부서 순서 위로</button><button type="button" class="btn sm line danger-t" data-action="cm-dept-del">이 부서 지우기</button></div></fieldset>`;
-  function cmEditor(box) {
-    box.innerHTML = `<form class="cm-form" data-action="cm-save" novalidate><p class="se-help">맡은 일(부장·차장·총무·위원 등), 이름, 직분을 적어 주세요. 이름을 비운 줄은 저장할 때 빠집니다. 저장하기 전에는 홈페이지에 바뀌지 않습니다.</p>
-      <div class="cm-eds">${Store.committees().map(cmDeptEd).join('')}</div>
-      <div class="btn-row"><button type="button" class="btn line" data-action="cm-dept-add">부서 추가</button></div>
-      <p class="field-err" data-err="form" role="alert"></p>
-      <div class="btn-row end">${Store.isAdmin() ? '<button type="button" class="btn line" data-action="cm-reset">처음 명단으로</button>' : ''}<button type="button" class="btn line" data-action="cm-cancel">취소</button><button class="btn" type="submit">저장</button></div></form>`;
-    const first = box.querySelector('input'); if (first) first.focus();
-  }
-  const cmBox = el => el.closest('.cm-box');
-  SE.committees = box => { box.classList.add('cm-box'); cmView(box); };
-  Actions['cm-edit'] = el => cmEditor(cmBox(el));
-  Actions['cm-cancel'] = async el => { if (await Modal.confirm('고친 내용을 저장하지 않고 닫을까요?', { title: '취소', ok: '닫기' })) cmView(cmBox(el)); };
-  Actions['cm-row-add'] = el => { const ul = el.closest('.cm-ed').querySelector('.cm-rows'); ul.insertAdjacentHTML('beforeend', cmRow({ role: '위원', name: '', title: '' })); ul.lastElementChild.querySelector('[name="name"]').focus(); };
-  Actions['cm-row-del'] = el => el.closest('.cm-er').remove();
-  Actions['cm-row-up'] = el => { const li = el.closest('.cm-er'), p = li.previousElementSibling; if (p) { li.parentNode.insertBefore(li, p); el.focus(); } };
-  Actions['cm-dept-add'] = el => { const w = cmBox(el).querySelector('.cm-eds'); w.insertAdjacentHTML('beforeend', cmDeptEd({ id: '', name: '', desc: '', members: [{ role: '부장', name: '', title: '' }] })); w.lastElementChild.querySelector('[name="dname"]').focus(); };
-  Actions['cm-dept-up'] = el => { const f = el.closest('.cm-ed'), p = f.previousElementSibling; if (p) { f.parentNode.insertBefore(f, p); el.focus(); } };
-  Actions['cm-dept-del'] = async el => {
-    const f = el.closest('.cm-ed'), n = f.querySelector('[name="dname"]').value.trim() || '이 부서';
-    if (await Modal.confirm('“' + n + '”와 그 위원 명단을 지울까요? 저장을 눌러야 실제로 지워집니다.', { title: '부서 지우기', ok: '지우기' })) f.remove();
-  };
-  Actions['cm-save'] = form => {
-    const list = Array.prototype.map.call(form.querySelectorAll('.cm-ed'), f => ({ id: f.dataset.id, name: f.querySelector('[name="dname"]').value, desc: f.querySelector('[name="ddesc"]').value,
-      members: Array.prototype.map.call(f.querySelectorAll('.cm-er'), li => ({ role: li.querySelector('[name="role"]').value, name: li.querySelector('[name="name"]').value, title: li.querySelector('[name="title"]').value })) }));
-    const r = Store.saveCommittees(list);
-    if (!r.ok) { form.querySelector('[data-err="form"]').textContent = r.error; return; }
-    cmView(cmBox(form)); toast('위원 명단을 저장했습니다');
-  };
-  Actions['cm-reset'] = async el => {
-    if (!await Modal.confirm('부서별 위원 명단을 처음 명단으로 되돌릴까요? 지금 명단은 사라집니다. (사이트 설정 내려받기로 미리 백업해 둘 수 있습니다)', { title: '처음 명단으로', ok: '되돌리기' })) return;
-    const r = Store.resetCommittees(); if (!r.ok) return toast(r.error, 'error');
-    cmView(cmBox(el)); toast('처음 명단으로 되돌렸습니다');
-  };
-
   /* ================= 일반 페이지: 편집 안내 줄 ================= */
   SE.editBar = slug => {
     const p = Store.pageOf(slug), admin = Store.isAdmin(); if (!p) return '';
@@ -206,8 +155,9 @@
     return `<div class="se-tabs" role="tablist" aria-label="사이트 편집 항목">${TABS.map(([k, l]) => `<button type="button" role="tab" data-action="se-tab" data-tab="${k}" aria-selected="${k === TAB}"${k === TAB ? ' class="on"' : ''}>${l}</button>`).join('')}</div><div class="se-panel" role="tabpanel">${body}</div>`;
   }
   function redraw(focusSel) {
+    if (DRAG) finishDrag(false);
     const r = $('#se-root'); if (!r) return; r.innerHTML = draw();
-    if (focusSel) { const f = r.querySelector(focusSel); if (f && f.focus) f.focus(); }
+    if (focusSel) { const f = r.querySelector(focusSel); if (f && f.focus) f.focus({ preventScroll: true }); }
   }
   Actions['se-tab'] = el => { TAB = el.dataset.tab; try { sessionStorage.setItem('pdh_se_tab', TAB); } catch (e) {} redraw('[data-tab="' + TAB + '"]'); };
 
@@ -221,20 +171,23 @@
     const l = links.find(x => x.href === href);
     return { text: l ? '연결 · ' + l.kind + ' · ' + l.label : '연결 · ' + href, missing: false };
   }
-  const moveBtns = (kind, id, i, n, name) => `<button type="button" class="btn sm line" data-action="se-move" data-kind="${kind}" data-id="${esc(id)}" data-d="-1" aria-label="‘${esc(name)}’ 위로"${i === 0 ? ' disabled' : ''}>위로</button><button type="button" class="btn sm line" data-action="se-move" data-kind="${kind}" data-id="${esc(id)}" data-d="1" aria-label="‘${esc(name)}’ 아래로"${i === n - 1 ? ' disabled' : ''}>아래로</button>`;
+  // aria-disabled keeps focus on the same arrow after moving to the first/last row.
+  const moveBtns = (kind, id, i, n, name) => [-1, 1].map(d => `<button type="button" class="se-icon" data-action="se-move" data-kind="${kind}" data-id="${esc(id)}" data-d="${d}" aria-disabled="${d < 0 ? i === 0 : i === n - 1}" aria-label="‘${esc(name)}’ ${d < 0 ? '위로' : '아래로'}" title="${d < 0 ? '위로' : '아래로'}"><span class="ms" aria-hidden="true">${d < 0 ? 'arrow_upward' : 'arrow_downward'}</span></button>`).join('');
+  const dragBtn = (kind, id, name) => `<button type="button" class="se-icon se-drag" data-action="se-drag" data-kind="${kind}" data-id="${esc(id)}" aria-label="‘${esc(name)}’ 끌어서 순서 바꾸기" aria-describedby="se-drag-help" title="꾹 눌러 끌기"><span class="ms" aria-hidden="true">drag_indicator</span></button>`;
   function drawMenu() {
     const D = Store.siteData(), menu = D.menu, links = Store.siteLinks();
     const item = (g, it, ii) => { const st = linkText(it.href, links);
-      return `<li class="se-item${it.hidden || st.missing ? ' is-off' : ''}"><div class="se-item-t"><b>${esc(it.label)}</b>${it.hidden ? ' <em class="chip">숨김</em>' : ''}${st.missing ? ' <em class="chip no">지운 페이지</em>' : ''}<span class="se-link">${esc(st.text)}</span></div>
-        <div class="se-row-btns">${moveBtns('item', it.id, ii, g.items.length, it.label)}<button type="button" class="btn sm line" data-action="se-item-more" data-gid="${esc(g.id)}" data-iid="${esc(it.id)}" aria-haspopup="menu" aria-expanded="false">고치기</button></div></li>`; };
+      return `<li class="se-item${it.hidden || st.missing ? ' is-off' : ''}" data-se-key="item:${esc(it.id)}"><div class="se-item-t"><b>${esc(it.label)}</b>${it.hidden ? ' <em class="chip">숨김</em>' : ''}${st.missing ? ' <em class="chip no">지운 페이지</em>' : ''}</div>
+        <div class="se-controls">${moveBtns('item', it.id, ii, g.items.length, it.label)}<button type="button" class="se-icon" data-action="se-item-more" data-gid="${esc(g.id)}" data-iid="${esc(it.id)}" aria-label="‘${esc(it.label)}’ 고치기" title="고치기" aria-haspopup="menu" aria-expanded="false"><span class="ms" aria-hidden="true">edit</span></button>${dragBtn('item', it.id, it.label)}</div><span class="se-link">${esc(st.text)}</span></li>`; };
     const group = (g, gi) => { const shown = g.items.filter(it => !it.hidden && !linkText(it.href, links).missing).length;
-      return `<li class="se-group"><div class="se-group-hd"><h4><span class="se-no">${gi + 1}</span>${esc(g.label)}</h4>
-        <div class="se-row-btns">${moveBtns('group', g.id, gi, menu.length, g.label)}<button type="button" class="btn sm line" data-action="se-group-more" data-gid="${esc(g.id)}" aria-haspopup="menu" aria-expanded="false">고치기</button></div></div>
+      return `<li class="se-group" data-se-key="group:${esc(g.id)}"><div class="se-group-hd"><h4><span class="se-no">${gi + 1}</span><span>${esc(g.label)}</span></h4>
+        <div class="se-controls">${moveBtns('group', g.id, gi, menu.length, g.label)}<button type="button" class="se-icon" data-action="se-group-more" data-gid="${esc(g.id)}" aria-label="‘${esc(g.label)}’ 고치기" title="고치기" aria-haspopup="menu" aria-expanded="false"><span class="ms" aria-hidden="true">edit</span></button>${dragBtn('group', g.id, g.label)}</div></div>
         ${shown ? '' : '<p class="se-warn">보이는 하위 항목이 없어서 이 대메뉴는 홈페이지에 나타나지 않습니다. 아래에서 하위 항목을 추가해 주세요.</p>'}
         ${g.items.length ? `<ul class="se-items">${g.items.map((it, ii) => item(g, it, ii)).join('')}</ul>` : ''}
         ${g.items.length < D.maxItems ? `<button type="button" class="btn sm line se-add" data-action="se-item-add" data-gid="${esc(g.id)}">+ ‘${esc(g.label)}’에 하위 항목 추가</button>` : `<p class="fld-h">하위 항목은 ${D.maxItems}개까지 둘 수 있습니다.</p>`}</li>`; };
     return `<p class="se-help">여기서 바꾼 메뉴는 바로 저장되어 홈페이지 맨 위 메뉴와 사이트맵에 반영됩니다(지금 보는 화면의 맨 위 메뉴는 새로고침하면 바뀝니다). 잘못 바꿨으면 <b>‘바로 전으로 되돌리기’</b>를 누르세요.</p>
       <div class="se-acts"><button type="button" class="btn sm line" data-action="se-menu-undo"${D.menuUndo ? '' : ' disabled'}>바로 전으로 되돌리기${D.menuUndo ? ' (' + D.menuUndo + '번 가능)' : ''}</button><button type="button" class="btn sm line" data-action="se-menu-reset"${D.customMenu ? '' : ' disabled'}>처음 메뉴로</button><a class="btn sm line" href="sitemap.html">사이트맵에서 보기</a></div>
+      <p class="se-help" id="se-drag-help">화살표로 순서를 바꾸세요. 오른쪽 손잡이를 꾹 눌러 위아래로 끌어도 됩니다. 하위 항목은 같은 대메뉴 안에서 옮깁니다.</p>
       <ol class="se-groups">${menu.map(group).join('')}</ol>
       ${menu.length < D.maxGroups ? '<button type="button" class="btn line se-add" data-action="se-group-add">+ 대메뉴 추가</button>' : `<p class="note-box">대메뉴는 ${D.maxGroups}개까지 둘 수 있습니다. 더 많으면 컴퓨터 화면 맨 위 메뉴 줄이 넘칩니다. 새 대메뉴가 필요하면 다른 대메뉴를 지우거나 합쳐 주세요.</p>`}`;
   }
@@ -246,14 +199,169 @@
     if (!r.ok) { toast(r.error, 'error'); return false; }
     redraw(focusSel); if (okMsg) toast(okMsg); return true;
   }
+  const menuList = (menu, kind, id) => kind === 'group' ? menu : (menu.find(g => g.items.some(it => it.id === id)) || { items: [] }).items;
+  const rowSelector = kind => '[data-se-key^="' + kind + ':"]';
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motions = new WeakMap();
+  function stopMotion(row) {
+    const motion = motions.get(row);
+    if (motion) { motion.animation.cancel(); motions.delete(row); }
+  }
+  function layoutRect(row) {
+    const motion = motions.get(row);
+    return motion ? { top: motion.top - window.pageYOffset, height: motion.height } : row.getBoundingClientRect();
+  }
+  function positions(rows) {
+    const rects = new Map();
+    Array.prototype.forEach.call(rows, row => rects.set(row.dataset.seKey, row.getBoundingClientRect()));
+    return rects;
+  }
+  // FLIP: measure before drawing, then animate from the old positions to the new ones.
+  function flip(rows, before, movedKey) {
+    Array.prototype.forEach.call(rows, row => {
+      if (row.dataset.seKey === movedKey) {
+        row.classList.add('se-moved');
+        setTimeout(() => row.classList.remove('se-moved'), 1100);
+      }
+      stopMotion(row);
+      const old = before.get(row.dataset.seKey); if (!old || reducedMotion() || !row.animate) return;
+      const now = row.getBoundingClientRect(), dx = old.left - now.left, dy = old.top - now.top;
+      if (dx || dy) {
+        const animation = row.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'translate(0,0)' }], { duration: 250, easing: 'ease-out' });
+        motions.set(row, { animation, top: now.top + window.pageYOffset, height: now.height });
+        animation.onfinish = () => { if (motions.get(row) && motions.get(row).animation === animation) motions.delete(row); };
+      }
+    });
+  }
+  function reorder(kind, id, to, focusSel, before) {
+    const root = $('#se-root');
+    before = before || positions(root ? root.querySelectorAll(rowSelector(kind)) : []);
+    const ok = mutate(menu => {
+      const list = menuList(menu, kind, id), from = list.findIndex(x => x.id === id);
+      if (from < 0 || to < 0 || to >= list.length || to === from) return false;
+      list.splice(to, 0, list.splice(from, 1)[0]);
+    }, '순서 바꾸기', '메뉴 순서를 바꿨습니다', focusSel);
+    if (ok && root) flip(root.querySelectorAll(rowSelector(kind)), before, kind + ':' + id);
+    return ok;
+  }
   Actions['se-move'] = el => {
-    const d = +el.dataset.d, id = el.dataset.id;
-    mutate(menu => {
-      let list = menu; if (el.dataset.kind === 'item') list = (menu.find(g => g.items.some(it => it.id === id)) || { items: [] }).items;
-      const i = list.findIndex(x => x.id === id), j = i + d; if (i < 0 || j < 0 || j >= list.length) return false;
-      const t = list[i]; list[i] = list[j]; list[j] = t;
-    }, '순서 바꾸기', '', '[data-action="se-move"][data-id="' + id + '"][data-d="' + d + '"]:not([disabled])');
+    const d = +el.dataset.d, id = el.dataset.id, kind = el.dataset.kind;
+    if (d !== -1 && d !== 1) return;
+    const list = menuList(Store.siteData().menu, kind, id), from = list.findIndex(x => x.id === id);
+    if (from < 0) return;
+    reorder(kind, id, from + d, '[data-action="se-move"][data-id="' + id + '"][data-d="' + d + '"]');
   };
+  /* Pointer capture stays on the root; the handle itself never needs to move in the DOM. */
+  let DRAG = null;
+  function dragPeers(d) {
+    return Array.prototype.filter.call(d.parent.children, row => row !== d.row && row.hasAttribute('data-se-key'));
+  }
+  function startDrag(d) {
+    if (DRAG !== d || !d.root.isConnected) return finishDrag(false);
+    d.active = true;
+    // A transformed ancestor would change the containing block of the fixed row.
+    d.root.querySelectorAll('[data-se-key]').forEach(stopMotion);
+    const r = d.row.getBoundingClientRect();
+    d.top = r.top; d.startY = d.y;
+    d.placeholder = document.createElement('li');
+    d.placeholder.className = 'se-placeholder'; d.placeholder.style.height = r.height + 'px';
+    d.placeholder.setAttribute('aria-hidden', 'true');
+    d.parent.insertBefore(d.placeholder, d.row);
+    d.originalStyle = d.row.getAttribute('style');
+    d.row.classList.add('se-floating');
+    d.row.style.position = 'fixed'; d.row.style.top = r.top + 'px';
+    d.row.style.left = r.left + 'px'; d.row.style.width = r.width + 'px';
+    d.row.style.margin = '0';
+    document.body.classList.add('se-dragging');
+    d.handle.focus({ preventScroll: true });
+    d.frame = requestAnimationFrame(dragFrame);
+  }
+  function placeDrag(d, autoScroll = true) {
+    d.row.style.top = d.top + d.y - d.startY + 'px';
+    // Scripted scrolling still works while native wheel/touch scrolling is blocked.
+    const edge = 72, speed = d.y < edge ? -Math.ceil((edge - Math.max(0, d.y)) / 5) : d.y > innerHeight - edge ? Math.ceil((Math.min(innerHeight, d.y) - innerHeight + edge) / 5) : 0;
+    if (autoScroll && speed) window.scrollBy(0, speed);
+    const peers = dragPeers(d), children = Array.prototype.slice.call(d.parent.children);
+    const slot = children.indexOf(d.placeholder), prev = peers.filter(row => children.indexOf(row) < slot).pop();
+    const next = peers.find(row => children.indexOf(row) > slot);
+    const before = positions(peers);
+    let changed = false;
+    if (prev) {
+      const r = layoutRect(prev);
+      if (d.y < r.top + r.height / 2) { d.parent.insertBefore(d.placeholder, prev); changed = true; }
+    }
+    if (!changed && next) {
+      const r = layoutRect(next);
+      if (d.y > r.top + r.height / 2) { d.parent.insertBefore(d.placeholder, next.nextSibling); changed = true; }
+    }
+    if (changed) flip(peers, before);
+    return changed;
+  }
+  function dragFrame() {
+    const d = DRAG; if (!d || !d.active) return;
+    if (!d.root.isConnected) return finishDrag(false);
+    placeDrag(d);
+    d.frame = requestAnimationFrame(dragFrame);
+  }
+  function finishDrag(commit) {
+    const d = DRAG; if (!d) return;
+    DRAG = null; clearTimeout(d.timer); cancelAnimationFrame(d.frame);
+    const focusSel = '[data-action="se-drag"][data-id="' + d.id + '"]';
+    let before, to = -1;
+    if (d.active) {
+      const children = Array.prototype.slice.call(d.parent.children), slot = children.indexOf(d.placeholder);
+      to = dragPeers(d).filter(row => children.indexOf(row) < slot).length;
+      before = positions(d.root.querySelectorAll(rowSelector(d.kind)));
+      d.placeholder.remove(); d.row.classList.remove('se-floating');
+      if (d.originalStyle === null) d.row.removeAttribute('style'); else d.row.setAttribute('style', d.originalStyle);
+      document.body.classList.remove('se-dragging');
+    }
+    if (d.root.hasPointerCapture && d.root.hasPointerCapture(d.pointerId)) d.root.releasePointerCapture(d.pointerId);
+    if (d.active) {
+      if (!commit || !reorder(d.kind, d.id, to, focusSel, before)) {
+        flip(d.root.querySelectorAll(rowSelector(d.kind)), before);
+        d.handle.focus({ preventScroll: true });
+      }
+    }
+  }
+  document.addEventListener('pointerdown', e => {
+    if (DRAG || e.isPrimary === false || e.button !== 0) return;
+    const handle = e.target.closest('[data-action="se-drag"]'), root = handle && handle.closest('#se-root');
+    if (!root || !Store.isAdmin()) return;
+    const row = handle.closest('[data-se-key]');
+    const d = DRAG = { root, handle, row, parent: row.parentNode, kind: handle.dataset.kind, id: handle.dataset.id, pointerId: e.pointerId, x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, active: false };
+    root.setPointerCapture(e.pointerId);
+    if (e.pointerType === 'mouse') { e.preventDefault(); startDrag(d); }
+    else d.timer = setTimeout(() => startDrag(d), 300);
+  });
+  document.addEventListener('pointermove', e => {
+    const d = DRAG; if (!d || d.pointerId !== e.pointerId) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (!d.active && (Math.abs(d.x - d.startX) > 10 || Math.abs(d.y - d.startY) > 10)) return finishDrag(false);
+    if (d.active) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener('pointerup', e => {
+    const d = DRAG; if (!d || d.pointerId !== e.pointerId) return;
+    if (d.active) {
+      d.y = e.clientY;
+      // Include a last move that arrived between animation frames, even across several rows.
+      const count = dragPeers(d).length;
+      for (let i = 0; i < count; i++) { if (!placeDrag(d, false)) break; }
+    }
+    finishDrag(true);
+  });
+  document.addEventListener('pointercancel', e => { if (DRAG && DRAG.pointerId === e.pointerId) finishDrag(false); });
+  document.addEventListener('lostpointercapture', e => { if (DRAG && DRAG.pointerId === e.pointerId) finishDrag(false); });
+  document.addEventListener('keydown', e => { if (DRAG && e.key === 'Escape') { e.preventDefault(); finishDrag(false); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) finishDrag(false); });
+  const blockDragScroll = e => { if (DRAG && DRAG.active) e.preventDefault(); };
+  document.addEventListener('touchmove', blockDragScroll, { passive: false });
+  document.addEventListener('wheel', blockDragScroll, { passive: false });
+  window.addEventListener('blur', () => finishDrag(false));
+  window.addEventListener('pagehide', () => finishDrag(false));
+  window.addEventListener('resize', () => finishDrag(false));
+  document.addEventListener('contextmenu', e => { if (e.target.closest('.se-drag')) e.preventDefault(); });
+  Actions['se-drag'] = () => {};
   Actions['se-menu-undo'] = async () => {
     if (!await Modal.confirm('바로 전에 바꾼 메뉴를 취소하고 그 전 메뉴로 돌아갈까요?', { title: '바로 전으로 되돌리기', ok: '되돌리기' })) return;
     const r = Store.undoMenu(); if (!r.ok) return toast(r.error, 'error'); redraw(); toast('바로 전 메뉴로 되돌렸습니다');
@@ -341,8 +449,8 @@
     ]);
   };
   async function moveItem(g, it) {
-    const menu = Store.siteData().menu, others = menu.filter(x => x.id !== g.id);
-    const to = await Modal.open({ title: '어느 대메뉴로 옮길까요?', body: `<p>‘${esc(it.label)}’을(를) 옮길 대메뉴를 누르세요. 그 대메뉴의 맨 끝으로 갑니다.</p>`, actions: others.map(x => ({ label: x.label, value: x.id, kind: 'line' })).concat([{ label: '취소', value: null }]) });
+    const menu = Store.siteData().menu;
+    const to = await Modal.open({ title: '어느 대메뉴로 옮길까요?', body: `<p>‘${esc(it.label)}’을(를) 옮길 대메뉴를 누르세요. 그 대메뉴의 맨 끝으로 갑니다.</p>`, actionLayout: 'list', actions: menu.map(x => ({ label: x.label, detail: '하위 항목 ' + x.items.length + '개' + (x.id === g.id ? ' · 지금 여기' : ''), value: x.id, kind: 'line', disabled: x.id === g.id })).concat([{ label: '취소', value: null }]) });
     if (!to) return;
     const dest = findG(menu, to);
     mutate(m => {
@@ -396,7 +504,7 @@
   };
   async function addToMenu(p) {
     const menu = Store.siteData().menu;
-    const to = await Modal.open({ title: '어느 대메뉴에 넣을까요?', body: `<p>‘${esc(p.title)}’ 페이지를 넣을 대메뉴를 누르세요. 그 대메뉴의 맨 끝에 들어갑니다.</p>`, actions: menu.map(g => ({ label: g.label, value: g.id, kind: 'line' })).concat([{ label: '취소', value: null }]) });
+    const to = await Modal.open({ title: '어느 대메뉴에 넣을까요?', body: `<p>‘${esc(p.title)}’ 페이지를 넣을 대메뉴를 누르세요. 그 대메뉴의 맨 끝에 들어갑니다.</p>`, actionLayout: 'list', actions: menu.map(g => ({ label: g.label, detail: '하위 항목 ' + g.items.length + '개', value: g.id, kind: 'line' })).concat([{ label: '취소', value: null }]) });
     if (!to) return;
     mutate(m => { const g = findG(m, to); if (!g) return false; g.items.push({ label: p.title.slice(0, 30), href: p.href }); }, '하위 항목 추가: ' + p.title, '메뉴에 넣었습니다');
   }

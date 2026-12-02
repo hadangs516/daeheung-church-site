@@ -1,0 +1,147 @@
+/* v9 사이트 편집 · 사이트맵 (B 담당) — home/sub/member.css 다음에 싣는다 */
+
+/* ---------- 머리글 메뉴의 '사이트맵' 줄 (휴대폰 메뉴 맨 아래에만) ---------- */
+.gnb-map{display:none}
+@media (max-width:1024px){
+  .gnb-map{display:flex;align-items:center;justify-content:space-between;min-height:56px;margin:0 0 40px;padding:16px 24px;font-size:18px;font-weight:700;color:var(--navy-ink);background:var(--navy-50);border-bottom:1px solid var(--line)}
+  .gnb>ul{padding-bottom:8px}
+}
+
+/* ---------- 푸터 예배 시간 줄 ---------- */
+.ft-worship{margin-top:6px;font-size:16px;line-height:1.7;color:var(--navy-on-soft)}
+
+/* ---------- 없는 페이지 ---------- */
+.empty-page{padding:48px 0;text-align:center;font-size:18px;line-height:1.8;color:var(--ink)}
+.empty-page .btn-row{justify-content:center}
+
+/* ---------- 관리자·담당자 안내 줄 ---------- */
+.se-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 24px;padding:12px 18px;background:#fff8e6;border:1px solid #ecd9a8;border-radius:10px;font-size:16px;color:var(--ink)}
+.se-bar p{margin:0;line-height:1.6}
+.se-bar small{color:var(--muted);font-size:15px}
+.se-bar-btns{display:flex;flex-wrap:wrap;gap:8px}
+.se-bar .btn.sm,.se-root .btn.sm,.se-ed .btn,.se-mrow{min-height:44px}
+
+/* ---------- 관리자 사이트 편집: 탭 ---------- */
+.se-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;border-bottom:2px solid var(--line)}
+.se-tabs button{min-height:48px;padding:10px 18px;font-size:17px;font-weight:600;color:var(--text);border-bottom:3px solid transparent;margin-bottom:-2px}
+.se-tabs button.on{color:var(--navy-ink);border-bottom-color:var(--brand);font-weight:800}
+.se-help{margin:0 0 16px;font-size:16.5px;line-height:1.7;color:var(--ink)}
+.se-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.se-h{margin:28px 0 8px;font-size:18px;font-weight:800;color:var(--ink)}
+.se-add{margin-top:12px}
+
+/* ---------- 메뉴 목록 ---------- */
+.se-groups{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.se-group{min-width:0;padding:0 12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.se-group-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -12px;padding:12px;border-radius:11px 11px 0 0;background:var(--navy);color:var(--bg)}
+.se-group-hd h4{display:flex;flex:1;min-width:0;align-items:center;gap:8px;margin:0;font-size:19px;font-weight:800;color:inherit;line-height:1.5}
+.se-group-hd h4>span:last-child{min-width:0;overflow-wrap:anywhere}
+.se-no{display:inline-flex;flex:none;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid currentColor;border-radius:50%;font-size:15px;font-weight:700}
+.se-items{list-style:none;margin:12px 0 0 6px;padding:0 0 0 10px;border-left:2px solid var(--line)}
+.se-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:12px 0;border-bottom:1px solid var(--line);background:var(--bg)}
+.se-item .se-item-t{overflow-wrap:anywhere;line-height:1.5}
+.se-item>.se-link{grid-column:1/-1;margin:0}
+.se-item.is-off .se-item-t b{color:var(--muted);text-decoration:line-through}
+.se-item-t{min-width:0;flex:1 1 240px;font-size:17px;color:var(--ink)}
+.se-link{display:block;margin-top:2px;font-size:15px;color:var(--muted);word-break:break-all}
+.se-row-btns{display:flex;flex-wrap:wrap;gap:6px}
+.se-controls{display:flex;flex:none;flex-wrap:nowrap;gap:4px}
+.se-icon{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--navy-ink);cursor:pointer}
+.se-icon .ms{font-size:23px}
+.se-icon:hover{border-color:var(--navy);background:var(--line)}
+.se-icon:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.se-icon[aria-disabled="true"]{color:var(--muted);border-style:dashed;cursor:default}
+.se-drag{touch-action:none;cursor:grab;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.se-dragging,.se-dragging *{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.se-floating{z-index:100;list-style:none;pointer-events:none;box-shadow:0 12px 28px var(--line);outline:2px solid var(--gold)}
+.se-placeholder{list-style:none;box-sizing:border-box;min-height:44px;border:2px dashed var(--gold-ink);border-radius:10px;background:var(--bg)}
+.se-item.se-moved,.se-group.se-moved>.se-group-hd{background:var(--gold);color:var(--ink)}
+.se-item.se-moved .se-item-t b,.se-item.se-moved .se-link{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.se-icon{transition:none}}
+.se-warn{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#fdf0ee;color:#8f2b20;font-size:15.5px;line-height:1.6}
+.se-pages li{flex-wrap:wrap}
+.se-root .se-add{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.se-panel,.se-sec,.se-root .fld,.se-root .fld-grid>*{min-width:0}
+.se-root .se-acts .btn,.se-root .btn-row .btn{white-space:normal;overflow-wrap:anywhere}
+
+/* Optional vertical choices; other Modal layouts keep their existing appearance. */
+.se-choice-modal .modal-box{min-width:0;max-width:460px;padding:24px 20px}
+.se-choice-modal .modal-t,.se-choice-modal .modal-body{overflow-wrap:anywhere}
+.se-choice-modal .modal-act{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.se-choice-modal .modal-act .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-width:0;min-height:56px;padding:12px 16px;text-align:left;white-space:normal;overflow-wrap:anywhere;word-break:keep-all;font-size:17px}
+.se-choice-modal .modal-act .btn small{font-size:15px;color:var(--muted)}
+.se-choice-modal .modal-act .btn:disabled{opacity:1;background:var(--bg);color:var(--muted);border-color:var(--line);cursor:default}
+.se-choice-modal .modal-act .btn:last-child{align-items:center;margin-top:6px;min-height:48px}
+
+/* ---------- 하위 항목 창: 어디로 갈지 ---------- */
+.se-pick{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.se-pick legend{padding:0 6px;font-size:16px;font-weight:700}
+.se-opt{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16.5px}
+.se-opt input{width:22px;height:22px;flex:none}
+.se-opt small{color:var(--muted);font-size:14.5px}
+.se-pick select,.se-pick input[name="url"]{display:block;width:100%;min-height:44px;margin:2px 0 8px;padding:8px 12px;font-size:16px;border:1px solid var(--navy-border);border-radius:8px;background:#fff}
+
+/* ---------- 담당자 고르기 ---------- */
+.se-mlist{max-height:320px;max-height:45vh;overflow-y:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+.se-mrow{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:16.5px;cursor:pointer}
+.se-mrow:last-child{border-bottom:0}
+.se-mrow[hidden]{display:none}
+.se-mrow input{width:22px;height:22px;flex:none}
+.se-mrow small{color:var(--muted)}
+
+/* ---------- 백업 ---------- */
+.se-sec{margin:0 0 18px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.se-sec .se-h{margin-top:0}
+.se-sec p{margin:0 0 12px;font-size:16px;line-height:1.7}
+.se-danger{border-color:#e7b9b2;background:#fffafa}
+
+/* ---------- 페이지 편집기 ---------- */
+.se-ed .fld-h{margin:6px 0 12px}
+.se-ed .ed-wrap{margin-top:12px}
+.se-area{min-height:360px}
+.se-area h3{margin:20px 0 8px;font-size:22px;font-weight:800;color:var(--ink)}
+.se-area ul,.se-area ol{margin:8px 0;padding-left:24px}
+.se-area a{color:var(--navy-ink);text-decoration:underline}
+.se-tb .se-txt{display:inline-flex;align-items:center;gap:4px;width:auto;min-width:44px;padding:0 10px;font-size:15px;font-weight:700}
+.se-ed-act{flex-wrap:wrap}
+
+/* ---------- 사이트맵 ---------- */
+.sm-lead{margin:0 0 24px;font-size:18px;line-height:1.7;color:var(--ink)}
+.sm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.sm-col{padding:18px 18px 10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.sm-h{margin:0 0 8px;padding-bottom:10px;border-bottom:2px solid var(--brand);font-size:19px;font-weight:800;color:var(--navy-ink)}
+.sm-list{list-style:none;margin:0;padding:0}
+.sm-list li+li{border-top:1px solid var(--line)}
+.sm-list a{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:48px;padding:8px 2px;font-size:17px;font-weight:600;color:var(--ink)}
+.sm-list a:hover,.sm-list a:focus-visible{color:var(--navy-ink);text-decoration:underline;text-underline-offset:3px}
+.sm-ext{font-size:14px;font-weight:500;color:var(--muted)}
+.sm-other{margin-top:24px;padding:18px 18px 10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.sm-wide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:20px}
+.sm-wide li+li{border-top:0}
+.sm-wide li{border-bottom:1px solid var(--line)}
+@media (max-width:1024px){
+  .sm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sm-wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .sm-grid{grid-template-columns:1fr;gap:14px}
+  .sm-wide{grid-template-columns:1fr}
+  .sm-list a{min-height:52px;font-size:18px}
+  .se-item-t{flex-basis:100%}
+}
+
+@media (max-width:560px){
+  .se-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+  .se-tabs button{min-width:0;padding:10px 6px;font-size:17px;white-space:normal}
+  .se-group{padding:0 8px 12px}
+  .se-group-hd{margin:0 -8px;padding:10px 6px;gap:6px}
+  .se-group-hd h4{gap:5px;font-size:18px}
+  .se-no{width:24px;height:24px;font-size:14px}
+  .se-controls{gap:0}
+  .se-items{margin-left:0;padding-left:6px}
+  .se-item{gap:4px}
+  .se-root .fld-grid{grid-template-columns:minmax(0,1fr)}
+  .se-sec{padding:16px 12px}
+  .se-choice-modal{padding:12px}
+  .se-choice-modal .modal-box{padding:20px 16px}
+}

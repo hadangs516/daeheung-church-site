@@ -178,7 +178,6 @@
     if (canEdit && Q.get('edit') === '1') SiteEdit.pageEditor(C, pageSlug);
     else C.innerHTML = PG ? (canEdit ? SiteEdit.editBar(pageSlug) : '') + `<div class="page-body">${PG.body}</div>`
       : `<div class="empty-page"><p class="empty">찾으시는 페이지가 없습니다.<br>주소가 바뀌었거나 지워진 페이지일 수 있습니다.</p>${Store.isAdmin() ? '<p class="fld-h" style="text-align:center">관리자: 지운 페이지는 마이페이지 &gt; 관리 &gt; 사이트 편집 &gt; 페이지에서 되살릴 수 있습니다.</p>' : ''}<div class="btn-row center"><a class="btn" href="home.html">홈으로</a><a class="btn line" href="sitemap.html">사이트맵 보기</a></div></div>`;
-    if (PG && pageSlug === 'committee' && Q.get('edit') !== '1' && window.SiteEdit) { const box = document.createElement('div'); C.append(box); SiteEdit.committees(box); }   // v11 부서별 위원
     const table = PG && !PG.edited && ['praise1', 'praise2'].includes(pageSlug) && Q.get('edit') !== '1' ? C.querySelector('.tbl-wrap') : null;   // 고친 페이지엔 찬양 검색 없음
     if (table) {
       table.insertAdjacentHTML('beforebegin', '<label class="archive-search">지난 찬양 검색<input type="search" data-oninput="praise-search" placeholder="날짜 또는 곡 이름 (예: 11월, 11.08)"></label><p class="empty" data-praise-empty hidden role="status">검색 결과가 없습니다.</p>');

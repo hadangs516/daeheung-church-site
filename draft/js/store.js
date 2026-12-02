@@ -956,7 +956,7 @@
   const pageRec = (slug, s) => { const P = (s || siteRaw()).pages; return isObj(P) && isObj(P[slug]) ? P[slug] : null; };
   const pageHref = (slug, rec) => (builtinPage(slug) || !(rec && rec.custom) ? 'page.html?s=' : 'page.html?p=') + slug;
   function pageExists(slug, s) {
-    if (!slug || !SLUG.test(slug)) return false;
+    if (!slug || slug === 'committee' || !SLUG.test(slug)) return false;
     const r = pageRec(slug, s);
     if (r && r.deleted) return false;
     return builtinPage(slug) || !!(r && r.custom);
@@ -993,6 +993,7 @@
         const o = Array.isArray(it) ? { label: it[0], href: it[1] } : isObj(it) ? it : null;
         if (!o) return { error: '메뉴 형식이 올바르지 않습니다.' };
         const il = oneLine(o.label), href = String(o.href || '').trim();
+        if (/^page\.html\?[sp]=committee(?:#.*)?$/.test(href)) continue; // 옛 저장 메뉴도 제거
         if (!il || il.length > 30 || /[<>]/.test(il)) return { error: '하위 항목 이름은 1~30자로 써 주세요. (< > 기호는 쓸 수 없습니다)' };
         const he = menuHrefError(href); if (he) return { error: '“' + il + '”: ' + he };
         const x = { id: takeId(o.id, 'i'), label: il, href }; if (o.hidden) x.hidden = true;
@@ -1096,13 +1097,14 @@
       managers: managerIds(slug, s), hist: r && Array.isArray(r.hist) ? r.hist.length : 0, at: (r && r.at) || 0, byName: (r && r.byName) || '' };
   }
   function canEditPage(slug) {
+    if (slug === 'committee') return false;
     const m = me(); if (!m || activeBan()) return false;
     if (isAdmin()) return true;
     return pageExists(slug) && managerIds(slug).includes(m.id);
   }
   /* 새 페이지 주소: 영문·숫자·하이픈. 한글 제목이면 page, page-2, page-3 … */
   function makeSlug(text) {
-    const s = siteRaw(), used = x => builtinPage(x) || !!pageRec(x, s);
+    const s = siteRaw(), used = x => x === 'committee' || builtinPage(x) || !!pageRec(x, s);
     const base = String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-+$/, '') || 'page';
     if (!used(base)) return base;
     for (let i = 2; ; i++) if (!used(base + '-' + i)) return base + '-' + i;
@@ -1113,6 +1115,7 @@
     if (!m || activeBan()) return { ok: false, error: '로그인이 필요합니다.' };
     const admin = isAdmin(), s = siteRaw(); s.pages = isObj(s.pages) ? s.pages : {};
     slug = String(slug || '').trim();
+    if (slug === 'committee') return { ok: false, error: '위원 명단은 각 부서의 섬기는 분들에서 고쳐 주세요.' };
     const creating = !slug || !(builtinPage(slug) || (pageRec(slug, s) && pageRec(slug, s).custom));
     if (creating) {
       if (!admin) return { ok: false, error: '관리자만 새 페이지를 만들 수 있습니다.' };
@@ -1202,7 +1205,7 @@
     const s = siteRaw(), P = isObj(s.pages) ? s.pages : {}, inMenu = new Set();
     editMenu(s).forEach(g => g.items.forEach(it => { const k = linkSlug(it.href); if (k) inMenu.add(k); }));
     const slugs = Object.keys(typeof PAGES !== 'undefined' ? PAGES : {}).concat(Object.keys(P).filter(k => !builtinPage(k) && isObj(P[k]) && P[k].custom && SLUG.test(k)));
-    return slugs.map(slug => {
+    return slugs.filter(slug => slug !== 'committee').map(slug => {
       const r = isObj(P[slug]) ? P[slug] : null, built = builtinPage(slug);
       return { slug, title: (r && r.title) || defaultTitle(slug), custom: !built, edited: built && !!r && (typeof r.body === 'string' || typeof r.title === 'string'),
         deleted: !!(r && r.deleted), href: pageHref(slug, r), inMenu: inMenu.has(slug), hist: r && Array.isArray(r.hist) ? r.hist.length : 0,
@@ -1272,57 +1275,49 @@
   }
   applyInfo(siteInfoOf(siteRaw()));
 
-  /* --- v11 부서별 위원 명단 (pdh_site.committees, 기본값은 data.js COMMITTEES) ---
-     고칠 수 있는 사람 = 관리자 + 'committee' 페이지 담당자. 사이트 설정 내려받기·불러오기에 함께 들어간다. */
-  const CM_MAX_DEPTS = 30, CM_MAX_MEMBERS = 60;
-  const cmDefault = () => (typeof COMMITTEES !== 'undefined' ? COMMITTEES : []).map(d => ({ id: d.id, name: d.name, desc: d.desc || '', members: d.members.map(x => ({ role: x.role, name: x.name, title: x.title || '' })) }));
-  /* 받은 명단을 검사해서 저장 형식으로 바꾼다. 빈 줄(이름·맡은 일 모두 빈 것)은 버린다 */
-  function normalizeCommittees(input) {
-    if (!Array.isArray(input)) return { error: '위원 명단 형식이 올바르지 않습니다.' };
-    if (input.length > CM_MAX_DEPTS) return { error: '부서는 ' + CM_MAX_DEPTS + '개까지 둘 수 있습니다.' };
-    const ids = new Set(), out = [], bad = v => /[<>]/.test(v);
-    for (const d of input) {
-      if (!isObj(d)) return { error: '위원 명단 형식이 올바르지 않습니다.' };
-      const name = oneLine(d.name), desc = oneLine(d.desc);
-      if (!name || name.length > 20 || bad(name)) return { error: '부서 이름은 1~20자로 써 주세요. (< > 기호는 쓸 수 없습니다)' };
-      if (desc.length > 100 || bad(desc)) return { error: '“' + name + '” 소개는 100자까지 쓸 수 있습니다. (< > 기호는 쓸 수 없습니다)' };
-      let id = String(d.id || ''); if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || ids.has(id)) { do { id = 'c' + uid(); } while (ids.has(id)); } ids.add(id);
-      const members = [];
-      for (const x of Array.isArray(d.members) ? d.members : []) {
-        if (!isObj(x)) return { error: '위원 명단 형식이 올바르지 않습니다.' };
-        const role = oneLine(x.role), nm = oneLine(x.name), title = oneLine(x.title);
-        if (!role && !nm && !title) continue;
-        if (!nm || nm.length > 20 || bad(nm)) return { error: '“' + name + '”: 위원 이름은 1~20자로 써 주세요.' };
-        if (role.length > 12 || title.length > 12 || bad(role) || bad(title)) return { error: '“' + name + '”: 맡은 일과 직분은 12자까지 쓸 수 있습니다.' };
-        members.push({ role, name: nm, title });
-      }
-      if (members.length > CM_MAX_MEMBERS) return { error: '“' + name + '” 위원은 ' + CM_MAX_MEMBERS + '명까지 둘 수 있습니다.' };
-      out.push({ id, name, desc, members });
+  /* --- 부서 공개 명단 (새 키 pdh_site.deptRosters, 관리 권한 명단과 별개) --- */
+  const rosterDefault = id => (typeof DEPT_ROSTERS !== 'undefined' && DEPT_ROSTERS[id] || []).map(x => ({ role: x.role, name: x.name, title: x.title }));
+  function normalizeDeptRoster(list) {
+    if (!Array.isArray(list)) return { error: '명단 형식이 올바르지 않습니다.' };
+    if (list.length > 60) return { error: '한 부서에는 60명까지 적을 수 있습니다.' };
+    const rows = [];
+    for (const x of list) {
+      if (!isObj(x)) return { error: '명단 형식이 올바르지 않습니다.' };
+      const role = oneLine(x.role), name = oneLine(x.name), title = oneLine(x.title);
+      if (!name || name.length > 20) return { error: '이름은 빈칸 없이 1~20자로 적어 주세요.' };
+      if (!role || role.length > 12 || title.length > 12) return { error: '역할은 1~12자, 직분은 12자까지 적어 주세요.' };
+      rows.push({ role, name, title });
     }
-    return { list: out };
+    return { list: rows };
   }
-  function committees() { const s = siteRaw(); return Array.isArray(s.committees) ? (normalizeCommittees(s.committees).list || cmDefault()) : cmDefault(); }
-  const canEditCommittees = () => canEditPage('committee');
-  function saveCommittees(list) {
-    if (!canEditCommittees()) return { ok: false, error: '위원 명단을 고칠 권한이 없습니다. 관리자나 이 페이지 담당자만 고칠 수 있습니다.' };
-    const r = normalizeCommittees(list); if (r.error) return { ok: false, error: r.error };
-    const s = siteRaw(); s.committees = r.list;
+  function deptRoster(id) {
+    if (!deptInfo(id)) return [];
+    const all = siteRaw().deptRosters;
+    return isObj(all) && Object.prototype.hasOwnProperty.call(all, id)
+      ? (normalizeDeptRoster(all[id]).list || rosterDefault(id)) : rosterDefault(id);
+  }
+  function saveDeptRoster(id, list) {
+    if (!deptInfo(id) || !canManageDept(id)) return { ok: false, error: '이 부서의 명단을 고칠 권한이 없습니다.' };
+    const r = normalizeDeptRoster(list); if (r.error) return { ok: false, error: r.error };
+    const s = siteRaw(); s.deptRosters = isObj(s.deptRosters) ? s.deptRosters : {};
+    s.deptRosters[id] = r.list;
     if (!saveSiteRaw(s)) return { ok: false, error: '저장하지 못했습니다. 저장 공간을 확인해 주세요.' };
-    logSite('부서별 위원', '부서 ' + r.list.length + '개 · 위원 ' + r.list.reduce((n, d) => n + d.members.length, 0) + '명으로 저장');
-    return { ok: true, list: r.list };
+    logSite(deptInfo(id).name + ' 섬기는 분들', r.list.length + '명으로 저장');
+    return { ok: true };
   }
-  function resetCommittees() {
-    if (!isAdmin()) return { ok: false, error: '관리자만 처음 명단으로 되돌릴 수 있습니다.' };
-    const s = siteRaw(); delete s.committees;
+  function resetDeptRoster(id) {
+    if (!deptInfo(id) || !canManageDept(id)) return { ok: false, error: '이 부서의 명단을 고칠 권한이 없습니다.' };
+    const s = siteRaw(); if (isObj(s.deptRosters)) delete s.deptRosters[id];
     if (!saveSiteRaw(s)) return { ok: false, error: '저장하지 못했습니다.' };
-    logSite('부서별 위원', '처음 명단으로 되돌리기');
+    logSite(deptInfo(id).name + ' 섬기는 분들', '처음 명단으로 되돌리기');
     return { ok: true };
   }
 
   /* --- 백업·되돌리기 --- */
   function exportSite() {
     if (!isAdmin()) return '';
-    return JSON.stringify({ kind: 'pdh-site', version: 1, app: APP_VERSION, at: new Date().toISOString(), data: siteRaw() });
+    const data = siteRaw(); delete data.committees;
+    return JSON.stringify({ kind: 'pdh-site', version: 1, app: APP_VERSION, at: new Date().toISOString(), data });
   }
   function normalizeSite(d) {
     if (!isObj(d)) return { error: '파일 내용이 올바르지 않습니다.' };
@@ -1332,7 +1327,7 @@
     if (isObj(d.pages)) {
       out.pages = {};
       Object.keys(d.pages).forEach(k => {
-        const r = d.pages[k]; if (!SLUG.test(k) || k.length > 40 || !isObj(r)) return;
+        const r = d.pages[k]; if (k === 'committee' || !SLUG.test(k) || k.length > 40 || !isObj(r)) return;
         const o = { at: +r.at || 0, byName: oneLine(r.byName).slice(0, 40) };
         if (typeof r.title === 'string' && !pageTitleError(oneLine(r.title))) o.title = oneLine(r.title);
         if (typeof r.body === 'string') o.body = sanitizePage(r.body);
@@ -1344,13 +1339,23 @@
     }
     if (isObj(d.managers)) {
       out.managers = {};
-      Object.keys(d.managers).forEach(k => { const L = Array.isArray(d.managers[k]) ? d.managers[k].filter(x => typeof x === 'string' && /^[\w:-]{1,60}$/.test(x)).slice(0, 10) : []; if (SLUG.test(k) && L.length) out.managers[k] = L; });
+      Object.keys(d.managers).forEach(k => { const L = Array.isArray(d.managers[k]) ? d.managers[k].filter(x => typeof x === 'string' && /^[\w:-]{1,60}$/.test(x)).slice(0, 10) : []; if (k !== 'committee' && SLUG.test(k) && L.length) out.managers[k] = L; });
     }
     if (isObj(d.info)) {
       const n = normInfo(d.info, infoDefault()), e = infoError(n); if (e) return { error: '기본 정보 — ' + e };
       const keep = {}, def = infoDefault(); INFO_KEYS.forEach(k => { if (n[k] !== def[k]) keep[k] = n[k]; }); if (Object.keys(keep).length) out.info = keep;
     }
-    if (Array.isArray(d.committees)) { const r = normalizeCommittees(d.committees); if (r.error) return { error: '부서별 위원 — ' + r.error }; out.committees = r.list; }
+    // 옛 committees는 형식과 관계없이 무시한다.
+    if (d.deptRosters != null) {
+      if (!isObj(d.deptRosters)) return { error: '부서 명단 형식이 올바르지 않습니다.' };
+      out.deptRosters = {};
+      for (const id of Object.keys(d.deptRosters)) {
+        if (!deptInfo(id)) continue;
+        const r = normalizeDeptRoster(d.deptRosters[id]);
+        if (r.error) return { error: deptInfo(id).name + ' — ' + r.error };
+        out.deptRosters[id] = r.list;
+      }
+    }
     return { site: out };
   }
   /* json: exportSite() 로 받은 글자(또는 그 객체). 불러오기 전 상태는 pdh_site_prev 에 남겨 undoSite() 로 되돌린다 */
@@ -1371,7 +1376,7 @@
     const kept = write(K.sitePrev, siteRaw());
     if (!saveSiteRaw({})) return { ok: false, error: '저장하지 못했습니다.' };
     applyInfo(siteInfoOf({}));
-    logSite('전체', '처음 상태로 되돌리기 (메뉴·페이지·기본 정보·담당자·부서별 위원)');
+    logSite('전체', '처음 상태로 되돌리기 (메뉴·페이지·기본 정보·담당자·부서 명단)');
     return { ok: true, undo: kept };
   }
   const hasSiteUndo = () => isObj(read(K.sitePrev, null));
@@ -1390,5 +1395,5 @@
   }
   Object.assign(window.Store, { menu, siteData, saveMenu, undoMenu, resetMenu, menuHrefError, savePage, deletePage, restorePage, purgePage, resetPage, undoPage, pageOf, pageList, makeSlug,
     setPageManagers, canEditPage, myPages, siteLinks, sanitizePage, siteInfo: () => siteInfoOf(siteRaw()), siteInfoDefault: infoDefault, saveSiteInfo, resetSiteInfo: () => saveSiteInfo(infoDefault()),
-    exportSite, importSite, resetSite, undoSite, hasSiteUndo, committees, saveCommittees, resetCommittees, canEditCommittees });
+    exportSite, importSite, resetSite, undoSite, hasSiteUndo, deptRoster, saveDeptRoster, resetDeptRoster });
 })();

@@ -1,6 +1,6 @@
 /* 시안용 가짜 데이터 (실제 성도 이름·사진 없음) */
 // x.y.z: 주 버전 = 사이트 구조 세대(v1, v2, v4(폐기), v3는 네 번째 구조 → 4), 부 버전 = 기능 업데이트, 패치 = 작은 수정.
-const APP_VERSION = '4.6.1';
+const APP_VERSION = '4.7.0';
 const CHURCH = {
   name: '포항대흥교회',
   address: '경북 포항시 남구 희망대로 466',
@@ -15,7 +15,7 @@ const CHURCH = {
 const MENU = [
   { label: '교회소개', items: [
     ['인사말', 'page.html?s=greeting'], ['목회비전', 'page.html?s=vision'], ['교회연혁', 'page.html?s=history'],
-    ['예배안내', 'page.html?s=worship-info'], ['섬기는 분들', 'page.html?s=staff'], ['부서별 위원', 'page.html?s=committee'], ['찾아오시는 길', 'page.html?s=directions'],
+    ['예배안내', 'page.html?s=worship-info'], ['섬기는 분들', 'page.html?s=staff'], ['찾아오시는 길', 'page.html?s=directions'],
     ['차량 안내', 'page.html?s=shuttle'], ['교회 SNS', 'page.html?s=sns'], ['교회 일정', 'schedule.html']
   ]},
   { label: '예배·찬양', items: [
@@ -193,7 +193,6 @@ const PAGES = {
   staff: { body: '<h3 class="h3">교역자</h3><ul class="staff">' +
       [['담임목사','○○○'],['부목사','○○○'],['교육목사','○○○'],['전도사','○○○']].map(s => '<li><span class="avatar" aria-hidden="true"></span><b>' + s[1] + '</b><span>' + s[0] + '</span></li>').join('') + '</ul>' +
     '<h3 class="h3">장로</h3>' + TBL(['직분','이름','섬기는 곳'], [['시무장로','○○○','재정부'],['시무장로','○○○','교육부'],['시무장로','○○○','선교부'],['시무장로','○○○','관리부']]) },
-  committee: { body: '<p class="page-lead">교회의 여러 부서에서 함께 섬기는 위원들을 소개합니다. 부서 일로 문의하실 때 참고해 주세요.</p>' },
   directions: { body: `
     <div class="map-big"><img src="img/map.jpg" alt="교회 위치 지도"></div>
     <dl class="info">
@@ -219,7 +218,7 @@ const PAGES = {
     <dl class="info"><div><dt>일시</dt><dd>토요일 오후 7:30</dd></div><div><dt>장소</dt><dd>교회 마당 (비가 오면 본당)</dd></div><div><dt>대상</dt><dd>온 성도와 가족</dd></div></dl>` },
   education: { body: '<p class="page-lead">다음 세대를 믿음의 사람으로 세웁니다.</p><ul class="dept">' +
     [['유아부','영유아(1~4세)','주일 오전 9:30 · 2층 4교육예배실','부모와 함께 드리는 예배'],['유치부','미취학 아동(5~7세)','주일 오전 9:30 · 1층 2교육예배실','노래와 율동, 성경 이야기'],['초등1부','초등 1~3학년','주일 오전 9:30 · 지하 1교육예배실','말씀 암송과 공과 공부'],['초등2부','초등 4~6학년','주일 오전 9:30 · 4층 5교육예배실','큐티와 소그룹 나눔'],['중고등부','중·고등학생','주일 오전 10:30 · 1층 소예배실','찬양과 말씀, 수련회']]
-      .map(d => '<li><div class="dept-hd"><b>' + d[0] + '</b><span>' + d[1] + '</span></div><p>' + d[3] + '</p><p class="dept-meta"><span class="ms">schedule</span>' + d[2] + '</p><a class="dept-go" href="dept.html?d=' + (DEPTS.find(x => x.name === d[0]) || {}).id + '" style="display:inline-block;margin-top:12px;padding:6px 0;font-size:17px;font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:4px">부서 페이지 보기 →</a></li>').join('') + '</ul>' },
+      .map(d => '<li><div class="dept-hd"><b>' + d[0] + '</b><span>' + d[1] + '</span></div><p>' + d[3] + '</p><p class="dept-meta"><span class="ms">schedule</span>' + d[2] + '</p><a class="dept-go" href="dept.html?d=' + (DEPTS.find(x => x.name === d[0]) || {}).id + '" style="display:inline-block;margin-top:12px;padding:6px 0;font-size:17px;font-weight:700;color:var(--navy-ink);text-decoration:underline;text-underline-offset:4px">부서 페이지 보기 →</a></li>').join('') + '</ul>' },
   care: { body: `
     <div class="prose"><p>교회에 처음 오신 분들이 신앙의 기초를 다지고 교회 공동체에 잘 정착하실 수 있도록 5주 과정의 새가족 양육을 진행합니다.</p></div>
     <ol class="steps">
@@ -242,25 +241,21 @@ const PAGES = {
 /* v9 사이트 편집(B): 기본 페이지의 제목과, 메뉴에 없을 때 빌려 쓸 대메뉴 이름. [제목, 대메뉴 이름?]
    평신도사역훈련(training)은 v9에서 지웠다 → page.html?s=training 은 "없는 페이지" 안내가 나온다. */
 const PAGE_INFO = {
-  greeting: ['인사말'], vision: ['목회비전'], history: ['교회연혁'], 'worship-info': ['예배안내'], staff: ['섬기는 분들'], committee: ['부서별 위원'],
+  greeting: ['인사말'], vision: ['목회비전'], history: ['교회연혁'], 'worship-info': ['예배안내'], staff: ['섬기는 분들'],
   directions: ['찾아오시는 길'], shuttle: ['차량 안내'], sns: ['교회 SNS'], praise1: ['1부 예배 찬양'], praise2: ['2부 예배 찬양'],
   bonfire: ['모닥불 기도회'], education: ['교육부서', '교육·양육'], care: ['새가족양육'],
   youth1: ['제1청년부 안내', '교육·양육'], youth2: ['제2청년부 안내', '교육·양육'], youth3: ['제3청년부 안내', '교육·양육']
 };
 /* 사이트 기본 정보 기본값 (푸터 등). 관리자가 바꾸면 Store.siteInfo() 가 저장된 값을 돌려준다 */
 const SITE_INFO_DEFAULT = { worship: '주일 1부 오전 9:30 · 2부 낮 12:00 · 오후 예배 3:30 · 수요기도회 오후 8:00 · 새벽기도회 월~토 오전 5:00' };
-/* v11 부서별 위원 명단 기본값 (page.html?s=committee). 관리자·이 페이지 담당자가 화면에서 고치면 Store.committees() 가 저장된 값을 돌려준다.
-   { id, name: 부서 이름, desc: 한 줄 소개, members: [{ role: 맡은 일, name: 이름, title: 직분 }] } — 시안이라 이름은 ○○○ */
-const COMMITTEES = [
-  ['worship', '예배부', '예배 준비와 순서, 안내·헌금 위원을 맡습니다.', [['부장','장로'],['차장','집사'],['총무','집사'],['위원','권사'],['위원','집사'],['위원','집사']]],
-  ['edu', '교육부', '교회학교와 청년부를 돕고 교사를 세웁니다.', [['부장','장로'],['차장','집사'],['총무','집사'],['위원','권사'],['위원','집사']]],
-  ['mission', '선교부', '국내·해외 선교사와 선교지를 후원합니다.', [['부장','장로'],['차장','집사'],['총무','권사'],['위원','집사'],['위원','집사']]],
-  ['evangel', '전도부', '지역 전도와 새가족 초청 행사를 맡습니다.', [['부장','장로'],['차장','권사'],['총무','집사'],['위원','집사']]],
-  ['newfamily', '새가족부', '새가족을 맞이하고 양육 과정을 돕습니다.', [['부장','장로'],['차장','권사'],['총무','집사'],['위원','권사'],['위원','집사']]],
-  ['service', '봉사부', '교회 안팎의 봉사와 이웃 돕기를 맡습니다.', [['부장','장로'],['차장','집사'],['총무','권사'],['위원','집사']]],
-  ['finance', '재정부', '헌금 관리와 예산·결산을 맡습니다.', [['부장','장로'],['차장','집사'],['서기','집사'],['회계','집사'],['위원','집사']]],
-  ['facility', '관리부', '예배당과 교육관 시설, 차량을 관리합니다.', [['부장','장로'],['차장','집사'],['총무','집사'],['위원','집사']]]
-].map(([id, name, desc, mem]) => ({ id, name, desc, members: mem.map(([role, title]) => ({ role, name: '○○○', title })) }));
+/* 부서의 공개 명단 기본값. 로그인 회원의 담당 권한 명단과는 별개다. */
+const DEPT_ROSTERS = {};
+DEPTS.forEach(d => {
+  const roles = d.id.indexOf('young') === 0
+    ? [['담당 목사', '목사'], ['부장', '장로'], ['회장', '청년'], ['부회장', '청년'], ['총무', '청년'], ['서기', '청년'], ['회계', '청년'], ['리더', '청년'], ['리더', '청년'], ['리더', '청년']]
+    : [['담당 목사', '목사'], ['전도사', '전도사'], ['부장', '장로'], ['총무', '집사'], ['서기', '집사'], ['회계', '집사'], ['교사', '집사'], ['교사', '집사'], ['교사', '성도']];
+  DEPT_ROSTERS[d.id] = roles.map(r => ({ role: r[0], name: '○○○', title: r[1] }));
+});
 
 /* 게시판 글 본문 (종류별 예시) */
 const POST_BODY = {

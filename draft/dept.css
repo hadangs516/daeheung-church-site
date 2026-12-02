@@ -28,7 +28,7 @@
 .dp-intro-t{flex:0 1 auto;min-width:0;margin:0;font-size:17px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dp-intro.open{display:block}
 .dp-intro.open .dp-intro-t{white-space:pre-line}
-.dp-intro-more{flex:none;min-height:40px;padding:4px 2px;font-size:16px;font-weight:700;color:var(--navy)}
+.dp-intro-more{flex:none;min-height:40px;padding:4px 2px;font-size:16px;font-weight:700;color:var(--navy-ink)}
 .dp-intro-more[hidden]{display:none}
 .dp-intro-more:hover{text-decoration:underline;text-underline-offset:3px}
 .dp-manage{flex:none;align-self:center}
@@ -46,16 +46,16 @@
 .dp-sec-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-bottom:14px}
 .dp-sec-hd h3{font-size:22px;font-weight:800;color:var(--ink);margin:0}
 .dp-sec-hd h3 small{margin-left:6px;font-size:16px;font-weight:500;color:var(--muted)}
-.dp-more-link{padding:8px 0;font-size:16px;font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:4px}
+.dp-more-link{padding:8px 0;font-size:16px;font-weight:700;color:var(--navy-ink);text-decoration:underline;text-underline-offset:4px}
 .dp-empty{padding:30px 20px;text-align:center;background:#fff;border:1px dashed var(--line);border-radius:12px;font-size:17px;color:var(--muted)}
-.dp-note{margin-bottom:16px;padding:12px 16px;border-radius:10px;background:#f1f4fa;font-size:16px;color:var(--text)}
+.dp-note{margin-bottom:16px;padding:12px 16px;border-radius:10px;background:var(--navy-50);font-size:16px;color:var(--text)}
 .dp-sec .btn-row.center{margin-top:20px}
 
 /* 일정 */
 .dp-evs{background:#fff;border:1px solid var(--line);border-radius:12px}
 .dp-ev{display:flex;align-items:center;gap:16px;padding:14px 18px}
 .dp-ev+.dp-ev{border-top:1px solid var(--line)}
-.dp-ev-d{flex:none;width:112px;font-size:17px;font-weight:800;color:var(--navy)}
+.dp-ev-d{flex:none;width:112px;font-size:17px;font-weight:800;color:var(--navy-ink)}
 .dp-ev-t{flex:1;min-width:0}
 .dp-ev-t b{display:block;font-size:18px;font-weight:700;color:var(--ink)}
 .dp-ev-t span{display:block;font-size:16px;color:var(--muted)}
@@ -77,11 +77,11 @@
 .dp-strip::-webkit-scrollbar{display:none}
 .dp-strip li{scroll-snap-align:start;min-width:0}
 /* 버튼은 첫 줄 사진의 세로 가운데: 카드 너비 × 9/16 ÷ 2 */
-.dp-nav{position:absolute;top:0;z-index:2;width:46px;height:46px;margin-top:calc((100% - 48px) / 4 * 3 / 8 - 23px);border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(22,40,74,.16);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.dp-nav{position:absolute;top:0;z-index:2;width:46px;height:46px;margin-top:calc((100% - 48px) / 4 * 3 / 8 - 23px);border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(var(--navy-rgb),.16);display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .dp-nav[hidden]{display:none}
 .dp-nav.prev{left:-20px}
 .dp-nav.next{right:-20px}
-.dp-nav:hover{background:#f3f5fa}
+.dp-nav:hover{background:var(--navy-50)}
 
 /* 사진 탭: 격자 */
 .dp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 18px}
@@ -89,13 +89,13 @@
 /* 게시글 목록 */
 .dp-posts{background:#fff;border:1px solid var(--line);border-radius:12px}
 .dp-posts li+li{border-top:1px solid var(--line)}
-.dp-posts li.pin{background:#fafbfd}
+.dp-posts li.pin{background:var(--navy-50)}
 .dp-posts a{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:12px 18px}
 .dp-posts a:hover .dp-pt-t{text-decoration:underline;text-underline-offset:3px}
 .dp-pt{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
 .dp-pt-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17.5px;font-weight:600;color:var(--ink)}
 .dp-pt .pin-badge{margin-right:0}
-.dp-tag{flex:none;padding:1px 7px;border-radius:4px;background:#eef1f7;color:var(--navy);font-size:13px;font-weight:700}
+.dp-tag{flex:none;padding:1px 7px;border-radius:4px;background:var(--navy-50);color:var(--navy-ink);font-size:13px;font-weight:700}
 .dp-pm{flex:none;display:flex;align-items:center;font-size:15px;color:var(--muted)}
 .dp-pm i{display:inline-block;width:1px;height:11px;margin:0 8px;background:var(--line)}
 
@@ -104,7 +104,7 @@
 .dp-reset input{width:22px;height:22px;flex:none}
 
 /* v9 내 역할 표시 (부서 이름 옆) */
-.dp-role{display:inline-block;margin-left:10px;padding:3px 12px;border-radius:999px;background:#eef1f7;color:var(--navy);font-size:15px;font-weight:700;line-height:1.5;vertical-align:5px;white-space:nowrap}
+.dp-role{display:inline-block;margin-left:10px;padding:3px 12px;border-radius:999px;background:var(--navy-50);color:var(--navy-ink);font-size:15px;font-weight:700;line-height:1.5;vertical-align:5px;white-space:nowrap}
 .dp-role[data-role="admin"],.dp-role[data-role="leader"]{background:var(--navy);color:#fff}
 
 /* v9 부서 관리 창의 담당자 영역 */
@@ -118,9 +118,9 @@
 .dp-st-who small{display:block;font-size:14.5px;color:var(--muted)}
 .dp-st-sel{flex:0 1 150px;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px;color:var(--ink)}
 .dp-st-row .btn{flex:none;min-height:44px}
-.dp-st-fixed{flex:none;padding:3px 12px;border-radius:999px;background:#eef1f7;color:var(--navy);font-size:15px;font-weight:700}
+.dp-st-fixed{flex:none;padding:3px 12px;border-radius:999px;background:var(--navy-50);color:var(--navy-ink);font-size:15px;font-weight:700}
 .dp-st-none{padding:10px 0;font-size:16px;color:var(--muted)}
-.dp-st-found{padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fafbfd}
+.dp-st-found{padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--navy-50)}
 .dp-st-found:empty{display:none}
 .dp-st-q{display:block;width:100%;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:17px}
 .dp-st-msg{min-height:1.4em;margin-top:10px;font-size:15.5px;font-weight:600;color:#1f6b3a}
@@ -130,11 +130,57 @@
 .dp-st-desc dt{flex:none;min-width:84px;font-weight:700;color:var(--text)}
 .dp-st-desc dd{margin:0;min-width:0}
 
+/* 부서 공개 명단: 회원 권한 담당자(.dp-staff)와 별개 */
+.dp-roster{color:var(--text)}
+.dp-roster-layout{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);align-items:start;gap:24px}
+.dp-roster-no-lead{grid-template-columns:minmax(0,1fr)}
+.dp-roster-group h4,.dp-roster-together h4{margin:0 0 12px;font-size:20px;color:var(--ink)}
+.dp-roster-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.dp-roster-card{display:flex;align-items:center;gap:14px;min-width:0;padding:18px;border:1px solid var(--line);border-radius:12px}
+.dp-roster-card div{min-width:0;overflow-wrap:break-word}
+.dp-roster-card b{display:block;font-size:20px;color:var(--ink)}
+.dp-roster-card div>span{display:block;font-size:17px;color:var(--text)}
+.dp-roster-photo{display:flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;border-radius:50%;background:var(--bg);color:var(--navy-ink)}
+.dp-roster-photo .ms{font-size:32px}
+.dp-roster-lead .dp-roster-grid{grid-template-columns:minmax(0,1fr)}
+.dp-roster-lead .dp-roster-card{padding:24px;background:var(--bg)}
+.dp-roster-lead .dp-roster-photo{width:88px;height:88px;border:1px solid var(--navy)}
+.dp-roster-lead .dp-roster-photo .ms{font-size:48px}
+.dp-roster-lead .dp-roster-card b{font-size:26px}
+.dp-roster-together{min-width:0;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.dp-roster-line{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 0}
+.dp-roster-line+.dp-roster-line{border-top:1px solid var(--line)}
+.dp-roster-tag{flex:none;max-width:40%;padding:2px 10px;border-radius:6px;background:var(--navy-50);color:var(--navy-ink);font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.dp-roster-person{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:flex-end;gap:2px 8px;min-width:0;margin-left:auto}
+.dp-roster-person b,.dp-roster-chip b{font-size:18px;color:var(--ink);overflow-wrap:anywhere}
+.dp-roster-person>span,.dp-roster-chip>span{font-size:16px;color:var(--text);overflow-wrap:anywhere}
+.dp-roster-team{padding-top:16px;margin-top:8px;border-top:1px solid var(--line)}
+.dp-roster-team h5{margin:0 0 10px;font-size:18px;color:var(--ink)}
+.dp-roster-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dp-roster-chip{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;min-width:0;min-height:44px;padding:8px 10px;border-radius:8px;background:var(--bg)}
+.dp-roster-preview{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:18px;color:var(--text)}
+.dp-roster-preview span{overflow-wrap:break-word}
+.dp-roster-rows{list-style:none;padding:0;margin:0;counter-reset:roster}
+.dp-roster-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px 0;border-bottom:1px solid var(--line);counter-increment:roster}
+.dp-roster-row::before{content:counter(roster) '번째 줄';grid-column:1/-1;font-size:17px;font-weight:700;color:var(--ink)}
+.dp-roster-row label{min-width:0;font-size:17px;font-weight:600;color:var(--text)}
+.dp-roster-row input{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:46px;margin-top:6px;padding:8px 10px;border:1px solid var(--muted);border-radius:8px;font-size:18px;color:var(--ink);background:var(--bg)}
+.dp-roster-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.dp-roster .btn{min-width:44px;min-height:44px;font-size:17px}
+.dp-roster .btn.line{background:var(--bg);color:var(--navy-ink);border-color:var(--muted)}
+.dp-roster .btn.line:hover{background:var(--bg);border-color:var(--navy)}
+.dp-roster .btn-row{flex-wrap:wrap}
+.dp-roster .dp-note{background:var(--bg);color:var(--text);font-size:17px}
+.dp-roster a:focus-visible,.dp-roster button:focus-visible,.dp-roster input:focus-visible,.dp-tabs a:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+.dp-roster [data-roster-error]{color:var(--ink);font-size:17px}
+.dp-roster-preview+.dp-more-link,.dp-sec-hd .dp-more-link{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
+
 @media (max-width:1024px){
   .dp-nav,.dp-nav[hidden]{display:none}
   .dp-strip{grid-auto-columns:calc((100% - 32px)/3)}
 }
 @media (max-width:768px){
+  .dp-roster-layout{grid-template-columns:minmax(0,1fr);gap:20px}
   .dp-banner{height:180px}
   .dp-head{gap:18px}
   .dp-av{width:96px;height:96px}
@@ -153,7 +199,13 @@
   .dp-name{font-size:24px}
   .dp-meta{font-size:16px}
   .dp-manage{width:100%}
-  .dp-tabs a{padding:0 16px;font-size:17px}
+  .dp-tabs{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr)) minmax(112px,1.8fr);gap:0;overflow:visible}
+  .dp-tabs a{justify-content:center;min-width:0;padding:0 3px;font-size:16px;white-space:nowrap}
+  .dp-roster-grid,.dp-roster-lead .dp-roster-grid{grid-template-columns:minmax(0,1fr)}
+  .dp-roster-lead .dp-roster-card{padding:20px}
+  .dp-roster-together{padding:16px}
+  .dp-roster-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dp-roster-row{grid-template-columns:minmax(0,1fr)}
   .dp-strip{grid-auto-columns:72%}
   .dp-ev{flex-wrap:wrap;gap:4px 14px;padding:14px 16px}
   .dp-ev-d{width:auto}
@@ -162,4 +214,8 @@
   .dp-posts a{flex-direction:column;align-items:flex-start;gap:4px;padding:12px 16px}
   .dp-pt{width:100%}
   .dp-at{font-size:16px}
+}
+@media (max-width:360px){
+  .dp-tabs{grid-template-columns:repeat(4,minmax(44px,1fr))}
+  .dp-tabs a:last-child{grid-column:1/-1}
 }

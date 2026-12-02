@@ -10,7 +10,7 @@
   const safeNext = n => /^[\w-]+\.html(\?[\w=&%.\-]*)?$/.test(n || '') ? n : 'home.html';
   const QUOTA_MSG = '저장 공간이 가득 찼습니다. 사진을 줄이거나 예전 글을 지운 뒤 다시 저장해 주세요.';
 
-  const trial = extra => `<div class="trial-box" role="note"><div><b>시험용 — 실제 비밀번호를 쓰지 마세요.</b><p>이 계정과 글은 이 브라우저에만 저장됩니다. ${extra || ''}</p></div></div>`;
+  const trial = extra => window.SITE_TEST ? `<div class="trial-box test-only" role="note"><div><b>실제 비밀번호를 쓰지 마세요.</b><p>이 계정과 글은 이 브라우저에만 저장됩니다. ${extra || ''}</p></div></div>` : '';
   const pwf = (name, ac, meter) => `<span class="pw-wrap"><input name="${name}" type="password" autocomplete="${ac}"${meter ? ' data-oninput="pw-meter"' : ''}><button type="button" class="pw-eye" data-action="pw-toggle" aria-label="비밀번호 보기"><span class="ms">visibility</span></button></span>${meter ? '<div class="pw-meter" data-lv="0" aria-live="polite"><span class="pw-bars"><i></i><i></i><i></i></span><b></b></div>' : ''}`;
   const field = (label, input, key, hint, div) => `<div class="fld">${div ? `<div role="group"><span class="fld-l">${label}</span>${input}</div>` : `<label><span class="fld-l">${label}</span>${input}</label>`}${hint ? `<p class="fld-h">${hint}</p>` : ''}<p class="field-err" data-err="${key}" role="alert"></p></div>`;
   const ini = n => { n = String(n || '').trim(); return n && !/^[○]+$/.test(n) ? [...n][0] : ''; };
@@ -254,9 +254,9 @@
       <aside class="mp-side"><div class="mp-me">${avatar(u)}<div class="mp-me-t"><b>${esc(u.name)}</b><span>${esc(u.rank)}${aff.length ? ' · ' + esc(aff.join(' · ')) : ''}</span>${badgeHtml(u)}</div></div></aside>
       <section class="mp-main">${TAB === 'settings' ? '' : `<div class="tabs" role="tablist">${tabs.map(t => `<a href="#${t[0]}" role="tab" data-action="mp-tab" data-tab="${t[0]}"${t[0] === TAB ? ' class="on" aria-selected="true"' : ''}>${t[1]}</a>`).join('')}</div>`}
         <div class="mp-panel" data-panel="${TAB}">${panel(u)}</div></section>
-      <aside class="mp-test" aria-label="시험용 도구"><p class="mp-test-t">시험용 도구</p>
+      ${window.SITE_TEST ? `<aside class="mp-test test-only" aria-label="시험용 도구"><p class="mp-test-t">시험용 도구</p>
         <label class="switch"><input type="checkbox" role="switch" data-action="admin-toggle"${admin ? ' checked' : ''}><span class="sw"></span><span class="sw-t">시험용 관리자 모드</span></label>
-        <p class="sw-h">켜면 공지 글쓰기, 익명 글 작성자 확인, 가입·정보 변경 승인, 부서 대표 지정, 신고 확인을 해볼 수 있습니다.</p></aside></div>`;
+        <p class="sw-h">켜면 공지 글쓰기, 익명 글 작성자 확인, 가입·정보 변경 승인, 부서 대표 지정, 신고 확인을 해볼 수 있습니다.</p></aside>` : ''}</div>`;
     affInit(C);
   }
   Actions['mp-tab'] = (el, e) => { e.preventDefault(); history.pushState(null, '', '#' + el.dataset.tab); route(); drawMy(); scrollTo({ top: 0 }); };

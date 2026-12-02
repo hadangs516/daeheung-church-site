@@ -33,15 +33,22 @@
   /* ---------- 확인창 ---------- */
   const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const Modal = window.Modal = {
-    open({ title, body, actions }) {
+    open({ title, body, actions, actionLayout }) {
       return new Promise(resolve => {
         const prev = document.activeElement;
-        const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+        const m = document.createElement('div'); m.className = 'modal' + (actionLayout === 'list' ? ' se-choice-modal' : ''); m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
         m.innerHTML = '<div class="modal-box">' + (title ? '<h3 class="modal-t">' + escH(title) + '</h3>' : '') + '<div class="modal-body">' + body + '</div><div class="modal-act">' +
-          actions.map((a, i) => '<button type="button" class="btn ' + (a.kind || '') + '" data-modal="' + i + '">' + escH(a.label) + '</button>').join('') + '</div></div>';
+          actions.map((a, i) => '<button type="button" class="btn ' + (a.kind || '') + '" data-modal="' + i + '"' + (a.disabled ? ' disabled' : '') + '>' + (actionLayout === 'list' ? '<span>' + escH(a.label) + '</span>' + (a.detail ? '<small>' + escH(a.detail) + '</small>' : '') : escH(a.label)) + '</button>').join('') + '</div></div>';
         const done = v => { document.removeEventListener('keydown', key); m.remove(); document.body.classList.remove('lock'); prev && prev.focus && prev.focus(); resolve(v); };
-        const key = e => { if (e.key === 'Escape') done(null); };
-        m.addEventListener('click', e => { const b = e.target.closest('[data-modal]'); if (b) done(actions[+b.dataset.modal].value); else if (e.target === m) done(null); });
+        const key = e => {
+          if (e.key === 'Escape') done(null);
+          if (e.key === 'Tab') {
+            const buttons = m.querySelectorAll('[data-modal]:not([disabled])'), first = buttons[0], last = buttons[buttons.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          }
+        };
+        m.addEventListener('click', e => { const b = e.target.closest('[data-modal]'); if (b && !actions[+b.dataset.modal].disabled) done(actions[+b.dataset.modal].value); else if (e.target === m) done(null); });
         document.addEventListener('keydown', key); document.body.append(m); document.body.classList.add('lock');
         const f = m.querySelector('[data-modal]:last-child'); f && f.focus();
       });
@@ -140,7 +147,7 @@
     return close;
   };
   /* 작성자 사진: 사진이 있으면 사진, 이름만 있으면 머리글자 원, 익명·게스트는 기본 사진 */
-  const AV_COLORS = ['#2d5fb8', '#2f8a4f', '#b8613a', '#7a4fb0', '#1f7f8c', '#a8455f'];
+  const AV_COLORS = ['var(--navy-accent)', '#2f8a4f', '#b8613a', '#7a4fb0', '#1f7f8c', '#a8455f'];
   UI.avatar = (card, name, cls) => {
     const c = cls ? ' ' + cls : '';
     if (card && card.avatar) return '<span class="av' + c + '"><img src="' + escH(card.avatar) + '" alt=""></span>';

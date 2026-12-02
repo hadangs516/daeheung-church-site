@@ -1,5 +1,5 @@
 /* 교회 일정 — 부서 구분 색·배지, 보여 줄 일정 고르기 (v8-B). 색만으로 구분하지 않고 글자 배지를 함께 쓴다. */
-.dept-church{--dc:#16284a;--db:#e8ecf5}
+.dept-church{--dc:var(--navy-ink);--db:var(--navy-100)}
 .dept-infant{--dc:#8a3d2e;--db:#fbe9e5}
 .dept-kinder{--dc:#7a5a00;--db:#fbf1d3}
 .dept-elem1{--dc:#3f6212;--db:#eaf3d9}
@@ -18,13 +18,13 @@
 .ev-chips{display:flex;flex-wrap:wrap;gap:10px}
 .ev-fchip{position:relative;min-height:44px;padding:8px 16px 8px 42px;border:2px solid var(--dc,var(--navy));border-radius:999px;background:#fff;color:var(--ink);font-size:16px;font-weight:600;line-height:1.3}
 .ev-fchip::before{content:"";position:absolute;left:14px;top:50%;width:16px;height:16px;margin-top:-8px;border:2px solid var(--dc,var(--navy));border-radius:4px;background:#fff;box-sizing:border-box}
-.ev-fchip.on{background:var(--db,#e8ecf5);color:var(--dc,var(--navy));font-weight:800}
+.ev-fchip.on{background:var(--db,var(--navy-100));color:var(--dc,var(--navy-ink));font-weight:800}
 .ev-fchip.on::before{background:var(--dc,var(--navy))}
 .ev-fchip.on::after{content:"";position:absolute;left:19px;top:50%;width:5px;height:9px;margin-top:-6px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .ev-fchip:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
 
 /* 구분 배지 */
-.ev-badge{display:inline-block;margin-right:6px;padding:2px 8px;border:1px solid var(--dc,var(--navy));border-radius:5px;background:#fff;color:var(--dc,var(--navy));font-size:13px;font-style:normal;font-weight:700;line-height:1.35;text-decoration:none;white-space:nowrap;vertical-align:1px}
+.ev-badge{display:inline-block;margin-right:6px;padding:2px 8px;border:1px solid var(--dc,var(--navy));border-radius:5px;background:#fff;color:var(--dc,var(--navy-ink));font-size:13px;font-style:normal;font-weight:700;line-height:1.35;text-decoration:none;white-space:nowrap;vertical-align:1px}
 a.ev-badge:hover{background:var(--db)}
 a.ev-badge:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .ev-chip[class*="dept-"]{background:var(--db);border-left-color:var(--dc);color:var(--ink)}

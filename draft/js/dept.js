@@ -1,5 +1,5 @@
 /* v8 부서 페이지 (dept.html?d=<id>) — 유튜브 채널 홈 구조를 교회식으로
-   배너 → 원형 대표 이미지 + 이름 + 정보 → 탭(홈·게시글·사진·일정)
+   배너 → 원형 대표 이미지 + 이름 + 정보 → 탭(홈·게시글·사진·일정·섬기는 분들)
    공통 틀(머리글·메뉴·푸터)은 site.js가 그리고, 이 파일은 #content 안만 그린다.
    불러오는 순서: data.js → store.js → ui.js → member.js → site.js → dept.js */
 (function () {
@@ -16,8 +16,9 @@
   }
   const board = 'dept-' + id;
   const MARK = { infant: '유아', kinder: '유치', elem1: '초등1', elem2: '초등2', youth: '중고등', young1: '청년1', young2: '청년2', young3: '청년3' };
-  const TABS = [['home', '홈'], ['posts', '게시글'], ['photos', '사진'], ['events', '일정']];
+  const TABS = [['home', '홈'], ['posts', '게시글'], ['photos', '사진'], ['events', '일정'], ['staff', '섬기는 분들']];
   const tabNow = () => { const h = location.hash.slice(1); return TABS.some(t => t[0] === h) ? h : 'home'; };
+  let rosterEditing = false;
 
   /* 공통 틀의 제목을 부서 이름으로 */
   function setTitles(D) {
@@ -64,7 +65,9 @@
           <button type="button" class="dp-nav next" data-action="dept-strip" data-d="1" aria-label="다음 사진 보기"><span class="ms">chevron_right</span></button></div>`
           : `<p class="dp-empty">아직 올라온 사진이 없습니다.${Store.canPhotoDept(id) ? ' 사진 탭에서 올릴 수 있습니다.' : ''}</p>`}</section>
       <section class="dp-sec">${secHd('최근 글', '<a class="dp-more-link" href="#posts">더보기</a>')}
-        ${ps.length ? `<ul class="dp-posts">${ps.map(postItem).join('')}</ul>` : '<p class="dp-empty">아직 올라온 글이 없습니다.</p>'}</section>`;
+        ${ps.length ? `<ul class="dp-posts">${ps.map(postItem).join('')}</ul>` : '<p class="dp-empty">아직 올라온 글이 없습니다.</p>'}</section>
+      <section class="dp-sec">${secHd('섬기는 분들', '<a class="dp-more-link" href="#staff">모두 보기</a>')}
+        <p class="dp-roster-preview">${Store.deptRoster(id).filter(x => x.role === '담당 목사' || x.role === '부장').map(x => `<span>${esc(x.role)} <b>${esc(x.name)}</b>${x.title ? ' · ' + esc(x.title) : ''}</span>`).join('') || '아직 등록된 분이 없습니다.'}</p></section>`;
   }
   function postsTab(can) {
     const ps = posts(), shown = ps.slice(0, 15);
@@ -87,12 +90,85 @@
         <div class="btn-row center"><a class="btn line" href="schedule.html">교회 일정 달력 보기</a></div></section>`;
   }
 
+  /* ---------- 섬기는 분들: 공개 명단, 회원 권한 담당자와 별개 ---------- */
+  const ROSTER_ORDER = ['담당 목사', '전도사', '부장', '회장', '부회장', '총무', '서기', '회계', '교사', '리더'];
+  const rosterCard = x => `<li class="dp-roster-card"><span class="dp-roster-photo" aria-hidden="true"><span class="ms">person</span></span><div><b>${esc(x.name)}</b>${x.title ? `<span>${esc(x.title)}</span>` : ''}</div></li>`;
+  const rosterRow = x => `<li class="dp-roster-row"><label>역할<input name="role" maxlength="12" value="${esc(x.role)}" required></label><label>이름<input name="name" maxlength="20" value="${esc(x.name)}" required></label><label>직분 (선택)<input name="title" maxlength="12" value="${esc(x.title)}"></label>
+      <div class="dp-roster-actions"><button type="button" class="btn line" data-action="dept-roster-up" aria-label="이 줄 위로 옮기기">위로</button><button type="button" class="btn line" data-action="dept-roster-down" aria-label="이 줄 아래로 옮기기">아래로</button><button type="button" class="btn line" data-action="dept-roster-del" aria-label="이 줄 삭제">삭제</button></div></li>`;
+  function rosterTab(can) {
+    const rows = Store.deptRoster(id);
+    if (rosterEditing && can) return `<section class="dp-sec dp-roster">${secHd('명단 고치기')}
+      <form class="dp-roster-form" data-action="dept-roster-save" novalidate>
+        <p class="dp-note">역할과 이름을 적어 주세요. 직분은 비워도 됩니다. 같은 역할은 한데 모아, 적은 순서대로 보입니다. 저장을 눌러야 바뀝니다.</p>
+        <ol class="dp-roster-rows">${rows.map(rosterRow).join('')}</ol>
+        <div class="btn-row"><button type="button" class="btn line" data-action="dept-roster-add">줄 추가</button></div>
+        <p class="field-err" data-roster-error role="alert" tabindex="-1"></p>
+        <div class="btn-row end"><button type="button" class="btn line" data-action="dept-roster-reset">처음 명단으로</button><button type="button" class="btn line" data-action="dept-roster-cancel">취소</button><button type="submit" class="btn">저장</button></div>
+      </form></section>`;
+    const groups = [];
+    rows.forEach(x => { let g = groups.find(g => g.role === x.role); if (!g) { g = { role: x.role, rows: [] }; groups.push(g); } g.rows.push(x); });
+    const rank = role => { const i = ROSTER_ORDER.indexOf(role); return i < 0 ? ROSTER_ORDER.length : i; };
+    groups.sort((a, b) => rank(a.role) - rank(b.role));
+    const lead = groups.find(g => g.role === '담당 목사');
+    const others = groups.filter(g => g !== lead);
+    const singles = others.filter(g => g.rows.length === 1 && g.role !== '교사' && g.role !== '리더');
+    const teams = others.filter(g => singles.indexOf(g) < 0);
+    const person = x => `<b>${esc(x.name)}</b>${x.title ? `<span>${esc(x.title)}</span>` : ''}`;
+    return `<section class="dp-sec dp-roster">${secHd('섬기는 분들', can ? '<button type="button" class="btn line" data-action="dept-roster-edit">명단 고치기</button>' : '')}
+      ${groups.length ? `<div class="dp-roster-layout${lead ? '' : ' dp-roster-no-lead'}">
+        ${lead ? `<section class="dp-roster-group dp-roster-lead"><h4>담당 목사</h4><ul class="dp-roster-grid">${lead.rows.map(rosterCard).join('')}</ul></section>` : ''}
+        ${others.length ? `<section class="dp-roster-together"><h4>함께 섬기는 분들</h4>
+          ${singles.length ? `<ul class="dp-roster-list">${singles.map(g => `<li class="dp-roster-line"><span class="dp-roster-tag">${esc(g.role)}</span><span class="dp-roster-person">${person(g.rows[0])}</span></li>`).join('')}</ul>` : ''}
+          ${teams.map(g => `<section class="dp-roster-team"><h5>${esc(g.role)} ${g.rows.length}명</h5><ul class="dp-roster-chips">${g.rows.map(x => `<li class="dp-roster-chip">${person(x)}</li>`).join('')}</ul></section>`).join('')}</section>` : ''}
+        </div>` : '<p class="dp-empty">아직 등록된 분이 없습니다.</p>'}</section>`;
+  }
+  const rosterFocus = selector => { const el = C.querySelector(selector); if (el) el.focus(); };
+  Actions['dept-roster-edit'] = () => {
+    if (!Store.canManageDept(id)) return;
+    rosterEditing = true; draw(); rosterFocus('.dp-roster-row input');
+  };
+  Actions['dept-roster-cancel'] = () => { rosterEditing = false; draw(); rosterFocus('[data-action="dept-roster-edit"]'); };
+  Actions['dept-roster-add'] = btn => {
+    if (!Store.canManageDept(id)) return;
+    const ul = btn.closest('form').querySelector('.dp-roster-rows');
+    if (ul.children.length >= 60) return toast('한 부서에는 60명까지 적을 수 있습니다.', 'error');
+    ul.insertAdjacentHTML('beforeend', rosterRow({ role: id.indexOf('young') === 0 ? '리더' : '교사', name: '', title: '' }));
+    ul.lastElementChild.querySelector('[name="name"]').focus();
+  };
+  Actions['dept-roster-del'] = btn => {
+    if (!Store.canManageDept(id)) return;
+    const li = btn.closest('.dp-roster-row'), next = li.nextElementSibling || li.previousElementSibling;
+    li.remove();
+    if (next) next.querySelector('input').focus(); else rosterFocus('[data-action="dept-roster-add"]');
+  };
+  function moveRoster(btn, down) {
+    if (!Store.canManageDept(id)) return;
+    const li = btn.closest('.dp-roster-row'), other = down ? li.nextElementSibling : li.previousElementSibling;
+    if (other) { li.parentNode.insertBefore(down ? other : li, down ? li : other); btn.focus(); }
+  }
+  Actions['dept-roster-up'] = btn => moveRoster(btn, false);
+  Actions['dept-roster-down'] = btn => moveRoster(btn, true);
+  Actions['dept-roster-save'] = form => {
+    if (!Store.canManageDept(id)) return toast('이 부서의 명단을 고칠 권한이 없습니다.', 'error');
+    const rows = Array.prototype.map.call(form.querySelectorAll('.dp-roster-row'), li => ({ role: li.querySelector('[name="role"]').value, name: li.querySelector('[name="name"]').value, title: li.querySelector('[name="title"]').value }));
+    const r = Store.saveDeptRoster(id, rows);
+    if (!r.ok) { const err = form.querySelector('[data-roster-error]'); err.textContent = r.error; err.focus(); return; }
+    rosterEditing = false; draw(); rosterFocus('[data-action="dept-roster-edit"]'); toast('명단을 저장했습니다');
+  };
+  Actions['dept-roster-reset'] = async () => {
+    if (!Store.canManageDept(id)) return;
+    if (!await Modal.confirm('이 부서의 명단을 처음 명단으로 되돌릴까요? 지금 명단과 고치던 내용은 사라집니다.', { title: '처음 명단으로', ok: '되돌리기' })) return;
+    const r = Store.resetDeptRoster(id); if (!r.ok) return toast(r.error, 'error');
+    rosterEditing = false; draw(); rosterFocus('[data-action="dept-roster-edit"]'); toast('처음 명단으로 되돌렸습니다');
+  };
+
   /* ---------- 그리기 ---------- */
   function draw() {
     const D = Store.dept(id), can = Store.canManageDept(id), tab = tabNow(), role = Store.deptRole(id);
     setTitles(D);
     const av = D.avatar ? `<img src="${esc(D.avatar)}" alt="${esc(D.name)} 대표 이미지">` : `<span class="dp-mark" aria-hidden="true">${esc(MARK[id] || D.name.charAt(0))}</span>`;
-    const body = { home: homeTab, posts: postsTab, photos: photosTab, events: eventsTab }[tab](can);
+    if (tab !== 'staff' || !can) rosterEditing = false;
+    const body = { home: homeTab, posts: postsTab, photos: photosTab, events: eventsTab, staff: rosterTab }[tab](can);
     C.innerHTML = `<div class="dp">
       ${crumbHtml(D)}
       <div class="dp-banner"><img src="${esc(D.banner)}" alt=""></div>
