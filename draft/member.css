@@ -8,7 +8,7 @@
 .hd-top a:hover,.hd-top button:hover,.gnb-user a:hover,.gnb-user button:hover{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
 .who{color:var(--text)}
 .who b{color:var(--navy);font-weight:700}
-.adm{font-style:normal;font-size:12.5px;font-weight:700;background:var(--gold);color:#fff;border-radius:5px;padding:2px 8px}
+.adm{font-style:normal;font-size:13px;font-weight:700;background:var(--gold-ink);color:#fff;border-radius:5px;padding:2px 8px}
 .gnb-user{display:none}
 .map-btns button{flex:1;text-align:center;padding:10px 0;border:1px solid #cfd5e2;border-radius:8px;font-size:15.5px;font-weight:600;color:var(--navy)}
 .map-btns button:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -56,7 +56,7 @@
 .mp-me{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-bottom:22px;border-bottom:1px solid var(--line)}
 .mp-me b{font-size:21px;color:var(--ink);margin-top:8px}
 .mp-me>span{font-size:16px;color:var(--muted)}
-.avatar-m{display:flex;flex:none;width:96px;height:96px;border-radius:50%;background:#eef1f7;overflow:hidden;align-items:center;justify-content:center;color:#9aa6bd}
+.avatar-m{display:flex;flex:none;width:96px;height:96px;border-radius:50%;background:#eef1f7;overflow:hidden;align-items:center;justify-content:center;color:#5f6673}
 .avatar-m img{width:100%;height:100%;object-fit:cover}
 .avatar-m{font-size:44px;font-weight:700}
 .badge{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px}
@@ -87,7 +87,7 @@
 .my-list li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
 .my-list a{font-size:18px;font-weight:600;color:var(--ink)}
 .my-list a:hover{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
-.my-b{display:inline-block;margin-right:10px;font-size:13.5px;font-weight:700;color:var(--gold)}
+.my-b{display:inline-block;margin-right:10px;font-size:13.5px;font-weight:700;color:var(--gold-ink)}
 .my-d{display:block;font-size:14.5px;color:var(--muted);margin-top:2px}
 .my-act{display:flex;gap:6px;flex:none}
 .pend-rows{margin-top:6px;font-size:15.5px;color:var(--text)}
@@ -97,7 +97,7 @@
 
 /* ---------- 게시판 목록 보강 ---------- */
 .bd-all{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
-.cmt-n{font-size:15px;font-weight:700;color:var(--gold)}
+.cmt-n{font-size:15px;font-weight:700;color:var(--gold-ink)}
 .bd-list .t em.me,.me{font-style:normal;font-size:12.5px;font-weight:700;color:var(--navy);background:#e7ecf7;border-radius:5px;padding:2px 7px;margin-left:4px}
 .pg[aria-disabled="true"]{opacity:.4;pointer-events:none}
 .post-photos{grid-template-columns:1fr}
@@ -207,7 +207,7 @@
   .acct-row{flex-direction:column;align-items:flex-start}
   .wr-title{font-size:21px}
   .ed{min-height:300px;padding:16px;border-top:1px solid #cfd5e2;border-radius:12px}
-  .ed-tb{order:2;position:sticky;top:auto;bottom:0;flex-wrap:nowrap;overflow-x:auto;border-radius:12px;margin-top:8px;box-shadow:0 -4px 14px rgba(0,0,0,.08);scrollbar-width:none}
+  .ed-tb{order:2;position:sticky;top:auto;bottom:0;flex-wrap:wrap;border-radius:12px;margin-top:8px;box-shadow:0 -4px 14px rgba(0,0,0,.08);scrollbar-width:none}
   .ed-tb::-webkit-scrollbar{display:none}
   .tb-g{flex:none}
   .post-actions .btn{padding:12px 10px;font-size:15.5px}
@@ -367,7 +367,7 @@
   .mp{align-items:stretch}
 }
 @media (max-width:900px){
-  .ed-tb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ed-tb{flex-wrap:wrap}   /* v12: 오른쪽 글자 크기·색 단추가 화면 밖에 숨던 것 → 두 줄로 */
   .ed-tb::-webkit-scrollbar{display:none}
   .tb-g{flex:none}
 }
@@ -444,7 +444,7 @@
 .sw-list li p{font-size:15px;color:var(--muted);margin-top:2px}
 .sw-list .switch{margin-top:0;flex:none}
 .set-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:19px;font-weight:700;color:var(--navy);margin:30px 0 12px}
-.set-h b{color:var(--gold)}
+.set-h b{color:var(--gold-ink)}
 .set-h .muted{font-size:14.5px;font-weight:500}
 .nh-list{border-top:2px solid var(--navy)}
 .nh-list a{display:flex;justify-content:space-between;gap:16px;padding:14px 6px;border-bottom:1px solid var(--line);align-items:baseline}
@@ -606,7 +606,7 @@ a.cmt-nm:hover{color:var(--navy);text-decoration:underline;text-underline-offset
 .hd-top .bell{width:40px;height:40px;margin-right:-6px}
 .bell-n{position:absolute;top:-4px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d6382c;color:#fff;font-style:normal;font-size:12.5px;font-weight:800;line-height:20px;text-align:center;border:2px solid #fff;box-sizing:content-box;margin:-2px -2px 0 0}
 .bell-n[hidden]{display:none}
-.hd-top .bell-n{border-color:#f1efe8}
+.hd-top .bell-n{border-color:#f1efe8;top:2px;right:-14px}   /* v12: 윗줄에서 숫자 윗부분이 잘리던 것 */
 @media (max-width:1024px){.hd-r{display:flex}.bell-d{display:none}}
 .np-bg{position:fixed;inset:0;z-index:125}
 .np{position:fixed;width:390px;max-width:calc(100vw - 16px);max-height:min(72vh,580px);display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.24);overflow:hidden}
@@ -616,7 +616,7 @@ a.cmt-nm:hover{color:var(--navy);text-decoration:underline;text-underline-offset
 .np-all{margin-left:auto;display:flex;align-items:center;gap:4px;min-height:42px;padding:0 12px;border-radius:10px;font-size:16px;font-weight:700;color:var(--navy);border:1px solid #cfd5e2}
 .np-all:hover:not(:disabled){background:#eef1f7}
 .np-all:disabled{opacity:.4;cursor:default}
-.np-x{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#6b7280}
+.np-x{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#5f6673}
 .np-x:hover{background:#f3f5f9}
 .np-list{overflow-y:auto;overscroll-behavior:contain}
 .np-it{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-bottom:1px solid #efece4}

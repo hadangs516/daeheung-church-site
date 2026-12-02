@@ -103,9 +103,9 @@
 .dept-meta{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:15.5px!important;color:var(--muted)!important}
 .dept-meta .ms{font-size:18px}
 /* 새가족양육 단계 */
-.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:28px 0;counter-reset:s}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:28px 0;padding:0;list-style:none;counter-reset:s}   /* v12: 칸 사이로 번호(1. 2.)가 튀어나오던 것 */
 .steps li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 12px;text-align:center;font-size:17px;font-weight:600;color:var(--ink)}
-.steps b{display:block;font-size:14px;color:var(--gold);margin-bottom:4px}
+.steps b{display:block;font-size:14px;color:var(--gold-ink);margin-bottom:4px}
 
 /* ---------- 게시판 ---------- */
 .bd-tools{display:flex;align-items:center;gap:12px;margin-bottom:16px}
@@ -124,7 +124,7 @@
 .bd-list .w{width:110px;text-align:center;flex:none}
 .bd-list .d{width:110px;text-align:center;flex:none;font-variant-numeric:tabular-nums}
 .bd-list .v{width:60px;text-align:center;flex:none}
-.bd-list .att{font-size:19px;color:#9aa6bd}
+.bd-list .att{font-size:19px;color:var(--muted)}
 .bd-list .pin{background:#fbfaf6}
 .bd-list .pin .t{font-weight:700}
 .bd-list em{font-style:normal;font-size:13.5px;font-weight:700;color:#fff;background:var(--navy);border-radius:5px;padding:3px 8px}
@@ -172,7 +172,7 @@
 .tabs a.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .sermon-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px 22px}
 .sermon-grid a{display:block}
-.sc-cat{display:inline-block;margin-top:14px;font-size:14px;font-weight:700;color:var(--gold)}
+.sc-cat{display:inline-block;margin-top:14px;font-size:14px;font-weight:700;color:var(--gold-ink)}
 .sc-t{display:block;margin:2px 0 4px;font-size:19px;font-weight:700;color:var(--ink);line-height:1.4}
 .sc-m{display:block;font-size:15.5px;color:var(--muted)}
 .sermon-grid a:hover .sc-t{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
@@ -326,7 +326,7 @@
 .legal-table th{background:#f4f6f9}
 
 /* v4.2: 게시판 배지·지난 자료 검색·일정 */
-.new-badge,.audience-badge,.pin-badge,.bd-list .new-badge,.bd-list .audience-badge{display:inline-block;flex:none;padding:1px 5px;border-radius:4px;font-style:normal;font-size:12px;line-height:1.6;vertical-align:middle}
+.new-badge,.audience-badge,.pin-badge,.bd-list .new-badge,.bd-list .audience-badge{display:inline-block;flex:none;padding:1px 5px;border-radius:4px;font-style:normal;font-size:13px;line-height:1.6;vertical-align:middle}
 .new-badge,.bd-list .new-badge{background:#a34232;color:#fff;margin-left:5px;font-weight:700}
 .audience-badge,.bd-list .audience-badge{background:#eef1f7;color:var(--navy);white-space:nowrap;margin-left:6px}
 .pin-badge{background:var(--navy);color:#fff;margin-right:6px}
@@ -338,7 +338,7 @@
 .upcoming-events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .upcoming-events button{height:100%;width:100%;padding:18px;text-align:left;border:1px solid var(--line);border-radius:10px;background:#fff}
 .upcoming-events time,.upcoming-events b,.upcoming-events span{display:block}
-.upcoming-events time{color:var(--gold);font-size:14px}
+.upcoming-events time{color:var(--gold-ink);font-size:14px}
 .upcoming-events b{color:var(--navy);margin:6px 0}
 .upcoming-events span{font-size:14px;color:var(--muted)}
 .cal-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}

@@ -1,0 +1,136 @@
+/* v9 사이트 편집 · 사이트맵 (B 담당) — home/sub/member.css 다음에 싣는다 */
+
+/* ---------- 머리글 메뉴의 '사이트맵' 줄 (휴대폰 메뉴 맨 아래에만) ---------- */
+.gnb-map{display:none}
+@media (max-width:1024px){
+  .gnb-map{display:flex;align-items:center;justify-content:space-between;min-height:56px;margin:0 0 40px;padding:16px 24px;font-size:18px;font-weight:700;color:var(--navy);background:#f3f5f9;border-bottom:1px solid var(--line)}
+  .gnb>ul{padding-bottom:8px}
+}
+
+/* ---------- 푸터 예배 시간 줄 ---------- */
+.ft-worship{margin-top:6px;font-size:16px;line-height:1.7;color:#e0e6f0}
+
+/* ---------- 없는 페이지 ---------- */
+.empty-page{padding:48px 0;text-align:center;font-size:18px;line-height:1.8;color:var(--ink)}
+.empty-page .btn-row{justify-content:center}
+
+/* ---------- 관리자·담당자 안내 줄 ---------- */
+.se-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 24px;padding:12px 18px;background:#fff8e6;border:1px solid #ecd9a8;border-radius:10px;font-size:16px;color:var(--ink)}
+.se-bar p{margin:0;line-height:1.6}
+.se-bar small{color:var(--muted);font-size:15px}
+.se-bar-btns{display:flex;flex-wrap:wrap;gap:8px}
+.se-bar .btn.sm,.se-root .btn.sm,.se-ed .btn,.se-mrow{min-height:44px}
+
+/* ---------- 관리자 사이트 편집: 탭 ---------- */
+.se-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;border-bottom:2px solid var(--line)}
+.se-tabs button{min-height:48px;padding:10px 18px;font-size:17px;font-weight:600;color:var(--text);border-bottom:3px solid transparent;margin-bottom:-2px}
+.se-tabs button.on{color:var(--navy);border-bottom-color:var(--navy);font-weight:800}
+.se-help{margin:0 0 16px;font-size:16.5px;line-height:1.7;color:var(--ink)}
+.se-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.se-h{margin:28px 0 8px;font-size:18px;font-weight:800;color:var(--ink)}
+.se-add{margin-top:12px}
+
+/* ---------- 메뉴 목록 ---------- */
+.se-groups{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.se-group{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.se-group-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.se-group-hd h4{display:flex;align-items:center;gap:10px;margin:0;font-size:19px;font-weight:800;color:var(--ink)}
+.se-no{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-size:15px;font-weight:700}
+.se-items{list-style:none;margin:12px 0 0;padding:0}
+.se-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.se-item.is-off .se-item-t b{color:var(--muted);text-decoration:line-through}
+.se-item-t{min-width:0;flex:1 1 240px;font-size:17px;color:var(--ink)}
+.se-link{display:block;margin-top:2px;font-size:15px;color:var(--muted);word-break:break-all}
+.se-row-btns{display:flex;flex-wrap:wrap;gap:6px}
+.se-warn{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:#fdf0ee;color:#8f2b20;font-size:15.5px;line-height:1.6}
+.se-pages li{flex-wrap:wrap}
+
+/* ---------- 하위 항목 창: 어디로 갈지 ---------- */
+.se-pick{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.se-pick legend{padding:0 6px;font-size:16px;font-weight:700}
+.se-opt{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16.5px}
+.se-opt input{width:22px;height:22px;flex:none}
+.se-opt small{color:var(--muted);font-size:14.5px}
+.se-pick select,.se-pick input[name="url"]{display:block;width:100%;min-height:44px;margin:2px 0 8px;padding:8px 12px;font-size:16px;border:1px solid #cfd5e2;border-radius:8px;background:#fff}
+
+/* ---------- 담당자 고르기 ---------- */
+.se-mlist{max-height:320px;max-height:45vh;overflow-y:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+.se-mrow{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:16.5px;cursor:pointer}
+.se-mrow:last-child{border-bottom:0}
+.se-mrow[hidden]{display:none}
+.se-mrow input{width:22px;height:22px;flex:none}
+.se-mrow small{color:var(--muted)}
+
+/* ---------- 백업 ---------- */
+.se-sec{margin:0 0 18px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.se-sec .se-h{margin-top:0}
+.se-sec p{margin:0 0 12px;font-size:16px;line-height:1.7}
+.se-danger{border-color:#e7b9b2;background:#fffafa}
+
+/* ---------- 페이지 편집기 ---------- */
+.se-ed .fld-h{margin:6px 0 12px}
+.se-ed .ed-wrap{margin-top:12px}
+.se-area{min-height:360px}
+.se-area h3{margin:20px 0 8px;font-size:22px;font-weight:800;color:var(--ink)}
+.se-area ul,.se-area ol{margin:8px 0;padding-left:24px}
+.se-area a{color:var(--navy);text-decoration:underline}
+.se-tb .se-txt{display:inline-flex;align-items:center;gap:4px;width:auto;min-width:44px;padding:0 10px;font-size:15px;font-weight:700}
+.se-ed-act{flex-wrap:wrap}
+
+/* ---------- 사이트맵 ---------- */
+.sm-lead{margin:0 0 24px;font-size:18px;line-height:1.7;color:var(--ink)}
+.sm-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.sm-col{padding:18px 18px 10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.sm-h{margin:0 0 8px;padding-bottom:10px;border-bottom:2px solid var(--navy);font-size:19px;font-weight:800;color:var(--navy)}
+.sm-list{list-style:none;margin:0;padding:0}
+.sm-list li+li{border-top:1px solid var(--line)}
+.sm-list a{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:48px;padding:8px 2px;font-size:17px;font-weight:600;color:var(--ink)}
+.sm-list a:hover,.sm-list a:focus-visible{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+.sm-ext{font-size:14px;font-weight:500;color:var(--muted)}
+.sm-other{margin-top:24px;padding:18px 18px 10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.sm-wide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:20px}
+.sm-wide li+li{border-top:0}
+.sm-wide li{border-bottom:1px solid var(--line)}
+@media (max-width:1024px){
+  .sm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sm-wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .sm-grid{grid-template-columns:1fr;gap:14px}
+  .sm-wide{grid-template-columns:1fr}
+  .sm-list a{min-height:52px;font-size:18px}
+  .se-item-t{flex-basis:100%}
+}
+
+/* ---------- v11 부서별 위원 (page.html?s=committee) ---------- */
+.cm-jump{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.cm-jump a{padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:16.5px;font-weight:700;color:var(--ink)}
+.cm-jump a:hover{border-color:var(--navy);color:var(--navy)}
+.cm-dept{scroll-margin-top:90px}
+.cm-desc{margin:-4px 0 14px;font-size:17px;color:var(--muted)}
+.cm-list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cm-m{display:flex;flex-direction:column;gap:4px;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.cm-role{font-size:15px;font-weight:700;color:var(--navy)}
+.cm-name{font-size:19px;color:var(--ink)}
+.cm-title{font-size:16px;color:var(--muted)}
+.cm-form .cm-ed{margin:0 0 20px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.cm-ed legend{padding:0 8px;font-size:18px;font-weight:700;color:var(--ink)}
+.cm-rows{display:flex;flex-direction:column;gap:10px}
+.cm-er{display:grid;grid-template-columns:1fr 1.3fr 1fr auto;gap:10px;align-items:end;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.cm-er label span{display:block;font-size:14.5px;color:var(--muted);margin-bottom:4px}
+.cm-er input{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1px solid #cfd5e2;border-radius:10px;background:#fff;color:var(--ink)}
+.cm-er-btns{display:flex;gap:6px}
+.cm-ed-btns{margin-top:14px}
+@media (max-width:1024px){.cm-list{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:768px){
+  .cm-list{grid-template-columns:1fr 1fr;gap:10px}
+  .cm-m{padding:14px}
+  .cm-er{grid-template-columns:1fr 1fr}
+  .cm-er label:nth-child(2){grid-column:1/-1;order:-1}
+  .cm-er-btns{grid-column:1/-1}
+  .cm-er-btns .btn{flex:1}
+  .cm-form .cm-ed{padding:14px}
+}
+
+/* v12: 휴대폰에서 탭 4개가 두 줄로 갈라지던 것 */
+@media (max-width:560px){.se-tabs{gap:0}.se-tabs button{padding:10px 9px;font-size:16px}}

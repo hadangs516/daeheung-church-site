@@ -131,3 +131,6 @@
   .cm-er-btns .btn{flex:1}
   .cm-form .cm-ed{padding:14px}
 }
+
+/* v12: 휴대폰에서 탭 4개가 두 줄로 갈라지던 것 */
+@media (max-width:560px){.se-tabs{gap:0}.se-tabs button{padding:10px 9px;font-size:16px}}
