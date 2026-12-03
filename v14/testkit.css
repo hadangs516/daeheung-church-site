@@ -1,0 +1,54 @@
+/* 이 파일과 js/testkit.js는 시험판에서만 싣습니다. */
+.site-test{--test-paper:var(--bg);--test-border:var(--gold-ink)}
+.site-test .test-only{position:relative;background:var(--test-paper);border:2px dashed var(--test-border);border-radius:14px;padding:24px 18px 16px;color:var(--text);font-size:17px;line-height:1.6}
+.site-test .test-only::before{content:"시험용";position:absolute;top:-12px;left:14px;padding:1px 9px;border-radius:5px;background:var(--gold-ink);color:var(--card);font-size:14px;line-height:22px;font-weight:700;white-space:nowrap}
+.site-test .test-only[hidden]{display:none}
+.site-test .mp-test-t{font-size:17px;color:var(--ink)}
+.site-test .mp-test .switch{min-height:44px}
+.site-test .mp-test .sw-h{font-size:16px;color:var(--text)}
+.tk-details{font-size:16px;color:var(--text);margin:12px 0;line-height:1.6}
+.tk-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 10px;color:var(--navy);text-decoration:underline;text-underline-offset:3px;font-size:17px}
+.site-test .tk-feedback{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;align-items:center;justify-content:center;width:56px;height:56px;min-height:56px;border:0;border-radius:50%;padding:0;background:var(--gold-ink);color:var(--card);outline:2px dashed var(--test-border);outline-offset:3px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.site-test .tk-feedback .ms{font-size:28px}
+.site-test .tk-feedback::before{content:none}
+.site-test .to-top{right:26px;bottom:92px}
+.site-test .tk-inline-feedback{position:relative;right:auto;bottom:auto;z-index:auto;margin:32px 0 16px;width:max-content;max-width:100%;height:auto;gap:8px;padding:12px 18px;border-radius:14px;font-weight:700}
+.tk-editing .tk-feedback{visibility:hidden;pointer-events:none}
+.tk-modal{z-index:120}
+.tk-modal .modal-box{max-width:560px}
+.tk-modal .modal-body p + p{margin-top:14px}
+.tk-modal .modal-t{font-size:24px}
+.tk-modal .btn{min-height:48px;min-width:100px}
+.tk-modal [data-tk-confirm]{min-width:240px;background:var(--navy);color:var(--card);border-color:var(--navy)}
+.tk-modal [data-tk-confirm]:hover{background:var(--navy-2);border-color:var(--navy-2)}
+.tk-modal .tk-note{margin:18px 0 20px}
+.tk-example{margin:24px 0 16px}
+.tk-types{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0 0}
+.tk-type-choice{display:flex;align-items:center;gap:14px;min-height:56px;width:100%;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:20px;text-align:left}
+.tk-type-choice .ms{flex:none;font-size:28px;color:var(--navy)}
+.tk-type-choice b{display:block}
+.tk-type-choice small{display:block;font-size:17px;color:var(--text);line-height:1.6}
+.tk-type-choice:hover{border-color:var(--navy)}
+.tk-chosen{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:20px}
+.tk-chosen b{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.tk-field{display:block;font-weight:600;margin:16px 0 0;color:var(--ink)}
+.tk-field input,.tk-field textarea{display:block;width:100%;min-height:48px;margin-top:6px;padding:12px;border:1px solid var(--muted);border-radius:10px;font:inherit;font-size:17px;color:var(--ink);background:var(--card)}
+.tk-field textarea{resize:vertical;line-height:1.6}
+.tk-field input::placeholder,.tk-field textarea::placeholder{color:var(--muted);opacity:1}
+.tk-help{font-size:16px;color:var(--text);line-height:1.6;margin-top:6px}
+.tk-error{color:#c8382c;font-weight:700;margin-top:6px}
+.tk-error:empty{display:none}
+.tk-modal input[aria-invalid="true"]{border-color:#c8382c;outline-color:#c8382c}
+.tk-field input[aria-invalid="true"]{border:2px solid var(--ink)}
+.tk-honeypot{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.tk-count{text-align:right;font-size:16px;color:var(--text);margin:4px 0}
+.tk-result{margin-top:12px;white-space:pre-wrap;color:var(--navy);font-weight:600}
+.tk-modal button:focus-visible,.tk-modal input:focus-visible,.tk-modal textarea:focus-visible,.site-test .tk-feedback:focus-visible{outline:3px solid var(--navy);outline-offset:6px}
+@media (max-width:768px){
+  .tk-modal [data-tk-confirm]{width:100%;min-width:0}
+  .site-test .tk-feedback{right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .site-test .to-top{right:18px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .site-test .tk-inline-feedback{right:auto;bottom:auto}
+  .tk-modal{padding:12px}
+  .tk-modal .modal-box{padding:24px 18px 18px;max-height:88vh}
+}

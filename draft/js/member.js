@@ -632,7 +632,7 @@
   function photoFirst(C, B) {
     const btn = C.querySelector('.tb-img'), input = C.querySelector('[data-action="img-file"]'), wrap = C.querySelector('.ed-wrap');
     if (!btn || !input) return;
-    btn.style.boxShadow = '0 0 0 3px var(--navy)'; btn.style.borderRadius = '8px';
+    btn.style.boxShadow = '0 0 0 3px var(--brand)'; btn.style.borderRadius = '8px';
     btn.addEventListener('click', () => { btn.style.boxShadow = ''; }, { once: true });
     if (wrap) wrap.insertAdjacentHTML('beforebegin', `<p class="note-box" role="status" data-photo-hint style="margin:0 0 12px"><span>위의 <b>‘사진’</b> 버튼을 눌러 사진을 고르세요.${B && B.dept ? ' 사진이 든 글은 부서 앨범에 자동으로 모입니다.' : ''}</span></p>`);
     const ua = navigator.userActivation;
