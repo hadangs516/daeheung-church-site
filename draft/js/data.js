@@ -1,6 +1,6 @@
 /* 시안용 가짜 데이터 (실제 성도 이름·사진 없음) */
 // x.y.z: 주 버전 = 사이트 구조 세대(v1, v2, v4(폐기), v3는 네 번째 구조 → 4), 부 버전 = 기능 업데이트, 패치 = 작은 수정.
-const APP_VERSION = '4.8.0';
+const APP_VERSION = '4.9.0';
 const CHURCH = {
   name: '포항대흥교회',
   address: '경북 포항시 남구 희망대로 466',
@@ -218,7 +218,7 @@ const PAGES = {
     <dl class="info"><div><dt>일시</dt><dd>토요일 오후 7:30</dd></div><div><dt>장소</dt><dd>교회 마당 (비가 오면 본당)</dd></div><div><dt>대상</dt><dd>온 성도와 가족</dd></div></dl>` },
   education: { body: '<p class="page-lead">다음 세대를 믿음의 사람으로 세웁니다.</p><ul class="dept">' +
     [['유아부','영유아(1~4세)','주일 오전 9:30 · 2층 4교육예배실','부모와 함께 드리는 예배'],['유치부','미취학 아동(5~7세)','주일 오전 9:30 · 1층 2교육예배실','노래와 율동, 성경 이야기'],['초등1부','초등 1~3학년','주일 오전 9:30 · 지하 1교육예배실','말씀 암송과 공과 공부'],['초등2부','초등 4~6학년','주일 오전 9:30 · 4층 5교육예배실','큐티와 소그룹 나눔'],['중고등부','중·고등학생','주일 오전 10:30 · 1층 소예배실','찬양과 말씀, 수련회']]
-      .map(d => '<li><div class="dept-hd"><b>' + d[0] + '</b><span>' + d[1] + '</span></div><p>' + d[3] + '</p><p class="dept-meta"><span class="ms">schedule</span>' + d[2] + '</p><a class="dept-go" href="dept.html?d=' + (DEPTS.find(x => x.name === d[0]) || {}).id + '" style="display:inline-block;margin-top:12px;padding:6px 0;font-size:17px;font-weight:700;color:var(--brand-ink);text-decoration:underline;text-underline-offset:4px">부서 페이지 보기 →</a></li>').join('') + '</ul>' },
+      .map(d => '<li><div class="dept-hd"><b>' + d[0] + '</b><span>' + d[1] + '</span></div><p>' + d[3] + '</p><p class="dept-meta"><span class="ms">schedule</span>' + d[2] + '</p><a class="dept-go" href="dept.html?d=' + (DEPTS.find(x => x.name === d[0]) || {}).id + '">부서 페이지 보기 →</a></li>').join('') + '</ul>' },
   care: { body: `
     <div class="prose"><p>교회에 처음 오신 분들이 신앙의 기초를 다지고 교회 공동체에 잘 정착하실 수 있도록 5주 과정의 새가족 양육을 진행합니다.</p></div>
     <ol class="steps">

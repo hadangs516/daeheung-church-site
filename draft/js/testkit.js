@@ -19,11 +19,17 @@ window.SITE_TEST = true;
     '--navy-on', '--navy-on-muted', '--navy-on-soft'].forEach(key => document.documentElement.style.removeProperty(key));
   function read(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
   function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } }
+  // 예전 횟수 기록만 지우고 재전송할 의견과 중복 방지 정보는 남깁니다.
+  const savedFeedback = read(KEYS.feedback, null);
+  if (savedFeedback && Object.prototype.hasOwnProperty.call(savedFeedback, 'times')) {
+    delete savedFeedback.times;
+    write(KEYS.feedback, savedFeedback);
+  }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   document.documentElement.classList.add('site-test');
   function state() {
     const s = read(KEYS.feedback, {}) || {};
-    return { pending: Array.isArray(s.pending) ? s.pending : [], times: Array.isArray(s.times) ? s.times : [], lastText: typeof s.lastText === 'string' ? s.lastText : '' };
+    return { pending: Array.isArray(s.pending) ? s.pending : [], lastText: typeof s.lastText === 'string' ? s.lastText : '' };
   }
   const pending = () => state().pending;
   let sending = false, retrying = null;
@@ -31,11 +37,11 @@ window.SITE_TEST = true;
   async function dispatch(item) {
     // 오래된 대기열에서도 이름을 보내지 않고 같은 자료 형식을 사용합니다.
     const payload = {};
-    ['id', 'type', 'text', 'email', 'page', 'screen', 'browser', 'version', 'account', 'time', 'hp'].forEach(key => { payload[key] = item[key] || ''; });
+    ['id', 'type', 'text', 'email', 'page', 'screen', 'browser', 'version', 'account', 'time'].forEach(key => { payload[key] = item[key] || ''; });
     const oldTypes = { '버그 신고': '문제 신고', '화면 오류': '문제 신고', '기능 제안': '의견 보내기', '의견': '의견 보내기' };
     payload.type = oldTypes[payload.type] || payload.type;
     // no-cors 응답은 opaque입니다. 본문/HTTP 상태를 읽거나 ok 검사하지 않습니다.
-    if (!payload.hp) await fetch(FEEDBACK_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    await fetch(FEEDBACK_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
     const s = state(); s.pending = s.pending.filter(p => p.id !== item.id);
     return write(KEYS.feedback, s);
   }
@@ -54,7 +60,6 @@ window.SITE_TEST = true;
   async function submitFeedback(values) {
     const error = (message, field) => ({ ok: false, message, field });
     if (sending) return error('보내는 중입니다. 잠시 기다려 주세요.');
-    if (values.hp) return { ok: true, status: 'sent', message: '보냈습니다. 고맙습니다!' };
     const text = String(values.text || '').trim();
     const email = String(values.email || '');
     if (!TYPES.includes(values.type)) return error('의견 종류를 골라 주세요.');
@@ -67,16 +72,14 @@ window.SITE_TEST = true;
       if (retrying) await retrying;
       const s = state(), now = Date.now();
       if (s.lastText === normalize(text)) return error('바로 앞에 보낸 내용과 같습니다. 다른 내용을 적어 주세요.');
-      s.times = s.times.filter(t => typeof t === 'number' && t > now - 60000);
-      if (s.times.length >= 3) return error('1분에 3번까지 보낼 수 있습니다. 잠시 뒤 다시 보내 주세요.');
       if (s.pending.length >= 30) return error('보관한 의견이 많습니다. 받는 곳이 연결된 뒤 다시 보내 주세요.');
       let me = null; try { me = window.Store && window.Store.me(); } catch (e) {}
       const item = { id: now.toString(36) + '-' + Math.random().toString(36).slice(2, 10), type: values.type, text,
         email, page: location.href,
         screen: window.innerWidth + ' × ' + window.innerHeight, browser: navigator.userAgent,
         version: typeof APP_VERSION === 'undefined' ? '' : APP_VERSION,
-        account: me ? String(me.name || '').slice(0, 40) : '', time: new Date(now).toISOString(), hp: '' };
-      s.pending.push(item); s.times.push(now); s.lastText = normalize(text);
+        account: me ? String(me.name || '').slice(0, 40) : '', time: new Date(now).toISOString() };
+      s.pending.push(item); s.lastText = normalize(text);
       if (!write(KEYS.feedback, s)) return error('이 기기에 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 보내 주세요.');
       if (!FEEDBACK_URL) return { ok: true, status: 'queued', message: '아직 받는 곳이 연결되지 않았습니다. 의견은 이 기기에 보관했어요. 연결되면 다음 접속 때 다시 보냅니다.' };
       try {
@@ -133,7 +136,7 @@ window.SITE_TEST = true;
   }
   function showWriting(type, draft) {
     const help = TYPE_HELP[type];
-    const d = dialog('의견 쓰기', '<form id="tk-feedback-form" novalidate><div class="tk-chosen"><b><span class="ms" aria-hidden="true">' + help.icon + '</span>' + type + '</b><button type="button" class="tk-link" data-tk-change-type>종류 바꾸기</button></div><div class="test-only tk-note"><p>실제 이름·전화번호·비밀번호를 내용에 쓰지 마세요.</p></div><label class="tk-field">내용 (5자 이상, 2000자까지)<textarea name="text" rows="5" maxlength="2000" minlength="5" required aria-describedby="tk-text-help tk-count"></textarea></label><p id="tk-text-help" class="tk-help">' + help.placeholder + '</p><p id="tk-count" class="tk-count">0 / 2000자</p><label class="tk-field">답변 받을 이메일 (선택)<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" aria-describedby="tk-email-help tk-email-error"></label><p id="tk-email-help" class="tk-help">답변이 필요할 때만 적어 주세요. 답변 드릴 때만 쓰고 사이트에 보이지 않아요.</p><p id="tk-email-error" class="tk-error" aria-live="polite"></p><input class="tk-honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="tk-details">함께 보내는 정보: 지금 페이지 주소, 화면 크기, 브라우저, 앱 버전, 로그인한 시험 계정 이름, 시각. 인터넷이 끊기면 이 기기에 보관했다가 다시 보냅니다.</p><button type="button" class="tk-link" data-tk-intro>안내 다시 보기</button><p class="tk-result" role="status" aria-live="polite" tabindex="-1"></p></form>', '<button type="button" class="btn line" data-tk-close>닫기</button><button type="submit" class="btn" form="tk-feedback-form">보내기</button>');
+    const d = dialog('의견 쓰기', '<form id="tk-feedback-form" novalidate><div class="tk-chosen"><b><span class="ms" aria-hidden="true">' + help.icon + '</span>' + type + '</b><button type="button" class="tk-link" data-tk-change-type>종류 바꾸기</button></div><div class="test-only tk-note"><p>실제 이름·전화번호·비밀번호를 내용에 쓰지 마세요.</p></div><label class="tk-field">내용 (5자 이상, 2000자까지)<textarea name="text" rows="5" maxlength="2000" minlength="5" required aria-describedby="tk-text-help tk-count"></textarea></label><p id="tk-text-help" class="tk-help">' + help.placeholder + '</p><p id="tk-count" class="tk-count">0 / 2000자</p><label class="tk-field">답변 받을 이메일 (선택)<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" aria-describedby="tk-email-help tk-email-error"></label><p id="tk-email-help" class="tk-help">답변이 필요할 때만 적어 주세요. 답변 드릴 때만 쓰고 사이트에 보이지 않아요.</p><p id="tk-email-error" class="tk-error" aria-live="polite"></p><p class="tk-details">함께 보내는 정보: 지금 페이지 주소, 화면 크기, 브라우저, 앱 버전, 로그인한 시험 계정 이름, 시각. 인터넷이 끊기면 이 기기에 보관했다가 다시 보냅니다.</p><button type="button" class="tk-link" data-tk-intro>안내 다시 보기</button><p class="tk-result" role="status" aria-live="polite" tabindex="-1"></p></form>', '<button type="button" class="btn line" data-tk-close>닫기</button><button type="submit" class="btn" form="tk-feedback-form">보내기</button>');
     if (!d) return;
     const form = d.box.querySelector('form'), send = d.box.querySelector('[type="submit"]'), result = d.box.querySelector('.tk-result');
     const text = form.elements.text, email = form.elements.email, emailError = d.box.querySelector('#tk-email-error');
@@ -143,10 +146,9 @@ window.SITE_TEST = true;
     email.addEventListener('input', () => { emailError.textContent = ''; email.removeAttribute('aria-invalid'); });
     d.box.querySelector('[data-tk-change-type]').addEventListener('click', () => {
       if (send.disabled) return;
-      const nextDraft = { text: text.value, email: email.value, hp: form.elements.website.value };
+      const nextDraft = { text: text.value, email: email.value };
       d.close(); showFeedback(nextDraft);
     });
-    form.elements.website.value = draft.hp || '';
     d.box.querySelector('[data-tk-intro]').addEventListener('click', () => {
       if (send.disabled) return;
       // 안내를 볼 때는 내용만 기억하고 이메일은 남기지 않습니다.
@@ -157,11 +159,11 @@ window.SITE_TEST = true;
     form.addEventListener('submit', async e => {
       e.preventDefault(); if (send.disabled) return;
       send.disabled = true; send.textContent = '보내는 중…'; d.box.setAttribute('aria-busy', 'true');
-      const r = await submitFeedback({ type, text: text.value, email: email.value, hp: form.elements.website.value });
+      const r = await submitFeedback({ type, text: text.value, email: email.value });
       d.box.removeAttribute('aria-busy'); result.textContent = r.field === 'email' ? '' : r.message;
       send.disabled = false; send.textContent = '보내기';
       if (r.field === 'email') { emailError.textContent = r.message; email.setAttribute('aria-invalid', 'true'); email.focus(); return; }
-      if (r.ok) { text.value = ''; email.value = ''; form.elements.website.value = ''; emailError.textContent = ''; email.removeAttribute('aria-invalid'); feedbackDraft = null; count(); }
+      if (r.ok) { text.value = ''; email.value = ''; emailError.textContent = ''; email.removeAttribute('aria-invalid'); feedbackDraft = null; count(); }
       result.focus();
     });
   }

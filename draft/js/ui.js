@@ -147,7 +147,7 @@
     return close;
   };
   /* 작성자 사진: 사진이 있으면 사진, 이름만 있으면 머리글자 원, 익명·게스트는 기본 사진 */
-  const AV_COLORS = ['var(--navy-accent)', '#2f8a4f', '#b8613a', '#7a4fb0', '#1f7f8c', '#a8455f'];
+  const AV_COLORS = ['var(--brand)', '#2f8a4f', '#b8613a', '#7a4fb0', '#1f7f8c', '#a8455f'];
   UI.avatar = (card, name, cls) => {
     const c = cls ? ' ' + cls : '';
     if (card && card.avatar) return '<span class="av' + c + '"><img src="' + escH(card.avatar) + '" alt=""></span>';

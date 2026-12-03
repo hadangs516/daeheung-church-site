@@ -40,7 +40,6 @@
 .tk-error:empty{display:none}
 .tk-modal input[aria-invalid="true"]{border-color:#c8382c;outline-color:#c8382c}
 .tk-field input[aria-invalid="true"]{border:2px solid var(--ink)}
-.tk-honeypot{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 .tk-count{text-align:right;font-size:16px;color:var(--text);margin:4px 0}
 .tk-result{margin-top:12px;white-space:pre-wrap;color:var(--navy);font-weight:600}
 .tk-modal button:focus-visible,.tk-modal input:focus-visible,.tk-modal textarea:focus-visible,.site-test .tk-feedback:focus-visible{outline:3px solid var(--navy);outline-offset:6px}

@@ -3,12 +3,12 @@
 /* ---------- 머리글 메뉴의 '사이트맵' 줄 (휴대폰 메뉴 맨 아래에만) ---------- */
 .gnb-map{display:none}
 @media (max-width:1024px){
-  .gnb-map{display:flex;align-items:center;justify-content:space-between;min-height:56px;margin:0 0 40px;padding:16px 24px;font-size:18px;font-weight:700;color:var(--brand-ink);background:var(--brand-50);border-bottom:1px solid var(--line)}
+  .gnb-map{display:flex;align-items:center;justify-content:space-between;min-height:56px;margin:0 0 40px;padding:16px 24px;font-size:18px;font-weight:700;color:var(--navy-ink);background:var(--brand-50);border-bottom:1px solid var(--line)}
   .gnb>ul{padding-bottom:8px}
 }
 
 /* ---------- 푸터 예배 시간 줄 ---------- */
-.ft-worship{margin-top:6px;font-size:16px;line-height:1.7;color:var(--navy-on-soft)}
+.ft-worship{margin-top:6px;font-size:16px;line-height:1.7;color:var(--brand-on)}
 
 /* ---------- 없는 페이지 ---------- */
 .empty-page{padding:48px 0;text-align:center;font-size:18px;line-height:1.8;color:var(--ink)}
@@ -33,7 +33,7 @@
 /* ---------- 메뉴 목록 ---------- */
 .se-groups{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .se-group{min-width:0;padding:0 12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.se-group-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -12px;padding:12px;border-radius:11px 11px 0 0;background:var(--navy);color:var(--bg)}
+.se-group-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -12px;padding:12px;border-radius:11px 11px 0 0;background:var(--brand);color:var(--brand-on)}
 .se-group-hd h4{display:flex;flex:1;min-width:0;align-items:center;gap:8px;margin:0;font-size:19px;font-weight:800;color:inherit;line-height:1.5}
 .se-group-hd h4>span:last-child{min-width:0;overflow-wrap:anywhere}
 .se-no{display:inline-flex;flex:none;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid currentColor;border-radius:50%;font-size:15px;font-weight:700}
@@ -48,7 +48,7 @@
 .se-controls{display:flex;flex:none;flex-wrap:nowrap;gap:4px}
 .se-icon{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--brand-ink);cursor:pointer}
 .se-icon .ms{font-size:23px}
-.se-icon:hover{border-color:var(--brand);background:var(--line)}
+.se-icon:hover,.se-icon:focus-visible{border-color:var(--brand);background:var(--line)}
 .se-icon:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .se-group-hd .se-icon:focus-visible{outline-color:var(--navy-on-soft)}
 .se-icon[aria-disabled="true"]{color:var(--muted);border-style:dashed;cursor:default}
@@ -102,7 +102,7 @@
 .se-area{min-height:360px}
 .se-area h3{margin:20px 0 8px;font-size:22px;font-weight:800;color:var(--ink)}
 .se-area ul,.se-area ol{margin:8px 0;padding-left:24px}
-.se-area a{color:var(--brand-ink);text-decoration:underline}
+.se-area a{color:var(--navy-ink);text-decoration:underline}
 .se-tb .se-txt{display:inline-flex;align-items:center;gap:4px;width:auto;min-width:44px;padding:0 10px;font-size:15px;font-weight:700}
 .se-ed-act{flex-wrap:wrap}
 
@@ -146,3 +146,6 @@
   .se-choice-modal{padding:12px}
   .se-choice-modal .modal-box{padding:20px 16px}
 }
+
+.se-tabs button:hover,.se-tabs button:focus-visible{color:var(--brand-ink);border-bottom-color:var(--brand)}
+.se-area a:hover,.se-area a:focus-visible,.gnb-map:hover,.gnb-map:focus-visible{color:var(--brand-ink);text-decoration:underline;text-underline-offset:3px}
