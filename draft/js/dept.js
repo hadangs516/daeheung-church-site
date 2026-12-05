@@ -64,9 +64,9 @@
           <ul class="dp-strip">${albums.map(albumCard).join('')}</ul>
           <button type="button" class="dp-nav next" data-action="dept-strip" data-d="1" aria-label="다음 사진 보기"><span class="ms">chevron_right</span></button></div>`
           : `<p class="dp-empty">아직 올라온 사진이 없습니다.${Store.canPhotoDept(id) ? ' 사진 탭에서 올릴 수 있습니다.' : ''}</p>`}</section>
-      <section class="dp-sec">${secHd('최근 글', '<a class="dp-more-link" href="#posts">더보기</a>')}
+      <section class="dp-sec">${secHd('최근 글', '<a class="dp-more-link" href="#posts">게시글 전체 보기</a>')}
         ${ps.length ? `<ul class="dp-posts">${ps.map(postItem).join('')}</ul>` : '<p class="dp-empty">아직 올라온 글이 없습니다.</p>'}</section>
-      <section class="dp-sec">${secHd('섬기는 분들', '<a class="dp-more-link" href="#staff">모두 보기</a>')}
+      <section class="dp-sec">${secHd('섬기는 분들', '<a class="dp-more-link" href="#staff">섬기는 분들 전체 보기</a>')}
         <p class="dp-roster-preview">${Store.deptRoster(id).filter(x => x.role === '담당 목사' || x.role === '부장').map(x => `<span>${esc(x.role)} <b>${esc(x.name)}</b>${x.title ? ' · ' + esc(x.title) : ''}</span>`).join('') || '아직 등록된 분이 없습니다.'}</p></section>`;
   }
   function postsTab(can) {
@@ -175,9 +175,9 @@
       <div class="dp-head">
         <div class="dp-av">${av}</div>
         <div class="dp-tx">
-          <h3 class="dp-name">${esc(D.name)}${role ? `<span class="dp-role" data-role="${role}" title="이 부서에서 내 역할">${esc(Store.DEPT_ROLE_LABEL[role])}</span>` : ''}</h3>
+          <h1 class="dp-name">${esc(D.name)}${role ? `<span class="dp-role" data-role="${role}" title="이 부서에서 내 역할">${esc(Store.DEPT_ROLE_LABEL[role])}</span>` : ''}</h1>
           <p class="dp-meta"><span>${esc(D.target)}</span><span>${esc(D.time)}</span><span>${esc(D.place)}</span></p>
-          <div class="dp-intro"><p class="dp-intro-t" id="dp-intro">${esc(D.intro)}</p><button type="button" class="dp-intro-more" data-action="dept-intro" aria-expanded="false" aria-controls="dp-intro" hidden>…더보기</button></div>
+          <div class="dp-intro"><p class="dp-intro-t" id="dp-intro">${esc(D.intro)}</p><button type="button" class="dp-intro-more" data-action="dept-intro" aria-expanded="false" aria-controls="dp-intro" hidden>소개 더 보기</button></div>
         </div>
         ${can ? '<button type="button" class="btn line dp-manage" data-action="dept-manage">부서 관리</button>' : ''}
       </div>
@@ -213,7 +213,7 @@
   Actions['dept-intro'] = btn => {
     const open = btn.getAttribute('aria-expanded') !== 'true';
     C.querySelector('.dp-intro').classList.toggle('open', open);
-    btn.setAttribute('aria-expanded', open); btn.textContent = open ? '접기' : '…더보기';
+    btn.setAttribute('aria-expanded', open); btn.textContent = open ? '소개 접기' : '소개 더 보기';
   };
 
   /* ---------- 일정 (B의 Store.saveEvent / deleteEvent, dept 고정) ---------- */

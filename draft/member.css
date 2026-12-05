@@ -1,6 +1,13 @@
 /* ============ v2 기능 화면 스타일 (로그인·마이페이지·글쓰기·댓글·확인창 등) ============
    home.css / sub.css 뒤에 불러옵니다. 동작은 data-action 으로 연결되어 있어 class를 바꿔도 기능은 유지됩니다. */
 
+/* v16 L: 회원 화면 본문 이동·사무실 문의 */
+.member-skip{position:fixed;top:8px;left:16px;z-index:10000;transform:translateY(-160%);min-height:44px;padding:10px 18px;border-radius:8px;background:var(--brand);color:var(--brand-on);font-size:18px;font-weight:700}
+.member-skip:focus{transform:translateY(0);outline:3px solid var(--brand);outline-offset:3px}
+.mb-help{margin-top:20px;color:var(--ink);line-height:1.7;font-size:16px}
+.mb-help a{display:inline-flex;align-items:center;min-height:44px;color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.mb-help a:hover,.mb-help a:focus-visible{color:var(--brand)}
+
 /* ---------- 로그인 영역 (헤더 위 작은 줄 / 모바일 메뉴 안) ---------- */
 .hd-top{background:#f1efe8;border-bottom:1px solid var(--line);font-size:14.5px}
 .hd-top .wrap{display:flex;justify-content:flex-end;align-items:center;gap:20px;min-height:36px}
@@ -734,3 +741,558 @@ html.account-blocked,html.account-blocked body{overflow:hidden;overscroll-behavi
 
 .mb-links a:hover,.mb-links a:focus-visible,.mb-links button:hover,.mb-links button:focus-visible,.bd-all:hover,.bd-all:focus-visible,.plain:hover,.plain:focus-visible,.consent-more:hover,.consent-more:focus-visible,.mp-back:hover,.mp-back:focus-visible,.mp-prof:hover,.mp-prof:focus-visible,.np-more:hover,.np-more:focus-visible,.cmt-re-btn:hover,.cmt-re-btn:focus-visible{color:var(--brand-ink);text-decoration:underline;text-underline-offset:3px}
 .np-all:hover:not(:disabled),.np-all:focus-visible:not(:disabled){color:var(--brand-ink);border-color:var(--brand)}
+
+/* v16 K: 글자 크게·접근성 */
+html{--reading-scale:1}
+html.big-text{--reading-scale:1.18;font-size:118%}
+html.big-text #sub,html.big-text .ft{zoom:1}
+/* 아이콘 폰트가 막혀도 ligature 원문이 버튼 밖으로 넘치지 않게 한다. */
+.ms{display:inline-block;width:1em;flex-shrink:0;overflow:hidden;vertical-align:middle}
+.text-size,.gnb-close{min-height:44px;padding:8px 12px;border:1px solid var(--navy-border);border-radius:8px;color:var(--navy-ink);font-size:15px}
+.text-size[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-on)}
+.text-size:hover,.text-size:focus-visible,.gnb-close:hover,.gnb-close:focus-visible{border-color:var(--brand);color:var(--brand-ink)}
+.text-size[aria-pressed="true"]:hover,.text-size[aria-pressed="true"]:focus-visible{background:var(--brand-2);color:var(--brand-on)}
+.gnb-access{display:none}
+.post-hd h1{padding-right:112px}
+.sv-info h1{padding-right:56px}
+.modal-box,.np,.sheet,.menu-pop{overflow-wrap:anywhere;min-width:0}
+.menu-pop{max-height:calc(100vh - 16px);overflow-y:auto}
+.menu-it{min-height:44px}
+.modal-act,.sheet-row{flex-wrap:wrap}
+.modal-act .btn{min-width:0;white-space:normal}
+[data-view]:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+html.big-text .hd-in{height:auto;min-height:88px}
+html.big-text .logo{min-width:0}
+html.big-text .logo-txt{white-space:normal;overflow-wrap:anywhere}
+html.big-text .cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+html.big-text .cd{min-width:0}
+html.big-text .cal-hd{flex-wrap:wrap;gap:12px}
+@media(max-width:1024px){
+  .gnb{visibility:hidden;transform:none;transition:none;overflow-x:hidden;pointer-events:none}
+  .gnb.open{visibility:visible;pointer-events:auto}
+  .gnb-access{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}
+  .gnb-close{margin-left:auto}
+  .gnb-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+  .gnb-quick a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px;border-radius:8px;background:var(--navy-50);color:var(--navy-ink);font-size:17px;font-weight:600}
+  .gnb-quick a:hover,.gnb-quick a:focus-visible{color:var(--brand-ink)}
+  .gnb .sub,.gnb>ul>li:hover .sub,.gnb>ul>li:focus-within .sub{visibility:hidden}
+  .gnb.open>ul>li.on .sub{visibility:visible;height:auto}
+  .gnb>ul>li>a::after{width:1em;overflow:hidden;flex:none}
+  .gnb>ul>li>a,.gnb .sub a{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+  html.big-text .hd-in{min-height:68px}
+}
+@media(max-width:720px){
+  .post-hd h1{padding-right:0;padding-top:52px}
+  .gnb-access{padding:16px}
+  .hd-r .burger,.hd-r .bell{width:44px;min-width:44px}
+  html.big-text .hd-in{gap:6px}
+  html.big-text .logo-img{width:32px;height:32px;flex:none}
+  html.big-text .hd-in>.logo{flex:1;min-width:0}
+}
+
+/* 고정 px 글꼴의 확대 규칙. 원래 선택자·미디어 조건·순서를 유지한다.
+   로컬 파일과 외부 글꼴 차단 상태에서도 CSSOM 접근 없이 동작한다. */
+/* home.css */
+html.big-text body{font-size:calc(17px * var(--reading-scale))}
+html.big-text .logo-mark{font-size:calc(38px * var(--reading-scale))}
+html.big-text .logo-txt{font-size:calc(26px * var(--reading-scale))}
+html.big-text .gnb>ul>li>a{font-size:calc(19px * var(--reading-scale))}
+html.big-text .sub a{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .burger .ms{font-size:calc(32px * var(--reading-scale))}
+html.big-text .hero-eyebrow{font-size:calc(15px * var(--reading-scale))}
+html.big-text .hero-title{font-size:calc(72px * var(--reading-scale))}
+html.big-text .hero-sub{font-size:calc(24px * var(--reading-scale))}
+html.big-text .card-hd h2{font-size:calc(22px * var(--reading-scale))}
+html.big-text .more{font-size:calc(15px * var(--reading-scale))}
+html.big-text .more .ms{font-size:calc(20px * var(--reading-scale))}
+html.big-text .wt-group{font-size:calc(15px * var(--reading-scale))}
+html.big-text .wt dl div{font-size:calc(17px * var(--reading-scale))}
+html.big-text .wt .note{font-size:calc(15px * var(--reading-scale))}
+html.big-text .play .ms{font-size:calc(34px * var(--reading-scale))}
+html.big-text .dur{font-size:calc(13px * var(--reading-scale))}
+html.big-text .s-title{font-size:calc(19px * var(--reading-scale))}
+html.big-text .s-meta{font-size:calc(16px * var(--reading-scale))}
+html.big-text .s-prev li a{font-size:calc(16px * var(--reading-scale))}
+html.big-text .s-prev::before{font-size:calc(14px * var(--reading-scale))}
+html.big-text .s-prev .d{font-size:calc(15px * var(--reading-scale))}
+html.big-text .list .t{font-size:calc(17px * var(--reading-scale))}
+html.big-text .list .d{font-size:calc(15px * var(--reading-scale))}
+html.big-text .b-church{font-size:calc(14px * var(--reading-scale))}
+html.big-text .b-title{font-size:calc(30px * var(--reading-scale))}
+html.big-text .b-no{font-size:calc(13px * var(--reading-scale))}
+html.big-text .b-info{font-size:calc(17px * var(--reading-scale))}
+html.big-text .b-info span{font-size:calc(15px * var(--reading-scale))}
+html.big-text .ev-d{font-size:calc(14px * var(--reading-scale))}
+html.big-text .ev-d b{font-size:calc(19px * var(--reading-scale))}
+html.big-text .ev-t{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .ev-t b{font-size:calc(17.5px * var(--reading-scale))}
+html.big-text .addr{font-size:calc(18px * var(--reading-scale))}
+html.big-text .tel{font-size:calc(17px * var(--reading-scale))}
+html.big-text .map-btns a{font-size:calc(16px * var(--reading-scale))}
+html.big-text .photos .ph-t{font-size:calc(16px * var(--reading-scale))}
+html.big-text .ft-logo{font-size:calc(24px * var(--reading-scale))}
+html.big-text .ft-info{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .ft-visit{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .ft-visit .lb{font-size:calc(14px * var(--reading-scale))}
+html.big-text .ft-copy{font-size:calc(14px * var(--reading-scale))}
+@media (max-width:1024px){
+html.big-text .logo-mark{font-size:calc(30px * var(--reading-scale))}
+html.big-text .logo-txt{font-size:calc(22px * var(--reading-scale))}
+html.big-text .gnb>ul>li>a{font-size:calc(19px * var(--reading-scale))}
+html.big-text .gnb>ul>li>a::after{font-size:calc(24px * var(--reading-scale))}
+html.big-text .sub a{font-size:calc(17px * var(--reading-scale))}
+}
+@media (max-width:720px){
+html.big-text .hero-eyebrow{font-size:calc(12px * var(--reading-scale))}
+html.big-text .hero-title{font-size:calc(44px * var(--reading-scale))}
+html.big-text .hero-sub{font-size:calc(18px * var(--reading-scale))}
+html.big-text .card-hd h2{font-size:calc(21px * var(--reading-scale))}
+}
+html.big-text .toast{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .home-quick b{font-size:calc(21px * var(--reading-scale))}
+html.big-text .home-quick small{font-size:calc(16px * var(--reading-scale))}
+html.big-text .b-current{font-size:calc(23px * var(--reading-scale))}
+html.big-text .b-past{font-size:calc(18px * var(--reading-scale))}
+html.big-text .home-video-note{font-size:calc(15px * var(--reading-scale))}
+html.big-text .contact-other{font-size:calc(16px * var(--reading-scale))}
+html.big-text .contact-copy{font-size:calc(16px * var(--reading-scale))}
+html.big-text .unavailable-note{font-size:calc(16px * var(--reading-scale))}
+html.big-text .video-ph.unavailable-video .cap,html.big-text .sv-player.unavailable-video .yt-note{font-size:calc(16px * var(--reading-scale))}
+@media (max-width:720px){
+html.big-text .home-quick b{font-size:calc(19px * var(--reading-scale))}
+html.big-text .home-quick small{font-size:calc(15px * var(--reading-scale))}
+}
+/* sub.css */
+html.big-text .sv-group{font-size:calc(17px * var(--reading-scale))}
+html.big-text .sv-title{font-size:calc(44px * var(--reading-scale))}
+html.big-text .snb h2{font-size:calc(22px * var(--reading-scale))}
+html.big-text .snb a{font-size:calc(17px * var(--reading-scale))}
+html.big-text .snb a .ms{font-size:calc(20px * var(--reading-scale))}
+html.big-text .sub-hd h2{font-size:calc(32px * var(--reading-scale))}
+html.big-text .crumb{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .crumb .ms{font-size:calc(17px * var(--reading-scale))}
+html.big-text .h3{font-size:calc(22px * var(--reading-scale))}
+html.big-text .page-lead{font-size:calc(21px * var(--reading-scale))}
+html.big-text .prose p{font-size:calc(18px * var(--reading-scale))}
+html.big-text .prose .lead{font-size:calc(23px * var(--reading-scale))}
+html.big-text .prose small,html.big-text .motto small{font-size:calc(16px * var(--reading-scale))}
+html.big-text .prose .sign{font-size:calc(18px * var(--reading-scale))}
+html.big-text .prose .sign b{font-size:calc(20px * var(--reading-scale))}
+html.big-text .tbl{font-size:calc(17px * var(--reading-scale))}
+html.big-text .info div{font-size:calc(17.5px * var(--reading-scale))}
+html.big-text .btn{font-size:calc(17px * var(--reading-scale))}
+html.big-text .btn .ms{font-size:calc(20px * var(--reading-scale))}
+html.big-text .btn.sm{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .note-box{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .empty{font-size:calc(18px * var(--reading-scale))}
+html.big-text .vision b{font-size:calc(20px * var(--reading-scale))}
+html.big-text .vision p{font-size:calc(17px * var(--reading-scale))}
+html.big-text .motto{font-size:calc(21px * var(--reading-scale))}
+html.big-text .staff b{font-size:calc(19px * var(--reading-scale))}
+html.big-text .staff span:last-child{font-size:calc(16px * var(--reading-scale))}
+html.big-text .sns b{font-size:calc(19px * var(--reading-scale))}
+html.big-text .sns span{font-size:calc(16px * var(--reading-scale))}
+html.big-text .video-ph .cap{font-size:calc(20px * var(--reading-scale))}
+html.big-text .play.big .ms{font-size:calc(46px * var(--reading-scale))}
+html.big-text .dept-hd b{font-size:calc(21px * var(--reading-scale))}
+html.big-text .dept-hd span{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .dept p{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dept-meta{font-size:calc(15.5px * var(--reading-scale))!important}
+html.big-text .dept-meta .ms{font-size:calc(18px * var(--reading-scale))}
+html.big-text .steps li{font-size:calc(17px * var(--reading-scale))}
+html.big-text .steps b{font-size:calc(14px * var(--reading-scale))}
+html.big-text .bd-count{font-size:calc(16px * var(--reading-scale))}
+html.big-text .bd-search input{font-size:calc(16px * var(--reading-scale))}
+html.big-text .bd-list li{font-size:calc(16px * var(--reading-scale))}
+html.big-text .bd-list .t{font-size:calc(17.5px * var(--reading-scale))}
+html.big-text .bd-list .att{font-size:calc(19px * var(--reading-scale))}
+html.big-text .bd-list em{font-size:calc(13.5px * var(--reading-scale))}
+html.big-text .pg{font-size:calc(16px * var(--reading-scale))}
+html.big-text .pg .ms{font-size:calc(22px * var(--reading-scale))}
+html.big-text .bul-t{font-size:calc(17px * var(--reading-scale))}
+html.big-text .post-hd h1{font-size:calc(25px * var(--reading-scale))}
+html.big-text .post-meta{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .attach{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .bul-page figcaption{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .pp-hd{font-size:calc(13px * var(--reading-scale))}
+html.big-text .pp-t{font-size:calc(22px * var(--reading-scale))}
+html.big-text .prevnext li{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .tabs a{font-size:calc(17px * var(--reading-scale))}
+html.big-text .sc-cat{font-size:calc(14px * var(--reading-scale))}
+html.big-text .sc-t{font-size:calc(19px * var(--reading-scale))}
+html.big-text .sc-m{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .yt-note{font-size:calc(16px * var(--reading-scale))}
+html.big-text .sv-info h1{font-size:calc(28px * var(--reading-scale))}
+html.big-text .sv-meta{font-size:calc(17px * var(--reading-scale))}
+html.big-text .cnt{font-size:calc(14px * var(--reading-scale))}
+html.big-text .cnt .ms{font-size:calc(16px * var(--reading-scale))}
+html.big-text .al-t{font-size:calc(19px * var(--reading-scale))}
+html.big-text .al-d{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .al-hd h1{font-size:calc(25px * var(--reading-scale))}
+html.big-text .al-hd p{font-size:calc(16px * var(--reading-scale))}
+html.big-text .lb-x .ms{font-size:calc(36px * var(--reading-scale))}
+html.big-text .cal-hd h3{font-size:calc(26px * var(--reading-scale))}
+html.big-text .wd{font-size:calc(16px * var(--reading-scale))}
+html.big-text .cd .n{font-size:calc(16px * var(--reading-scale))}
+html.big-text .ev-chip{font-size:calc(13.5px * var(--reading-scale))}
+@media (max-width:1024px){
+html.big-text .snb-m a{font-size:calc(16px * var(--reading-scale))}
+}
+@media (max-width:720px){
+html.big-text .sv-group{font-size:calc(15px * var(--reading-scale))}
+html.big-text .sv-title{font-size:calc(32px * var(--reading-scale))}
+html.big-text .sub-hd h2{font-size:calc(26px * var(--reading-scale))}
+html.big-text .h3{font-size:calc(20px * var(--reading-scale))}
+html.big-text .page-lead{font-size:calc(19px * var(--reading-scale))}
+html.big-text .prose p{font-size:calc(17.5px * var(--reading-scale))}
+html.big-text .prose .lead{font-size:calc(20px * var(--reading-scale))}
+html.big-text .tbl{font-size:calc(16px * var(--reading-scale))}
+html.big-text .btn-row .btn{font-size:calc(16px * var(--reading-scale))}
+html.big-text .bd-list .t{font-size:calc(17.5px * var(--reading-scale))}
+html.big-text .bd-list .w,html.big-text .bd-list .d,html.big-text .bd-list .v{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .post-hd h1{font-size:calc(21px * var(--reading-scale))}
+html.big-text .al-t{font-size:calc(17px * var(--reading-scale))}
+html.big-text .sv-info h1{font-size:calc(23px * var(--reading-scale))}
+html.big-text .sv-meta{font-size:calc(16px * var(--reading-scale))}
+html.big-text .cal-hd h3{font-size:calc(22px * var(--reading-scale))}
+html.big-text .cd .n{font-size:calc(15px * var(--reading-scale))}
+html.big-text .ev-chip{font-size:calc(0px * var(--reading-scale))}
+}
+html.big-text .new-badge,html.big-text .audience-badge,html.big-text .pin-badge,html.big-text .bd-list .new-badge,html.big-text .bd-list .audience-badge{font-size:calc(13px * var(--reading-scale))}
+html.big-text .archive-search{font-size:calc(15px * var(--reading-scale))}
+html.big-text .upcoming-events time{font-size:calc(14px * var(--reading-scale))}
+html.big-text .upcoming-events span{font-size:calc(14px * var(--reading-scale))}
+html.big-text .dept-go{font-size:calc(17px * var(--reading-scale))}
+html.big-text .detail-kind{font-size:calc(15px * var(--reading-scale))}
+/* member.css */
+html.big-text .member-skip{font-size:calc(18px * var(--reading-scale))}
+html.big-text .mb-help{font-size:calc(16px * var(--reading-scale))}
+html.big-text .hd-top{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .adm{font-size:calc(13px * var(--reading-scale))}
+html.big-text .map-btns button{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .modal-t{font-size:calc(21px * var(--reading-scale))}
+html.big-text .modal-body{font-size:calc(17px * var(--reading-scale))}
+html.big-text .modal-ev b{font-size:calc(18px * var(--reading-scale))}
+html.big-text .modal-ev span{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .opt{font-size:calc(14px * var(--reading-scale))}
+html.big-text .fld-l{font-size:calc(16px * var(--reading-scale))}
+html.big-text .fld input,html.big-text .fld select,html.big-text .fld textarea{font-size:calc(17px * var(--reading-scale))}
+html.big-text .fld-h{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .field-err{font-size:calc(15px * var(--reading-scale))}
+html.big-text .mb-links{font-size:calc(16px * var(--reading-scale))}
+html.big-text .mb-guest{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .mp-me b{font-size:calc(21px * var(--reading-scale))}
+html.big-text .mp-me>span{font-size:calc(16px * var(--reading-scale))}
+html.big-text .avatar-m{font-size:calc(44px * var(--reading-scale))}
+html.big-text .badge{font-size:calc(14px * var(--reading-scale))}
+html.big-text .sw-t{font-size:calc(16px * var(--reading-scale))}
+html.big-text .sw-h{font-size:calc(14px * var(--reading-scale))}
+html.big-text .need-ok{font-size:calc(12.5px * var(--reading-scale))}
+html.big-text .fld-w{font-size:calc(14px * var(--reading-scale))}
+html.big-text .pend-box{font-size:calc(16px * var(--reading-scale))}
+html.big-text .pend-box b{font-size:calc(17px * var(--reading-scale))}
+html.big-text .pend-box li{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .pend-box li .ms{font-size:calc(18px * var(--reading-scale))}
+html.big-text .my-list a:not(.btn){font-size:calc(18px * var(--reading-scale))}
+html.big-text .my-b{font-size:calc(13.5px * var(--reading-scale))}
+html.big-text .my-d{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .pend-rows{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .acct-row b{font-size:calc(18px * var(--reading-scale))}
+html.big-text .acct-row p{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .cmt-n{font-size:calc(15px * var(--reading-scale))}
+html.big-text .bd-list .t em.me,html.big-text .me{font-size:calc(12.5px * var(--reading-scale))}
+html.big-text .rt,html.big-text .ed{font-size:calc(18px * var(--reading-scale))}
+html.big-text .wr-as{font-size:calc(16px * var(--reading-scale))}
+html.big-text .wr-title{font-size:calc(24px * var(--reading-scale))}
+html.big-text .wr-anon{font-size:calc(16px * var(--reading-scale))}
+html.big-text .ed-tb button{font-size:calc(15px * var(--reading-scale))}
+html.big-text .ed-tb .ms{font-size:calc(24px * var(--reading-scale))}
+html.big-text .ed-tb .sz.s{font-size:calc(13px * var(--reading-scale))}
+html.big-text .ed-tb .sz.n{font-size:calc(16px * var(--reading-scale))}
+html.big-text .ed-tb .sz.l{font-size:calc(20px * var(--reading-scale))}
+html.big-text .ed-tb .sz.xl{font-size:calc(24px * var(--reading-scale))}
+html.big-text .tb-img .lbl{font-size:calc(15px * var(--reading-scale))}
+html.big-text .wr-hint{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .cmt-h{font-size:calc(22px * var(--reading-scale))}
+html.big-text .cmt-top{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .cmt-top b{font-size:calc(17px * var(--reading-scale))}
+html.big-text .cmt-list .cmt-text{font-size:calc(17.5px * var(--reading-scale))}
+html.big-text .cmt-none{font-size:calc(17px * var(--reading-scale))}
+html.big-text .cmt-as{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .cmt-form textarea{font-size:calc(17px * var(--reading-scale))}
+html.big-text .cnt-t{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .rel-h{font-size:calc(22px * var(--reading-scale))}
+html.big-text .rel-t{font-size:calc(19.5px * var(--reading-scale))}
+html.big-text .rel-t .cmt-n{font-size:calc(16px * var(--reading-scale))}
+html.big-text .rel-m{font-size:calc(16px * var(--reading-scale))}
+html.big-text .photo-list figcaption{font-size:calc(15px * var(--reading-scale))}
+html.big-text .lb-nav .ms{font-size:calc(40px * var(--reading-scale))}
+html.big-text .lb-bar{font-size:calc(16px * var(--reading-scale))}
+html.big-text .seg button{font-size:calc(16px * var(--reading-scale))}
+html.big-text .seg button .ms{font-size:calc(20px * var(--reading-scale))}
+@media (max-width:1024px){
+html.big-text .gnb-user{font-size:calc(17px * var(--reading-scale))}
+}
+@media (max-width:720px){
+html.big-text .wr-title{font-size:calc(21px * var(--reading-scale))}
+html.big-text .post-actions .btn{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .rel-t{font-size:calc(18.5px * var(--reading-scale))}
+html.big-text .rt,html.big-text .ed{font-size:calc(17.5px * var(--reading-scale))}
+}
+html.big-text .wh-col li{font-size:calc(19px * var(--reading-scale))}
+html.big-text .wh-col li.sel{font-size:calc(20px * var(--reading-scale))}
+html.big-text .wh-hint{font-size:calc(13.5px * var(--reading-scale))}
+html.big-text .mp-v-name{font-size:calc(24px * var(--reading-scale))}
+html.big-text .mp-v-rank{font-size:calc(16px * var(--reading-scale))}
+html.big-text .share-btn .ms{font-size:calc(26px * var(--reading-scale))}
+html.big-text .sheet-t b{font-size:calc(17.5px * var(--reading-scale))}
+html.big-text .sheet-t span{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .sheet-copy{font-size:calc(16px * var(--reading-scale))}
+html.big-text .sheet-row a,html.big-text .sheet-row button{font-size:calc(15px * var(--reading-scale))}
+html.big-text .sheet-row i .ms{font-size:calc(30px * var(--reading-scale))}
+@media (max-width:720px){
+html.big-text .mp-v-name{font-size:calc(22px * var(--reading-scale))}
+}
+html.big-text .pw-eye .ms{font-size:calc(24px * var(--reading-scale))}
+html.big-text .field-ok{font-size:calc(15px * var(--reading-scale))}
+html.big-text .mp-test-t{font-size:calc(17px * var(--reading-scale))}
+html.big-text .pw-meter b{font-size:calc(15px * var(--reading-scale))}
+html.big-text .birth-in .bi{font-size:calc(17px * var(--reading-scale))}
+html.big-text .aff .btn{font-size:calc(16px * var(--reading-scale))}
+html.big-text .chip{font-size:calc(15px * var(--reading-scale))}
+html.big-text .chip button{font-size:calc(16px * var(--reading-scale))}
+html.big-text .mp-me-t b{font-size:calc(21px * var(--reading-scale))}
+html.big-text .mp-me-t>span{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .mp-main .tabs a{font-size:calc(18px * var(--reading-scale))}
+html.big-text .mp-back{font-size:calc(16px * var(--reading-scale))}
+html.big-text .mp-h{font-size:calc(22px * var(--reading-scale))}
+html.big-text .mp-prof{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .mp-prof .ms{font-size:calc(20px * var(--reading-scale))}
+html.big-text .act-seg button,html.big-text .set-seg button{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .act-k{font-size:calc(12.5px * var(--reading-scale))}
+html.big-text .act-t{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .set-lead{font-size:calc(17px * var(--reading-scale))}
+html.big-text .set-list label:not(.switch){font-size:calc(18px * var(--reading-scale))}
+html.big-text .set-list select{font-size:calc(17px * var(--reading-scale))}
+html.big-text .sw-list li b{font-size:calc(18px * var(--reading-scale))}
+html.big-text .sw-list li p{font-size:calc(15px * var(--reading-scale))}
+html.big-text .set-h{font-size:calc(19px * var(--reading-scale))}
+html.big-text .set-h .muted{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .nh-t{font-size:calc(17px * var(--reading-scale))}
+html.big-text .nh-d{font-size:calc(14px * var(--reading-scale))}
+html.big-text .chk b{font-size:calc(18px * var(--reading-scale))}
+html.big-text .chk i{font-size:calc(15px * var(--reading-scale))}
+html.big-text .ap-none{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .ld summary{font-size:calc(17px * var(--reading-scale))}
+html.big-text .ld-list b{font-size:calc(16px * var(--reading-scale))}
+html.big-text .ld-list select{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .pf-av{font-size:calc(56px * var(--reading-scale))}
+html.big-text .pf-id h2{font-size:calc(26px * var(--reading-scale))}
+html.big-text .pf-id p{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .pf-bio{font-size:calc(17px * var(--reading-scale))}
+html.big-text .sanc-none{font-size:calc(15px * var(--reading-scale))}
+html.big-text .sanc-who{font-size:calc(17px * var(--reading-scale))}
+html.big-text .fld-l .chip{font-size:calc(14px * var(--reading-scale))}
+@media (max-width:1024px){
+html.big-text .mp-me .avatar-m{font-size:calc(32px * var(--reading-scale))}
+}
+@media (max-width:720px){
+html.big-text .mp-main .tabs a{font-size:calc(17px * var(--reading-scale))}
+}
+html.big-text .more-btn .ms{font-size:calc(28px * var(--reading-scale))}
+html.big-text .by-av{font-size:calc(20px * var(--reading-scale))}
+html.big-text .by-name{font-size:calc(18px * var(--reading-scale))}
+html.big-text .by-tx .post-meta{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .menu-it{font-size:calc(17.5px * var(--reading-scale))}
+html.big-text .cmt-av{font-size:calc(17px * var(--reading-scale))}
+html.big-text .cmt-nm{font-size:calc(17px * var(--reading-scale))}
+html.big-text .cmt-top time{font-size:calc(15px * var(--reading-scale))}
+html.big-text .cmt-more .ms{font-size:calc(24px * var(--reading-scale))}
+html.big-text .cmt-re-btn{font-size:calc(16px * var(--reading-scale))}
+html.big-text .cmt-rs .cmt-av{font-size:calc(15px * var(--reading-scale))}
+html.big-text .lb-more .ms{font-size:calc(34px * var(--reading-scale))}
+html.big-text .rp-it{font-size:calc(17px * var(--reading-scale))}
+html.big-text .rp-text{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .rp-n{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .bell .ms{font-size:calc(28px * var(--reading-scale))}
+html.big-text .bell-n{font-size:calc(12.5px * var(--reading-scale))}
+html.big-text .np-hd b{font-size:calc(20px * var(--reading-scale))}
+html.big-text .np-n{font-size:calc(13.5px * var(--reading-scale))}
+html.big-text .np-all{font-size:calc(16px * var(--reading-scale))}
+html.big-text .np-t b{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .np-t em{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .np-none{font-size:calc(17.5px * var(--reading-scale))}
+html.big-text .np-more{font-size:calc(16px * var(--reading-scale))}
+@media (max-width:720px){
+html.big-text .menu-it{font-size:calc(18.5px * var(--reading-scale))}
+}
+html.big-text .mp-gear .ms{font-size:calc(24px * var(--reading-scale))}
+html.big-text .set-group h4{font-size:calc(14px * var(--reading-scale))}
+html.big-text .consent-more{font-size:calc(14px * var(--reading-scale))}
+html.big-text .consent-row .consent-copy{font-size:calc(14px * var(--reading-scale))}
+html.big-text .admin-count{font-size:calc(13px * var(--reading-scale))}
+html.big-text .log-tools label{font-size:calc(15px * var(--reading-scale))}
+html.big-text .ban-card h1{font-size:calc(26px * var(--reading-scale))}
+html.big-text .ban-card .btn{font-size:calc(17px * var(--reading-scale))}
+@media (max-width:360px){
+html.big-text .logo-txt{font-size:calc(18px * var(--reading-scale))}
+}
+html.big-text .text-size,html.big-text .gnb-close{font-size:calc(15px * var(--reading-scale))}
+@media(max-width:1024px){
+html.big-text .gnb-quick a{font-size:calc(17px * var(--reading-scale))}
+}
+/* siteedit.css */
+@media (max-width:1024px){
+html.big-text .gnb-map{font-size:calc(18px * var(--reading-scale))}
+}
+html.big-text .ft-worship{font-size:calc(16px * var(--reading-scale))}
+html.big-text .empty-page{font-size:calc(18px * var(--reading-scale))}
+html.big-text .se-bar{font-size:calc(16px * var(--reading-scale))}
+html.big-text .se-bar small{font-size:calc(15px * var(--reading-scale))}
+html.big-text .se-tabs button{font-size:calc(17px * var(--reading-scale))}
+html.big-text .se-help{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .se-h{font-size:calc(18px * var(--reading-scale))}
+html.big-text .se-group-hd h4{font-size:calc(19px * var(--reading-scale))}
+html.big-text .se-no{font-size:calc(15px * var(--reading-scale))}
+html.big-text .se-item-t{font-size:calc(17px * var(--reading-scale))}
+html.big-text .se-link{font-size:calc(15px * var(--reading-scale))}
+html.big-text .se-icon .ms{font-size:calc(23px * var(--reading-scale))}
+html.big-text .se-warn{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .se-choice-modal .modal-act .btn{font-size:calc(17px * var(--reading-scale))}
+html.big-text .se-choice-modal .modal-act .btn small{font-size:calc(15px * var(--reading-scale))}
+html.big-text .se-pick legend{font-size:calc(16px * var(--reading-scale))}
+html.big-text .se-opt{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .se-opt small{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .se-pick select,html.big-text .se-pick input[name="url"]{font-size:calc(16px * var(--reading-scale))}
+html.big-text .se-mrow{font-size:calc(16.5px * var(--reading-scale))}
+html.big-text .se-sec p{font-size:calc(16px * var(--reading-scale))}
+html.big-text .se-area h3{font-size:calc(22px * var(--reading-scale))}
+html.big-text .se-tb .se-txt{font-size:calc(15px * var(--reading-scale))}
+html.big-text .sm-lead{font-size:calc(18px * var(--reading-scale))}
+html.big-text .sm-h{font-size:calc(19px * var(--reading-scale))}
+html.big-text .sm-list a{font-size:calc(17px * var(--reading-scale))}
+html.big-text .sm-ext{font-size:calc(14px * var(--reading-scale))}
+@media (max-width:720px){
+html.big-text .sm-list a{font-size:calc(18px * var(--reading-scale))}
+}
+@media (max-width:560px){
+html.big-text .se-tabs button{font-size:calc(17px * var(--reading-scale))}
+html.big-text .se-group-hd h4{font-size:calc(18px * var(--reading-scale))}
+html.big-text .se-no{font-size:calc(14px * var(--reading-scale))}
+}
+/* dept.css */
+html.big-text .dp-crumb{font-size:calc(15px * var(--reading-scale))}
+html.big-text .dp-crumb .ms{font-size:calc(18px * var(--reading-scale))}
+html.big-text .dp-mark{font-size:calc(28px * var(--reading-scale))}
+html.big-text .dp-name{font-size:calc(30px * var(--reading-scale))}
+html.big-text .dp-meta{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-intro-t{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-intro-more{font-size:calc(16px * var(--reading-scale))}
+html.big-text .dp-tabs a{font-size:calc(18px * var(--reading-scale))}
+html.big-text .dp-sec-hd h3{font-size:calc(22px * var(--reading-scale))}
+html.big-text .dp-sec-hd h3 small{font-size:calc(16px * var(--reading-scale))}
+html.big-text .dp-more-link{font-size:calc(16px * var(--reading-scale))}
+html.big-text .dp-empty{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-note{font-size:calc(16px * var(--reading-scale))}
+html.big-text .dp-ev-d{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-ev-t b{font-size:calc(18px * var(--reading-scale))}
+html.big-text .dp-ev-t span{font-size:calc(16px * var(--reading-scale))}
+html.big-text .dp-past summary{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-cnt{font-size:calc(14px * var(--reading-scale))}
+html.big-text .dp-at{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-ad{font-size:calc(15px * var(--reading-scale))}
+html.big-text .dp-pt-t{font-size:calc(17.5px * var(--reading-scale))}
+html.big-text .dp-tag{font-size:calc(13px * var(--reading-scale))}
+html.big-text .dp-pm{font-size:calc(15px * var(--reading-scale))}
+html.big-text .dp-reset{font-size:calc(16px * var(--reading-scale))}
+html.big-text .dp-role{font-size:calc(15px * var(--reading-scale))}
+html.big-text .dp-staff legend{font-size:calc(18px * var(--reading-scale))}
+html.big-text .dp-st-who b{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-st-who small{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .dp-st-sel{font-size:calc(16px * var(--reading-scale))}
+html.big-text .dp-st-fixed{font-size:calc(15px * var(--reading-scale))}
+html.big-text .dp-st-none{font-size:calc(16px * var(--reading-scale))}
+html.big-text .dp-st-q{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-st-msg{font-size:calc(15.5px * var(--reading-scale))}
+html.big-text .dp-st-desc{font-size:calc(14.5px * var(--reading-scale))}
+html.big-text .dp-roster-group h4,html.big-text .dp-roster-together h4{font-size:calc(20px * var(--reading-scale))}
+html.big-text .dp-roster-card b{font-size:calc(20px * var(--reading-scale))}
+html.big-text .dp-roster-card div>span{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-roster-photo .ms{font-size:calc(32px * var(--reading-scale))}
+html.big-text .dp-roster-lead .dp-roster-photo .ms{font-size:calc(48px * var(--reading-scale))}
+html.big-text .dp-roster-lead .dp-roster-card b{font-size:calc(26px * var(--reading-scale))}
+html.big-text .dp-roster-tag{font-size:calc(16px * var(--reading-scale))}
+html.big-text .dp-roster-person b,html.big-text .dp-roster-chip b{font-size:calc(18px * var(--reading-scale))}
+html.big-text .dp-roster-person>span,html.big-text .dp-roster-chip>span{font-size:calc(16px * var(--reading-scale))}
+html.big-text .dp-roster-team h5{font-size:calc(18px * var(--reading-scale))}
+html.big-text .dp-roster-preview{font-size:calc(18px * var(--reading-scale))}
+html.big-text .dp-roster-row::before{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-roster-row label{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-roster-row input{font-size:calc(18px * var(--reading-scale))}
+html.big-text .dp-roster .btn{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-roster .dp-note{font-size:calc(17px * var(--reading-scale))}
+html.big-text .dp-roster [data-roster-error]{font-size:calc(17px * var(--reading-scale))}
+@media (max-width:768px){
+html.big-text .dp-mark{font-size:calc(23px * var(--reading-scale))}
+html.big-text .dp-name{font-size:calc(26px * var(--reading-scale))}
+}
+@media (max-width:600px){
+html.big-text .dp-crumb{font-size:calc(14px * var(--reading-scale))}
+html.big-text .dp-mark{font-size:calc(20px * var(--reading-scale))}
+html.big-text .dp-name{font-size:calc(24px * var(--reading-scale))}
+html.big-text .dp-meta{font-size:calc(16px * var(--reading-scale))}
+html.big-text .dp-tabs a{font-size:calc(16px * var(--reading-scale))}
+html.big-text .dp-at{font-size:calc(16px * var(--reading-scale))}
+}
+/* schedule.css */
+html.big-text .ev-filter-n{font-size:calc(15px * var(--reading-scale))}
+html.big-text .ev-fchip{font-size:calc(16px * var(--reading-scale))}
+html.big-text .ev-badge{font-size:calc(13px * var(--reading-scale))}
+/* affil.css */
+html.big-text :where(.af-ov button){font-size:calc(18px * var(--reading-scale))}
+html.big-text .af-sum li{font-size:calc(18px * var(--reading-scale))}
+html.big-text .af-ic{font-size:calc(26px * var(--reading-scale))}
+html.big-text .af-back{font-size:calc(19px * var(--reading-scale))}
+html.big-text .af-h{font-size:calc(26px * var(--reading-scale))}
+html.big-text .af-lead{font-size:calc(19px * var(--reading-scale))}
+html.big-text .af-note{font-size:calc(18px * var(--reading-scale))}
+html.big-text .af-big-t b{font-size:calc(22px * var(--reading-scale))}
+html.big-text .af-big-t small{font-size:calc(18px * var(--reading-scale))}
+html.big-text .af-yes,html.big-text .af-no{font-size:calc(24px * var(--reading-scale))}
+html.big-text .af-opt{font-size:calc(21px * var(--reading-scale))}
+html.big-text .af-opt small{font-size:calc(18px * var(--reading-scale))}
+html.big-text .af-num{font-size:calc(24px * var(--reading-scale))}
+html.big-text .af-sh{font-size:calc(20px * var(--reading-scale))}
+html.big-text .af-row{font-size:calc(20px * var(--reading-scale))}
+html.big-text .af-box-ck .af-ic{font-size:calc(26px * var(--reading-scale))}
+html.big-text .af-edu-n b{font-size:calc(20px * var(--reading-scale))}
+html.big-text .af-edu-n small{font-size:calc(18px * var(--reading-scale))}
+html.big-text .af-tg{font-size:calc(19px * var(--reading-scale))}
+html.big-text .af-tg .af-ic{font-size:calc(22px * var(--reading-scale))}
+html.big-text .af-main,html.big-text .af-sub{font-size:calc(21px * var(--reading-scale))}
+html.big-text .af-sum small{font-size:calc(18px * var(--reading-scale))}
+html.big-text .af-sum b{font-size:calc(23px * var(--reading-scale))}
+html.big-text .af-sum i{font-size:calc(18px * var(--reading-scale))}
+@media (max-width:600px){
+html.big-text .af-h{font-size:calc(24px * var(--reading-scale))}
+html.big-text .af-big-t b{font-size:calc(21px * var(--reading-scale))}
+}
+/* testkit.css */
+html.big-text .site-test .test-only{font-size:calc(17px * var(--reading-scale))}
+html.big-text .site-test .test-only::before{font-size:calc(14px * var(--reading-scale))}
+html.big-text .site-test .mp-test-t{font-size:calc(17px * var(--reading-scale))}
+html.big-text .site-test .mp-test .sw-h{font-size:calc(16px * var(--reading-scale))}
+html.big-text .tk-details{font-size:calc(16px * var(--reading-scale))}
+html.big-text .tk-link{font-size:calc(17px * var(--reading-scale))}
+html.big-text .site-test .tk-feedback .ms{font-size:calc(28px * var(--reading-scale))}
+html.big-text .tk-modal .modal-t{font-size:calc(24px * var(--reading-scale))}
+html.big-text .tk-type-choice{font-size:calc(20px * var(--reading-scale))}
+html.big-text .tk-type-choice .ms{font-size:calc(28px * var(--reading-scale))}
+html.big-text .tk-type-choice small{font-size:calc(17px * var(--reading-scale))}
+html.big-text .tk-chosen{font-size:calc(20px * var(--reading-scale))}
+html.big-text .tk-field input,html.big-text .tk-field textarea{font-size:calc(17px * var(--reading-scale))}
+html.big-text .tk-help{font-size:calc(16px * var(--reading-scale))}
+html.big-text .tk-count{font-size:calc(16px * var(--reading-scale))}
+/* v16 메뉴에서 새로 추가한 글자 크기 */
+html.big-text .text-size,html.big-text .gnb-close{font-size:calc(15px * var(--reading-scale))}
+html.big-text .gnb-quick a{font-size:calc(17px * var(--reading-scale))}

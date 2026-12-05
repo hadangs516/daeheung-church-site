@@ -33,6 +33,19 @@ a.ev-badge:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .upcoming-events .ev-badge{display:inline-block;margin:0 0 6px}
 .empty{padding:18px 4px;color:var(--muted)}
 
+/* 빠른 선택을 먼저, 세부 부서 선택은 기본 접힘. details는 옛 휴대폰에서도 동작한다. */
+.ev-quick{display:flex;flex-wrap:wrap;gap:10px}
+.ev-qchip{min-height:44px;padding:9px 20px;border:1px solid var(--navy-border);border-radius:999px;color:var(--navy);background:var(--card);font-weight:700}
+.ev-qchip.on{background:var(--brand);border-color:var(--brand);color:var(--brand-on)}
+.ev-qchip:not(.on):hover,.ev-qchip:not(.on):focus-visible{color:var(--brand-ink);border-color:var(--brand)}
+.ev-details{margin-top:12px}
+.ev-details summary{display:list-item;min-height:44px;padding:10px 0;cursor:pointer;color:var(--navy);font-weight:600;list-style-position:inside}
+.ev-details summary:hover,.ev-details summary:focus-visible{color:var(--brand-ink)}
+.ev-details summary:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.ev-details[open] summary{margin-bottom:12px}
+.ev-filter button,.ev-list button.ev-t{min-height:44px;overflow-wrap:anywhere}
+.upcoming-events button{overflow-wrap:anywhere}
+
 @media (max-width:720px){
   .ev-filter{padding:14px 14px 16px}
   .ev-filter-act{margin-left:0;width:100%}

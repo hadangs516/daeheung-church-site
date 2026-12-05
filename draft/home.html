@@ -33,12 +33,19 @@
   </div>
 </section>
 
+<nav class="wrap home-quick" aria-label="자주 찾는 안내">
+  <a href="page.html?s=worship-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>예배 시간</b><small>예배·기도회 안내</small></span></a>
+  <div data-slot="home-quick-bulletin"><a href="board.html?b=bulletin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg><span><b>이번 주보</b><small>주보 목록 보기</small></span></a></div>
+  <a href="sermons.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg><span><b>설교 보기</b><small>말씀과 지난 설교</small></span></a>
+  <a href="page.html?s=directions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2"/></svg><span><b>오시는 길</b><small>교회 위치·주차</small></span></a>
+</nav>
+
 <main class="blocks">
   <div class="wrap grid">
 
     <!-- 1 예배 시간 -->
     <article class="card c3">
-      <div class="card-hd"><h2>예배·기도회 시간</h2><a class="more" href="page.html?s=worship-info">더보기<span class="ms">chevron_right</span></a></div>
+      <div class="card-hd"><h2>예배·기도회 시간</h2><a class="more" href="page.html?s=worship-info">예배 시간 전체<span class="ms" aria-hidden="true">chevron_right</span></a></div>
       <div class="wt">
         <p class="wt-group">주일 예배</p>
         <dl>
@@ -57,12 +64,11 @@
 
     <!-- 2 최신 설교 -->
     <article class="card c3">
-      <div class="card-hd"><h2>최신 설교</h2><a class="more" href="sermons.html">더보기<span class="ms">chevron_right</span></a></div>
+      <div class="card-hd"><h2>최신 설교</h2><a class="more" href="sermons.html">지난 설교 보기<span class="ms" aria-hidden="true">chevron_right</span></a></div>
       <a class="sermon" href="sermon-view.html?id=1">
         <span class="thumb">
           <img src="img/hero-interior.jpg" alt="">
-          <span class="play"><span class="ms">play_arrow</span></span>
-          <span class="dur">38:24</span>
+          <span class="home-video-note">영상은 정식 사이트에서 볼 수 있습니다</span>
         </span>
         <span class="s-title">감사로 드리는 삶</span>
         <span class="s-meta">시편 100:1-5</span>
@@ -76,7 +82,7 @@
 
     <!-- 3 공지사항 -->
     <article class="card c3">
-      <div class="card-hd"><h2>공지사항</h2><a class="more" href="board.html?b=notice">더보기<span class="ms">chevron_right</span></a></div>
+      <div class="card-hd"><h2>공지사항</h2><a class="more" href="board.html?b=notice">공지 전체 보기<span class="ms" aria-hidden="true">chevron_right</span></a></div>
       <ul class="list" data-slot="home-notice">
         <li><a href="board-view.html?b=notice&id=1"><span class="t">추수감사주일 안내</span><span class="d">11.15</span></a></li>
         <li><a href="board-view.html?b=notice&id=2"><span class="t">성탄절 찬양대 연습 일정</span><span class="d">11.12</span></a></li>
@@ -89,42 +95,26 @@
 
     <!-- 4 주보 -->
     <article class="card c3">
-      <div class="card-hd"><h2>주보</h2><a class="more" href="board.html?b=bulletin">더보기<span class="ms">chevron_right</span></a></div>
-      <a class="bulletin" href="board-view.html?b=bulletin&id=1">
-        <span class="b-cover">
-          <span class="b-church">포항대흥교회</span>
-          <span class="b-title">주 보</span>
-          <span class="b-no">2026. 11. 15</span>
-          <img src="img/album-5.jpg" alt="">
-        </span>
-        <span class="b-info"><strong>2026년 11월 15일</strong><span>제48권 46호</span></span>
-      </a>
+      <div class="card-hd"><h2>주보</h2><a class="more" href="board.html?b=bulletin">지난 주보 보기<span class="ms" aria-hidden="true">chevron_right</span></a></div>
+      <div data-slot="home-bulletin"></div>
     </article>
 
     <!-- 5 교회 일정 -->
     <article class="card c4">
-      <div class="card-hd"><h2>교회 일정</h2><a class="more" href="schedule.html">더보기<span class="ms">chevron_right</span></a></div>
-      <ul class="ev">
-        <li><span class="ev-d"><b>11.22</b>주일</span><span class="ev-t"><b>추수감사주일</b>주일 1·2부 예배</span></li>
-        <li><span class="ev-d"><b>11.29</b>주일</span><span class="ev-t"><b>새가족 환영회</b>오후 1:00 · 교육관</span></li>
-        <li><span class="ev-d"><b>12.06</b>주일</span><span class="ev-t"><b>성찬 주일</b>주일 2부 예배</span></li>
-        <li><span class="ev-d"><b>12.24</b>목</span><span class="ev-t"><b>성탄 전야 축하 행사</b>오후 7:00 · 본당</span></li>
-        <li><span class="ev-d"><b>12.31</b>목</span><span class="ev-t"><b>송구영신 기도회</b>오후 11:00 · 본당</span></li>
-      </ul>
+      <div class="card-hd"><h2>교회 일정</h2><a class="more" href="schedule.html">일정 전체 보기<span class="ms" aria-hidden="true">chevron_right</span></a></div>
+      <ul class="ev home-events" data-slot="home-events"></ul>
     </article>
 
     <!-- 6 오시는 길 -->
     <article class="card c4">
-      <div class="card-hd"><h2>오시는 길</h2><a class="more" href="page.html?s=directions">더보기<span class="ms">chevron_right</span></a></div>
+      <div class="card-hd"><h2>오시는 길</h2><a class="more" href="page.html?s=directions">교회 위치와 주차 안내<span class="ms" aria-hidden="true">chevron_right</span></a></div>
       <div class="map"><img src="img/map.jpg" alt="교회 위치 지도"></div>
-      <p class="addr">경북 포항시 남구 희망대로 466</p>
-      <p class="tel">054-275-3121</p>
-      <div class="map-btns"><button type="button" data-action="soon">카카오맵</button><button type="button" data-action="soon">네이버</button><button type="button" data-action="soon">티맵</button></div>
+      <div data-slot="home-contact"></div>
     </article>
 
     <!-- 7 포토앨범 -->
     <article class="card c4">
-      <div class="card-hd"><h2>포토앨범</h2><a class="more" href="album.html">더보기<span class="ms">chevron_right</span></a></div>
+      <div class="card-hd"><h2>포토앨범</h2><a class="more" href="album.html">사진 전체 보기<span class="ms" aria-hidden="true">chevron_right</span></a></div>
       <ul class="photos">
         <li><a href="album-view.html?a=1"><span class="ph"><img class="ph-bg" src="img/album-1.jpg" alt="" aria-hidden="true" loading="lazy"><img class="ph-fg" src="img/album-1.jpg" alt="" loading="lazy"></span><span class="ph-t">추수감사 찬양</span></a></li>
         <li><a href="album-view.html?a=2"><span class="ph"><img class="ph-bg" src="img/album-2.jpg" alt="" aria-hidden="true" loading="lazy"><img class="ph-fg" src="img/album-2.jpg" alt="" loading="lazy"></span><span class="ph-t">새가족 양육 수업</span></a></li>

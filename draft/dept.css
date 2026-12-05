@@ -221,3 +221,18 @@
 }
 
 .dp-more-link:hover,.dp-more-link:focus-visible,.dp-intro-more:hover,.dp-intro-more:focus-visible,.dp-posts a:hover .dp-pt-t,.dp-posts a:focus-visible .dp-pt-t,.dp-strip a:hover .dp-at,.dp-strip a:focus-visible .dp-at,.dp-grid a:hover .dp-at,.dp-grid a:focus-visible .dp-at{color:var(--brand-ink);text-decoration:underline;text-underline-offset:3px}
+
+/* v16 K: 부서명·소개·사진·탭은 좁은 폭과 글자 확대에 맞춰 줄바꿈 */
+.dp,.dp-head,.dp-body,.dp-sec,.dp-row,.dp-grid,.dp-grid>li{min-width:0;max-width:100%}
+.dp-name,.dp-meta,.dp-intro-t,.dp-ev-t,.dp-roster-preview{overflow-wrap:anywhere}
+.dp-meta span{white-space:normal}
+.dp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:768px){.dp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  .dp-tabs{display:flex;flex-wrap:wrap;overflow:visible}
+  .dp-tabs a{flex:1 1 72px;white-space:normal;min-height:50px}
+  .dp-tabs a:last-child{flex-basis:100%}
+  .dp-intro{flex-wrap:wrap}
+  .dp-intro-t{flex-basis:100%}
+  .dp-role{white-space:normal}
+}

@@ -1,6 +1,6 @@
 /* 시안용 가짜 데이터 (실제 성도 이름·사진 없음) */
 // x.y.z: 주 버전 = 사이트 구조 세대(v1, v2, v4(폐기), v3는 네 번째 구조 → 4), 부 버전 = 기능 업데이트, 패치 = 작은 수정.
-const APP_VERSION = '4.9.0';
+const APP_VERSION = '4.10.0';
 const CHURCH = {
   name: '포항대흥교회',
   address: '경북 포항시 남구 희망대로 466',
@@ -9,6 +9,29 @@ const CHURCH = {
   visitorToday: '128',
   visitorTotal: '356,420'
 };
+
+/* 기본 정보 저장 뒤에도 현재 CHURCH 값을 읽는다. URL과 본문은 각각 알맞게 이스케이프한다. */
+const churchText = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const churchTel = () => String(CHURCH.phone || '').replace(/[^0-9-]/g, '');
+function renderChurchContact(compact = false) {
+  const address = churchText(CHURCH.address), phone = churchText(CHURCH.phone), tel = churchTel();
+  const maps = encodeURIComponent(CHURCH.address || '');
+  const phoneLink = tel ? `<a href="tel:${tel}">${phone}</a>` : (phone || '교회 전화번호가 등록되지 않았습니다');
+  return (compact ? `<p class="addr">${address}</p><p class="tel">${phoneLink}</p>` : `
+    <dl class="info">
+      <div><dt>주소</dt><dd>${address}</dd></div>
+      <div><dt>전화</dt><dd>${phoneLink}</dd></div>
+      <div><dt>팩스</dt><dd>${churchText(CHURCH.fax)}</dd></div>
+    </dl>`) + `
+    <div class="${compact ? 'map-btns' : 'btn-row'}">${maps ? `<a class="btn" href="https://map.kakao.com/link/search/${maps}" target="_blank" rel="noopener">지도 열기</a>` : ''}${tel ? `<a class="btn line" href="tel:${tel}">전화하기</a>` : ''}</div>
+    ${maps ? `<p class="contact-other">다른 지도 앱: <a href="https://map.naver.com/p/search/${maps}" target="_blank" rel="noopener">네이버 지도</a></p><button type="button" class="contact-copy" data-copy="${address}">주소 복사</button>` : '<p class="unavailable-note">교회 주소가 등록되지 않았습니다</p>'}`;
+}
+
+/* 홈과 달력의 다가오는 일정은 같은 필터·정렬을 쓴다. Store는 호출할 때만 읽는다. */
+function homeUpcomingEvents(today, limit = 4, depts) {
+  if (!today) { const d = new Date(); today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  return Store.events({ depts: depts || Store.eventView() }).filter(e => e.date >= today).slice(0, limit);
+}
 
 /* 기본 메뉴 (v9). 관리자가 사이트 편집에서 바꾸면 저장된 메뉴가 쓰인다 → 화면 코드는 MENU 대신 Store.menu() 를 읽는다.
    v9: 교육·양육 = 새가족양육 → 유아부~중고등부 → 제1~3청년부. '교육부서'·'평신도사역훈련' 메뉴는 지웠다. */
@@ -103,7 +126,7 @@ const SERMONS = [
   ['수요기도회','여호와는 나의 목자','시편 23:1-6','2026.10.21']
 ].map((s, i) => ({ id: i + 1, cat: s[0], title: s[1], passage: s[2], date: s[3], preacher: '담임목사',
   thumb: ['img/hero-interior.jpg','img/album-1.jpg','img/hero-exterior.jpg','img/album-5.jpg','img/album-2.jpg'][i % 5],
-  dur: ['38:24','41:10','35:52','39:07','36:45'][i % 5] }));
+  dur: ['38:24','41:10','35:52','39:07','36:45'][i % 5], hasQuestion: i % 2 === 0 }));
 
 /* ---------- 포토앨범 ---------- */
 const ALBUMS = [
@@ -150,8 +173,8 @@ const EVENTS = [
 
 /* ---------- 글 페이지 ---------- */
 const TBL = (head, rows) => '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
-const VIDEO = (title) => '<div class="video-ph" data-action="soon" role="button" tabindex="0" aria-label="' + title + ' 영상 재생 (시안)"><img src="img/hero-interior.jpg" alt=""><span class="play"><span class="ms">play_arrow</span></span><span class="cap" aria-live="polite">' + title + '</span></div>';
-const PRAISE = (title, rows) => VIDEO(title) + '<h3 class="h3">지난 찬양</h3>' + TBL(['날짜', '찬양'], rows.map(([date, name]) => [date, name + ' <button type="button" class="btn sm line praise-play" data-action="praise-play" data-title="' + date + ' · ' + name + '" aria-label="' + date + ' ' + name + ' 영상 보기">영상 보기</button>']));
+const VIDEO = title => '<figure class="video-ph unavailable-video"><img src="img/hero-interior.jpg" alt="예배당"><figcaption class="cap"><span>' + churchText(title) + '</span><strong>영상은 정식 사이트에서 볼 수 있습니다</strong></figcaption></figure>';
+const PRAISE = (title, rows) => VIDEO(title) + '<h3 class="h3">지난 찬양</h3>' + TBL(['날짜', '찬양'], rows.map(([date, name]) => [date, name + '<span class="unavailable-note">영상은 정식 사이트에서 볼 수 있습니다</span>']));
 
 const PAGES = {
   greeting: { body: `
@@ -193,20 +216,17 @@ const PAGES = {
   staff: { body: '<h3 class="h3">교역자</h3><ul class="staff">' +
       [['담임목사','○○○'],['부목사','○○○'],['교육목사','○○○'],['전도사','○○○']].map(s => '<li><span class="avatar" aria-hidden="true"></span><b>' + s[1] + '</b><span>' + s[0] + '</span></li>').join('') + '</ul>' +
     '<h3 class="h3">장로</h3>' + TBL(['직분','이름','섬기는 곳'], [['시무장로','○○○','재정부'],['시무장로','○○○','교육부'],['시무장로','○○○','선교부'],['시무장로','○○○','관리부']]) },
-  directions: { body: `
+  directions: { get body() { return `
     <div class="map-big"><img src="img/map.jpg" alt="교회 위치 지도"></div>
+    <div class="church-contact">${renderChurchContact()}</div>
     <dl class="info">
-      <div><dt>주소</dt><dd>경북 포항시 남구 희망대로 466</dd></div>
-      <div><dt>전화</dt><dd>054-275-3121</dd></div>
-      <div><dt>팩스</dt><dd>054-282-7211</dd></div>
       <div><dt>버스</dt><dd>○○ 정류장 하차 후 도보 3분 (시내버스 ○○○번, ○○○번)</dd></div>
       <div><dt>주차</dt><dd>교회 앞마당 및 교육관 뒤편 주차장 이용</dd></div>
-    </dl>
-    <div class="btn-row"><button type="button" class="btn" data-action="soon">카카오맵으로 보기</button><button type="button" class="btn line" data-action="soon">네이버 지도로 보기</button><button type="button" class="btn line" data-action="soon">티맵으로 보기</button><a class="btn line" href="#" data-copy="경북 포항시 남구 희망대로 466">주소 복사</a></div>` },
-  shuttle: { body: '<p class="page-lead">주일 오전에 교회 차량이 운행됩니다. 이용하실 분은 교회 사무실로 연락해 주세요.</p>' +
+    </dl>`; } },
+  shuttle: { get body() { return '<p class="page-lead">주일 오전에 교회 차량이 운행됩니다. 이용하실 분은 교회 사무실로 연락해 주세요.</p>' +
     '<h3 class="h3">1호차 (주일 1부)</h3>' + TBL(['정류장','시간'], [['○○아파트 정문','오전 8:50'],['○○시장 앞','오전 9:00'],['○○초등학교','오전 9:10'],['교회 도착','오전 9:20']]) +
     '<h3 class="h3">2호차 (주일 2부)</h3>' + TBL(['정류장','시간'], [['○○동 행정복지센터','오전 11:15'],['○○병원 앞','오전 11:25'],['○○아파트 후문','오전 11:35'],['교회 도착','오전 11:45']]) +
-    '<p class="note-box">차량 문의: 교회 사무실 054-275-3121</p>' },
+    '<p class="note-box">차량 문의: 교회 사무실 ' + (churchTel() ? '<a href="tel:' + churchTel() + '">' + churchText(CHURCH.phone) + '</a>' : churchText(CHURCH.phone)) + '</p>'; } },
   sns: { body: '<p class="page-lead">교회 소식을 SNS에서도 만나보세요.</p><ul class="sns">' +
     [['smart_display','유튜브','설교 실황 영상','#e62117'],['photo_camera','인스타그램','교회 사진과 소식','#c13584'],['chat','카카오톡 채널','공지와 주보 알림','#f5c400'],['groups','네이버 밴드','부서별 모임 소식','#2db400']]
       .map(s => '<li><a href="#" data-action="soon" style="border-left:6px solid ' + s[3] + '"><b>' + s[1] + '</b><span>' + s[2] + '</span></a></li>').join('') + '</ul>' },
@@ -225,18 +245,18 @@ const PAGES = {
       <li><b>1주</b>구원의 확신</li><li><b>2주</b>하나님과의 교제</li><li><b>3주</b>말씀과 기도</li><li><b>4주</b>교회 공동체</li><li><b>5주</b>섬김과 수료</li>
     </ol>
     <dl class="info"><div><dt>시간</dt><dd>주일 1·2부 예배 후 (5주)</dd></div><div><dt>장소</dt><dd>2층 새가족실</dd></div></dl>` },
-  youth1: { body: `
+  youth1: { get body() { return `
     <figure class="img-wide"><img src="img/album-1.jpg" alt=""></figure>
     <div class="prose"><p>제1청년부는 대학생 청년들이 함께 찬양하고 교제하는 공동체입니다. 주일 예배 후 모임과 봉사 활동을 합니다.</p></div>
-    <dl class="info"><div><dt>대상</dt><dd>대학생</dd></div><div><dt>모임</dt><dd>주일 오후 1:40 · 지하 콘서트홀</dd></div><div><dt>문의</dt><dd>교회 사무실 054-275-3121</dd></div></dl>` },
-  youth2: { body: `
+    <dl class="info"><div><dt>대상</dt><dd>대학생</dd></div><div><dt>모임</dt><dd>주일 오후 1:40 · 지하 콘서트홀</dd></div><div><dt>문의</dt><dd>교회 사무실 <a href="tel:${churchTel()}">${churchText(CHURCH.phone)}</a></dd></div></dl>`; } },
+  youth2: { get body() { return `
     <figure class="img-wide"><img src="img/album-3.jpg" alt=""></figure>
     <div class="prose"><p>제2청년부는 대학 졸업 이후 결혼 전까지의 청년들이 함께 말씀을 나누고 교제하는 공동체입니다.</p></div>
-    <dl class="info"><div><dt>대상</dt><dd>대학 졸업 이후 ~ 결혼 전 청년</dd></div><div><dt>모임</dt><dd>주일 오후 1:40 · 1층 소예배실</dd></div><div><dt>문의</dt><dd>교회 사무실 054-275-3121</dd></div></dl>` },
-  youth3: { body: `
+    <dl class="info"><div><dt>대상</dt><dd>대학 졸업 이후 ~ 결혼 전 청년</dd></div><div><dt>모임</dt><dd>주일 오후 1:40 · 1층 소예배실</dd></div><div><dt>문의</dt><dd>교회 사무실 <a href="tel:${churchTel()}">${churchText(CHURCH.phone)}</a></dd></div></dl>`; } },
+  youth3: { get body() { return `
     <figure class="img-wide"><img src="img/album-5.jpg" alt=""></figure>
     <div class="prose"><p>제3청년부는 결혼 후 3년까지의 신혼부부들이 함께 가정을 세워 가는 공동체입니다.</p></div>
-    <dl class="info"><div><dt>대상</dt><dd>결혼 후 3년까지 신혼부부</dd></div><div><dt>모임</dt><dd>주일 오후 1:40 · 1층 2교육예배실</dd></div><div><dt>문의</dt><dd>교회 사무실 054-275-3121</dd></div></dl>` }
+    <dl class="info"><div><dt>대상</dt><dd>결혼 후 3년까지 신혼부부</dd></div><div><dt>모임</dt><dd>주일 오후 1:40 · 1층 2교육예배실</dd></div><div><dt>문의</dt><dd>교회 사무실 <a href="tel:${churchTel()}">${churchText(CHURCH.phone)}</a></dd></div></dl>`; } }
 };
 /* v9 사이트 편집(B): 기본 페이지의 제목과, 메뉴에 없을 때 빌려 쓸 대메뉴 이름. [제목, 대메뉴 이름?]
    평신도사역훈련(training)은 v9에서 지웠다 → page.html?s=training 은 "없는 페이지" 안내가 나온다. */

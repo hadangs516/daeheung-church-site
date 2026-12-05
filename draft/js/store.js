@@ -155,7 +155,7 @@
   const groupName = id => GROUP_NAMES[id] || id;
   const groupText = g => groupName(g.id) + (g.role === 'teacher' ? ' 교사' : '');   // 학생은 부서 이름만
   const PRIV_FIELDS = [['position', '직분'], ['groups', '소속'], ['parish', '교구'], ['birth', '생년월일'], ['phone', '연락처'], ['bio', '자기소개'], ['posts', '내가 쓴 글']];
-  const PRIV_DEFAULT = { position: 'all', groups: 'all', parish: 'members', birth: 'none', phone: 'none', bio: 'all', posts: 'all' };
+  const PRIV_DEFAULT = { position: 'members', groups: 'members', parish: 'members', birth: 'none', phone: 'none', bio: 'members', posts: 'all' };
   const PRIV_LABEL = { all: '전체 공개', members: '로그인 회원만', none: '비공개' };
   const leaders = () => { const L = read(K.leaders, null) || {}; return { groups: L.groups || {}, parishes: L.parishes || {} }; };
   const leaderIds = (kind, id) => (leaders()[kind === 'group' ? 'groups' : 'parishes'][id] || []);

@@ -142,7 +142,7 @@
 /* 글 상세 */
 .post{border-top:2px solid var(--navy);background:#fff}
 .post-hd{padding:28px 28px 20px;border-bottom:1px solid var(--line)}
-.post-hd h3{font-size:25px;font-weight:700;color:var(--ink);line-height:1.4}
+.post-hd h1{font-size:25px;font-weight:700;color:var(--ink);line-height:1.4}
 .post-meta{display:flex;gap:18px;margin-top:10px;font-size:15.5px;color:var(--muted)}
 .post-body{padding:32px 28px 40px;border-bottom:1px solid var(--line)}
 .post-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
@@ -183,7 +183,7 @@
 .yt-note{position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#fff;font-size:16px;opacity:.85}
 .sv-info{padding:24px 0 8px;border-bottom:1px solid var(--line)}
 .sv-info .sc-cat{margin-top:0}
-.sv-info h3{font-size:28px;font-weight:800;color:var(--ink);margin:4px 0 12px}
+.sv-info h1{font-size:28px;font-weight:800;color:var(--ink);margin:4px 0 12px}
 .sv-meta{display:flex;flex-wrap:wrap;gap:22px;font-size:17px;color:var(--text)}
 .sv-meta>span{display:flex;align-items:center;gap:6px}
 .sv-meta a{color:var(--navy-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -199,7 +199,7 @@
 .al-t{display:block;margin-top:12px;font-size:19px;font-weight:700;color:var(--ink)}
 .al-d{display:block;font-size:15.5px;color:var(--muted)}
 .al-hd{margin-bottom:24px}
-.al-hd h3{font-size:25px;font-weight:700;color:var(--ink)}
+.al-hd h1{font-size:25px;font-weight:700;color:var(--ink)}
 .al-hd p{font-size:16px;color:var(--muted)}
 .photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .photo-grid button{display:block;width:100%;border-radius:10px;overflow:hidden;cursor:zoom-in}
@@ -285,7 +285,7 @@
   .bul-grid{grid-template-columns:1fr 1fr;gap:20px 12px}
   .bul-grid .b-cover{height:200px}
   .post-hd{padding:22px 4px 16px}
-  .post-hd h3{font-size:21px}
+  .post-hd h1{font-size:21px}
   .post-body{padding:24px 4px 32px}
   .post-photos{grid-template-columns:1fr 1fr}
   .bul-pages{grid-template-columns:1fr}
@@ -294,7 +294,7 @@
   .sermon-grid,.sermon-grid.three{grid-template-columns:1fr;gap:28px}
   .album-grid{grid-template-columns:1fr 1fr;gap:20px 12px}
   .al-t{font-size:17px}
-  .sv-info h3{font-size:23px}
+  .sv-info h1{font-size:23px}
   .sv-meta{gap:8px 18px;font-size:16px}
   .photo-grid{grid-template-columns:1fr 1fr;gap:8px}
   .cal{padding:12px}
@@ -357,3 +357,30 @@
 
 .attach>a:not(.btn):hover,.attach>a:not(.btn):focus-visible,.sv-meta a:hover,.sv-meta a:focus-visible,.legal-toc a:hover,.legal-toc a:focus-visible,.dept-go:hover,.dept-go:focus-visible{color:var(--brand-ink);text-decoration:underline;text-underline-offset:3px}
 .lightbox .btn:hover,.lightbox .btn:focus-visible{color:var(--brand-ink);border-color:var(--brand);background:var(--brand-50)}
+
+/* v16 K: 긴 글·외부 글꼴 차단 상태에서도 본문 폭 안에서 줄바꿈 */
+.sub-wrap,.sub-main,#content,.post,.post-body,.bul-page,.paper,.al-hd,.sv-info{min-width:0;max-width:100%}
+.post-hd h1,.al-hd h1,.sv-info h1,.sv-title,.prose,.rt,.paper,.bul-t,.prevnext a,.attach{overflow-wrap:anywhere}
+.detail-kind{font-size:15px;color:var(--navy-ink);margin-bottom:8px}
+.post-meta,.sv-meta,.post-actions{flex-wrap:wrap}
+.bd-search{min-width:0;max-width:100%}
+.bd-search input{min-width:0;flex:1}
+.bd-search button{flex:none;min-width:44px;min-height:44px}
+.bul-pages{grid-template-columns:repeat(2,minmax(0,1fr))}
+.post-photos{grid-template-columns:repeat(3,minmax(0,1fr))}
+.album-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tbl-wrap,.rt{max-width:100%;overflow-x:auto}
+.rt img,.post-body img{max-width:100%;height:auto}
+.pager{flex-wrap:wrap}
+.btn-row .btn{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sub-hd,.crumb{flex-wrap:wrap;gap:12px}
+@media(max-width:1024px){.album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+  .bul-pages{grid-template-columns:minmax(0,1fr)}
+  .post-photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .post-hd h1{padding-right:0;padding-top:52px}
+  .sv-info h1{padding-right:52px}
+  .post-meta{gap:6px 12px}
+  .post-actions{gap:12px}
+  .bd-foot{flex-wrap:wrap;gap:12px}
+}

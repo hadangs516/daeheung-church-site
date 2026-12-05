@@ -31,6 +31,29 @@
   if (curGroup < 0 && PG && PG.group) curGroup = M.findIndex(g => g.label === PG.group);
 
   /* ---------- 헤더 + 로그인 영역 ---------- */
+  const hd = $('#hd');
+  // 홈에서도 함께 쓰는 최근 주보 주소. 공지 고정 순서가 아닌 날짜로 고른다.
+  window.latestBulletinHref = () => {
+    const posts = Store.allPosts('bulletin').filter(p => !p.locked && !p.hidden);
+    const latest = posts.reduce((a, p) => !a || String(p.date) > String(a.date) ||
+      (p.date === a.date && Number(p.id) > Number(a.id)) ? p : a, null);
+    return latest ? 'board-view.html?b=bulletin&id=' + encodeURIComponent(latest.id) : 'board.html?b=bulletin';
+  };
+  const syncBigText = () => {
+    const on = !!Store.prefs().bigText;
+    document.documentElement.classList.toggle('big-text', on);
+    document.querySelectorAll('[data-action="header-big-text"]').forEach(b => {
+      b.setAttribute('aria-pressed', String(on));
+      const state = b.querySelector('[data-text-state]'); if (state) state.textContent = on ? '켜짐' : '꺼짐';
+    });
+    document.querySelectorAll('input[data-action="big-text"]').forEach(input => { input.checked = on; });
+  };
+  Actions['header-big-text'] = () => { Store.setPref('bigText', !Store.prefs().bigText); syncBigText(); };
+  // 마이페이지의 기존 change 처리 뒤에도 같은 저장값으로 머리글을 갱신한다.
+  if (hd) document.addEventListener('change', e => { if (e.target.matches('input[data-action="big-text"]')) syncBigText(); });
+  addEventListener('storage', syncBigText);
+  if (hd) syncBigText();
+  const bigTextButton = mobile => `<button type="button" class="text-size" data-action="header-big-text" aria-pressed="${!!Store.prefs().bigText}">글자 크게${mobile ? ' <span data-text-state>' + (Store.prefs().bigText ? '켜짐' : '꺼짐') + '</span>' : ''}</button>`;
   const here = encodeURIComponent(file + location.search);
   /* 알림함 종 아이콘 (로그인했거나 관리자 모드일 때) — PC는 위 줄 오른쪽 끝, 휴대폰은 ☰ 왼쪽 */
   const bellBtn = cls => Store.me() ? `<button type="button" class="bell ${cls}" data-action="notif-open" aria-label="알림함" aria-haspopup="dialog" aria-expanded="false"><span class="ms">notifications</span><i class="bell-n" hidden></i></button>` : '';
@@ -39,31 +62,64 @@
     if (!m) return `<a href="login.html?next=${here}">로그인</a><a href="join.html?next=${here}">회원가입</a>`;
     return `<span class="who"><b>${esc(m.name)}</b>님</span><a href="mypage.html">마이페이지</a><button type="button" data-action="logout">로그아웃</button>` + (Store.isAdmin() ? '<em class="adm">관리자 모드</em>' : '') + (mobile ? '' : bellBtn('bell-d'));
   }
-  const hd = $('#hd');
   if (hd) {
-    hd.insertAdjacentHTML('beforebegin', `<div class="hd-top"><div class="wrap">${authLinks()}</div></div>`);
+    hd.insertAdjacentHTML('beforebegin', `<div class="hd-top"><div class="wrap">${bigTextButton(false)}${authLinks()}</div></div>`);
     const headerBlock = document.createElement('div'); headerBlock.className = 'site-header';
     const topBar = hd.previousElementSibling; topBar.before(headerBlock); headerBlock.append(topBar, hd);
     hd.innerHTML = `<div class="wrap hd-in">
       <a class="logo" href="home.html"><img class="logo-img" src="img/brand/icon-192.png" alt=""><span class="logo-txt">${esc(CHURCH.name)}</span></a>
-      <nav class="gnb" id="gnb"><div class="gnb-user">${authLinks(true)}</div><ul>${M.map((g, gi) => `<li class="${gi === curGroup ? 'cur' : ''}"><a href="${esc(g.items[0][1])}"${extLink(g.items[0][1])}>${esc(g.label)}</a>
-        <ul class="sub">${g.items.map(it => `<li><a href="${esc(it[1])}"${extLink(it[1])}${it === curItem ? ' class="on"' : ''}>${esc(it[0])}</a></li>`).join('')}</ul></li>`).join('')}</ul><a class="gnb-map" href="sitemap.html">사이트맵 <span class="ms" aria-hidden="true">chevron_right</span></a></nav>
-      <div class="hd-r">${bellBtn('bell-m')}<button class="burger" id="burger" aria-label="메뉴 열기"><span class="ms">menu</span></button></div></div>`;
+      <nav class="gnb" id="gnb" aria-label="전체 메뉴"><div class="gnb-access">${bigTextButton(true)}<button type="button" class="gnb-close" aria-label="메뉴 닫기">메뉴 닫기</button>
+        <div class="gnb-quick" aria-label="빠른 길"><a href="page.html?s=worship-info">예배 시간</a><a href="${esc(latestBulletinHref())}">이번 주보</a><a href="sermons.html">설교 보기</a><a href="page.html?s=directions">오시는 길</a></div></div>
+        <div class="gnb-user">${authLinks(true)}</div><ul>${M.map((g, gi) => `<li class="${gi === curGroup ? 'cur' : ''}"><a href="${esc(g.items[0][1])}" data-nav-group aria-controls="gnb-group-${gi}"${innerWidth <= 1024 ? ' role="button" aria-expanded="false"' : ''}${extLink(g.items[0][1])}>${esc(g.label)}</a>
+        <ul class="sub" id="gnb-group-${gi}">${g.items.map(it => `<li><a href="${esc(it[1])}"${extLink(it[1])}${it === curItem ? ' class="on"' : ''}>${esc(it[0])}</a></li>`).join('')}</ul></li>`).join('')}</ul><a class="gnb-map" href="sitemap.html">사이트맵 <span class="ms" aria-hidden="true">chevron_right</span></a></nav>
+      <div class="hd-r">${bellBtn('bell-m')}<button type="button" class="burger" id="burger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="gnb"><span class="ms" aria-hidden="true">menu</span></button></div></div>`;
     const sizeHeader = () => document.documentElement.style.setProperty('--header-height', headerBlock.getBoundingClientRect().height + 'px');
     sizeHeader();
     if (window.ResizeObserver) new ResizeObserver(sizeHeader).observe(headerBlock);
     else addEventListener('resize', sizeHeader);
     const b = $('#burger'), g = $('#gnb');
-    b.addEventListener('click', () => { const o = g.classList.toggle('open'); document.body.classList.toggle('lock', o); b.querySelector('.ms').textContent = o ? 'close' : 'menu'; });
-    /* 모바일: 상위 메뉴를 누르면 하위 메뉴가 부드럽게 펼쳐지고 접힌다 (높이 애니메이션 + 화살표 회전) */
+    const closeButton = g.querySelector('.gnb-close');
+    const setMenuOpen = (open, restore = true) => {
+      g.classList.toggle('open', open); document.body.classList.toggle('lock', open);
+      b.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+      b.setAttribute('aria-expanded', String(open));
+      b.querySelector('.ms').textContent = open ? 'close' : 'menu';
+      if (open) closeButton.focus(); else if (restore) b.focus();
+    };
+    b.addEventListener('click', () => setMenuOpen(!g.classList.contains('open')));
+    closeButton.addEventListener('click', () => setMenuOpen(false));
+    g.addEventListener('keydown', e => {
+      if (innerWidth > 1024 || !g.classList.contains('open')) return;
+      if (e.key === 'Escape') { e.preventDefault(); setMenuOpen(false); }
+      if (e.key === 'Tab') {
+        const links = Array.from(g.querySelectorAll('a,button')).filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+        const first = links[0], last = links[links.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+      if (e.key === ' ' && e.target.matches('[data-nav-group]')) { e.preventDefault(); e.target.click(); }
+    });
+    /* 모바일: 기본 접힘. 글자 확대 후에도 높이가 고정되지 않게 펼친다. */
     g.querySelectorAll(':scope > ul > li > a').forEach(a => a.addEventListener('click', e => {
       if (innerWidth > 1024) return;
       e.preventDefault();
       const li = a.parentElement, sb = li.querySelector('.sub'), open = !li.classList.contains('on');
       li.classList.toggle('on', open); a.setAttribute('aria-expanded', open);
-      sb.style.height = open ? sb.scrollHeight + 'px' : '0px';
+      sb.style.height = open ? 'auto' : '0px';
     }));
-    addEventListener('resize', () => { if (innerWidth > 1024) g.querySelectorAll('.sub').forEach(x => x.style.height = ''); });
+    let wasMobile = innerWidth <= 1024;
+    addEventListener('resize', () => {
+      const mobile = innerWidth <= 1024;
+      if (mobile === wasMobile) return;
+      const hadFocus = g.contains(document.activeElement);
+      setMenuOpen(false, mobile && hadFocus); wasMobile = mobile;
+      g.querySelectorAll('[data-nav-group]').forEach(a => {
+        a.parentElement.classList.remove('on');
+        a.parentElement.querySelector('.sub').style.height = '';
+        if (mobile) { a.setAttribute('role', 'button'); a.setAttribute('aria-expanded', 'false'); }
+        else { a.removeAttribute('role'); a.removeAttribute('aria-expanded'); }
+      });
+    });
   }
 
   /* ---------- 알림함 ---------- */
@@ -106,13 +162,38 @@
   /* v11: 푸터에서 예배 시간 줄을 뺐다. 교회 이름·주소·전화·팩스는 관리자가 고친 값이 CHURCH 에 반영되어 있다 */
   if (ft) ft.innerHTML = `<div class="wrap ft-in">
       <div class="ft-logo">${esc(CHURCH.name)}</div>
-      <div class="ft-info"><p>${esc(CHURCH.address)}</p><p>${CHURCH.phone ? `<span>전화 ${esc(CHURCH.phone)}</span>` : ''}${CHURCH.fax ? `<span>팩스 ${esc(CHURCH.fax)}</span>` : ''}</p></div>
+      <div class="ft-info"><p>${esc(CHURCH.address)}</p><p>${CHURCH.phone ? `<span>전화 ${churchTel() ? `<a href="tel:${churchTel()}">${esc(CHURCH.phone)}</a>` : esc(CHURCH.phone)}</span>` : ''}${CHURCH.fax ? `<span>팩스 ${esc(CHURCH.fax)}</span>` : ''}</p></div>
       <div class="ft-visit"><p class="lb">방문자</p><p>오늘 <b>${CHURCH.visitorToday}</b><i></i>전체 <b>${CHURCH.visitorTotal}</b></p></div>
     </div><div class="wrap ft-copy"><nav class="ft-legal" aria-label="이용 안내">${legalPages.map(([label, url]) => `<a href="${url}">${label}</a>`).join('')}</nav>Copyright © ${CHURCH.name}. All Rights Reserved. <small>v${APP_VERSION}</small></div>`;
 
   /* ---------- 홈: 공지사항은 저장된 글까지 포함해서 보여줌 ---------- */
   const hn = $('[data-slot="home-notice"]');
   if (hn) hn.innerHTML = Store.allPosts('notice').slice(0, 6).map(p => `<li><a href="board-view.html?b=notice&id=${p.id}"><span class="t">${esc(p.title)}</span>${UI.hiddenBadge(p)}<span class="d">${p.date.slice(5)}</span></a></li>`).join('');
+
+  function drawHome() {
+    const contact = $('[data-slot="home-contact"]');
+    if (contact) contact.innerHTML = renderChurchContact(true);
+    const events = $('[data-slot="home-events"]');
+    if (events) {
+      const list = homeUpcomingEvents();
+      events.innerHTML = list.length ? list.map(e => {
+        const d = new Date(e.date + 'T00:00:00');
+        return `<li><a href="schedule.html?ev=${encodeURIComponent(e.id)}"><span class="ev-d"><b>${e.date.slice(5).replace('-', '.')}</b>${['주일', '월', '화', '수', '목', '금', '토'][d.getDay()]}</span><span class="ev-t"><b>${esc(e.title)}</b>${e.dept ? esc(Store.eventDeptName(e.dept)) + ' · ' : ''}${esc(e.place || '장소 미정')}</span></a></li>`;
+      }).join('') : '<li class="unavailable-note">다가오는 일정이 없습니다</li>';
+    }
+    const bulletin = $('[data-slot="home-bulletin"]'), quick = $('[data-slot="home-quick-bulletin"]');
+    if (!bulletin && !quick) return;
+    const posts = Store.allPosts('bulletin').filter(p => !p.locked && !p.hidden).slice().sort((a, b) => b.date.localeCompare(a.date));
+    const latest = posts[0], href = p => 'board-view.html?b=bulletin&id=' + encodeURIComponent(p.id);
+    const dateLabel = p => { const parts = p.date.split(/[.-]/); return Number(parts[1]) + '월 ' + Number(parts[2]) + '일 주보'; };
+    if (quick) quick.innerHTML = `<a href="${latest ? href(latest) : 'board.html?b=bulletin'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg><span><b>이번 주보</b><small>${latest ? dateLabel(latest) : '주보 목록 보기'}</small></span></a>`;
+    if (bulletin) bulletin.innerHTML = latest ? `<a class="bulletin" href="${href(latest)}"><strong class="b-current">이번 주보</strong><span class="b-cover"><span class="b-church">${esc(CHURCH.name)}</span><span class="b-title">주 보</span><span class="b-no">${esc(latest.date)}</span><img src="img/album-5.jpg" alt=""></span><span class="b-info"><strong>${dateLabel(latest)}</strong></span></a><h3 class="b-past">지난 주보</h3><ul class="list">${posts.slice(1, 3).map(p => `<li><a href="${href(p)}"><span class="t">${dateLabel(p)}</span></a></li>`).join('')}</ul>` : '<p class="unavailable-note">등록된 주보가 없습니다</p>';
+  }
+  if (file === 'home.html') {
+    drawHome();
+    addEventListener('storage', drawHome);
+    addEventListener('pageshow', drawHome);
+  }
 
   /* ---------- 하위 페이지 공통 틀 ---------- */
   const sub = $('#sub');
@@ -137,9 +218,10 @@
   const group = legalPage || (file === 'page.html' && !PG) ? LEGAL : M[curGroup] || (file === 'page.html' ? { label: '안내', items: [curItem] } : M[0]);
   const title = file === 'page.html' ? (PG ? PG.title : '없는 페이지') : curItem ? curItem[0] : '';
   const heading = file === 'write.html' ? (Q.get('edit') ? '글 수정' : '글쓰기') : title;
+  const titleTag = ['dept.html', 'board-view.html', 'sermon-view.html', 'album-view.html'].includes(file) ? 'p' : 'h1';
   document.title = heading + ' | ' + CHURCH.name;
   sub.insertAdjacentHTML('beforebegin', `<section class="sv" style="background-image:url(${GROUP_IMG[curGroup] || GROUP_IMG[0]})">
-      <div class="wrap sv-in"><p class="sv-group">${esc(group.label)}</p><h1 class="sv-title">${legalTitle || esc(title)}</h1></div></section>
+      <div class="wrap sv-in"><p class="sv-group">${esc(group.label)}</p><${titleTag} class="sv-title">${legalTitle || esc(title)}</${titleTag}></div></section>
     <nav class="snb-m" aria-label="${esc(group.label)} 하위 메뉴"><div class="wrap"><ul>${group.items.map(it => `<li><a href="${esc(it[1])}"${extLink(it[1])}${it === curItem ? ' class="on"' : ''}>${esc(it[0])}</a></li>`).join('')}</ul></div></nav>`);
   sub.innerHTML = `<div class="wrap sub-wrap">
       <aside class="snb"><h2>${esc(group.label)}</h2><ul>${group.items.map(it => `<li><a href="${esc(it[1])}"${extLink(it[1])}${it === curItem ? ' class="on"' : ''}>${esc(it[0])}<span class="ms">chevron_right</span></a></li>`).join('')}</ul></aside>
@@ -178,6 +260,27 @@
     if (canEdit && Q.get('edit') === '1') SiteEdit.pageEditor(C, pageSlug);
     else C.innerHTML = PG ? (canEdit ? SiteEdit.editBar(pageSlug) : '') + `<div class="page-body">${PG.body}</div>`
       : `<div class="empty-page"><p class="empty">찾으시는 페이지가 없습니다.<br>주소가 바뀌었거나 지워진 페이지일 수 있습니다.</p>${Store.isAdmin() ? '<p class="fld-h" style="text-align:center">관리자: 지운 페이지는 마이페이지 &gt; 관리 &gt; 사이트 편집 &gt; 페이지에서 되살릴 수 있습니다.</p>' : ''}<div class="btn-row center"><a class="btn" href="home.html">홈으로</a><a class="btn line" href="sitemap.html">사이트맵 보기</a></div></div>`;
+    /* 편집본에는 저장 당시의 연락처가 들어 있다. 교통·주차 등 편집 내용은 두고 기본 정보만 갱신한다. */
+    if (PG && pageSlug === 'directions' && Q.get('edit') !== '1') {
+      const body = C.querySelector('.page-body');
+      if (body) {
+        let contact = body.querySelector('.church-contact');
+        if (!contact) {
+          // v15까지 저장된 본문에는 연락처 영역 표시가 없으므로 알려진 연락처 줄·지도 링크만 교체한다.
+          body.querySelectorAll('.info > div').forEach(row => {
+            const label = row.querySelector('dt');
+            if (label && ['주소', '전화', '팩스'].includes(label.textContent.trim())) row.remove();
+          });
+          body.querySelectorAll('a,button').forEach(link => {
+            if (/^(?:카카오맵(?:으로 보기)?|네이버(?: 지도로 보기| 지도)?|티맵(?:으로 보기)?|지도 열기|전화하기|주소 복사)$/.test(link.textContent.trim()) || /^https:\/\/map\.(?:kakao|naver)\.com\//.test(link.getAttribute('href') || '')) link.remove();
+          });
+          contact = document.createElement('div'); contact.className = 'church-contact';
+          const map = body.querySelector('.map-big');
+          if (map) map.after(contact); else body.prepend(contact);
+        }
+        contact.innerHTML = renderChurchContact();
+      }
+    }
     const table = PG && !PG.edited && ['praise1', 'praise2'].includes(pageSlug) && Q.get('edit') !== '1' ? C.querySelector('.tbl-wrap') : null;   // 고친 페이지엔 찬양 검색 없음
     if (table) {
       table.insertAdjacentHTML('beforebegin', '<label class="archive-search">지난 찬양 검색<input type="search" data-oninput="praise-search" placeholder="날짜 또는 곡 이름 (예: 11월, 11.08)"></label><p class="empty" data-praise-empty hidden role="status">검색 결과가 없습니다.</p>');
@@ -207,7 +310,7 @@
     if (q) posts = posts.filter(p => !p.locked && Store.matchesSearch(p.date, p.title + ' ' + p.author, q));
     const total = posts.length, page = Math.min(Math.max(1, +Q.get('p') || 1), Math.max(1, Math.ceil(total / size)));
     const view = posts.slice((page - 1) * size, page * size);
-    const tools = `<div class="bd-tools"><p class="bd-count">${q ? `“${esc(q)}” 검색 결과 ` : '전체 '}<b>${total}</b>건${q ? ` · <a class="bd-all" href="board.html?b=${b}">전체 보기</a>` : ''}</p>
+    const tools = `<div class="bd-tools"><p class="bd-count">${q ? `“${esc(q)}” 검색 결과 ` : '전체 '}<b>${total}</b>건${q ? ` · <a class="bd-all" href="board.html?b=${b}">${esc(B.title)} 전체 보기</a>` : ''}</p>
       <form class="bd-search" action="board.html" method="get" role="search"><input type="hidden" name="b" value="${b}"><input type="search" name="q" value="${esc(q)}" placeholder="검색어를 입력하세요" aria-label="검색어"><button type="submit" aria-label="검색"><span class="ms">search</span></button></form></div>`;
     const foot = pg => `<div class="bd-foot"><span></span>${pg || '<span></span>'}${canWrite(b) ? `<a class="btn" href="write.html?b=${b}">글쓰기</a>` : '<span></span>'}</div>`;
     if (!total) { C.innerHTML = tools + `<p class="empty">${q ? '검색 결과가 없습니다.' : '등록된 글이 없습니다.'}</p>` + foot(''); }
@@ -243,9 +346,8 @@
     let body = '';
     if (B.bulletin) {
       const heads = ['예배 순서', '교회 소식', '이번 주 말씀', '섬기는 분들'];
-      body = `<div class="bul-pages">${heads.map((h, n) => `<figure class="bul-page"><div class="paper"><p class="pp-hd">${CHURCH.name} 주보 · ${p.date}</p><p class="pp-t">${h}</p>${'<i></i>'.repeat(9)}</div><figcaption>${n + 1}면</figcaption></figure>`).join('')}</div>
-        <div class="btn-row center" style="margin-top:28px"><button type="button" class="btn line" data-action="soon">주보 내려받기</button></div>
-        <p class="note-box">실제 사이트에서는 주보 사진이 들어가고, 누르면 크게 보고 내려받을 수 있습니다.</p>`;
+      body = `<p class="unavailable-note">이 주보는 이 화면에서 바로 읽을 수 있습니다</p><div class="bul-pages">${heads.map((h, n) => `<figure class="bul-page"><div class="paper"><p class="pp-hd">${CHURCH.name} 주보 · ${p.date}</p><p class="pp-t">${h}</p>${'<i></i>'.repeat(9)}</div><figcaption>${n + 1}면</figcaption></figure>`).join('')}</div>
+        <p class="unavailable-note">PDF 저장은 정식 사이트에서 제공됩니다</p>`;
     } else if (U) {
       body = `<div class="rt" data-gallery>${Store.sanitize(U.html).replace(/<img /g, '<img data-view loading="lazy" ')}</div>`;
     } else if (b === 'prayer') {
@@ -282,7 +384,7 @@
       au && au.kind === 'member' && { label: au.banned ? '작성자 제재 해제' : '작성자 이용 제재', icon: 'gavel', danger: true, onClick: () => Actions[au.banned ? 'sanction-lift' : 'sanction-open']({ dataset: { id: au.id } }) },
       { label: '신고하기', icon: 'flag', danger: true, onClick: () => UI.report({ kind: 'post', id: b + ':' + id, label: p.title }) }
     ]);
-    C.innerHTML = `<article class="post" data-img-ctx="post:${b}:${id}" data-img-label="${esc(p.title)}"><header class="post-hd"><h3>${esc(p.title)}${UI.audienceBadge(p)}${UI.hiddenBadge(p)}</h3>
+    C.innerHTML = `<article class="post" data-img-ctx="post:${b}:${id}" data-img-label="${esc(p.title)}"><header class="post-hd"><p class="detail-kind">${esc(B.title)}</p><h1>${esc(p.title)}${UI.audienceBadge(p)}${UI.hiddenBadge(p)}</h1>
         <div class="post-tools"><button type="button" class="share-btn" data-action="share" data-title="${esc(p.title)}" aria-label="공유"><span class="ms">share</span></button>
         <button type="button" class="more-btn" data-action="post-more" aria-label="글 메뉴" aria-haspopup="menu" aria-expanded="false"><span class="ms">more_vert</span></button></div>
         <div class="post-by">${byAv}<div class="by-tx">${byNm}<p class="post-meta"><span>${p.date}</span><span>조회 ${p.views}</span>${B.bulletin ? '' : `<span>댓글 <b data-cmt-count>${p.comments}</b></span>`}${U && U.edited ? '<span>수정됨</span>' : ''}</p></div></div></header>
@@ -311,11 +413,12 @@
   if (file === 'sermon-view.html') {
     const s = SERMONS.find(x => x.id === +Q.get('id')) || SERMONS[0];
     const more = SERMONS.filter(x => x.cat === s.cat && x.id !== s.id).slice(0, 3);
-    C.innerHTML = `<div class="sv-player" data-action="soon" role="button" tabindex="0" aria-label="영상 재생"><img src="${s.thumb}" alt=""><span class="play big"><span class="ms">play_arrow</span></span><span class="yt-note">유튜브 영상이 들어갈 자리</span></div>
-      <div class="sv-info"><span class="sc-cat">${s.cat}</span><h3>${s.title}</h3>
+    C.innerHTML = `<figure class="sv-player unavailable-video"><img src="${s.thumb}" alt="예배당"><figcaption class="yt-note">영상은 정식 사이트에서 볼 수 있습니다</figcaption></figure>
+      <div class="sv-info"><span class="sc-cat">${s.cat}</span><h1>${s.title}</h1>
         <button type="button" class="share-btn" data-action="share" data-title="${esc(s.title)}" aria-label="공유"><span class="ms">share</span></button>
-        <p class="sv-meta"><span><a href="#" data-action="soon">${s.passage}</a></span><span>${s.preacher}</span><span>${s.date}</span></p>
-        <div class="btn-row"><button type="button" class="btn" data-action="soon">설교 질문지 받기</button><button type="button" class="btn line" data-action="soon">본문 읽기</button></div></div>
+        <p class="sv-meta"><span>${s.passage}</span><span>${s.preacher}</span><span>${s.date}</span></p>
+        <p class="unavailable-note">${s.hasQuestion ? '질문지는 정식 사이트에서 받을 수 있습니다' : '이 설교는 질문지가 없습니다'}</p>
+        <p class="unavailable-note">설교 본문은 정식 사이트에서 읽을 수 있습니다</p></div>
       <h3 class="h3">${s.cat} 다른 설교</h3><ul class="sermon-grid three">${more.map(sermonCard).join('')}</ul>
       <div class="btn-row center"><a class="btn line" href="sermons.html?c=${encodeURIComponent(s.cat)}">목록으로</a></div>`;
   }
@@ -337,13 +440,13 @@
     const a = Store.deptAlbum(Q.get('a'));
     if (!a) { C.innerHTML = '<p class="empty">앨범을 찾을 수 없습니다. 원글이 지워졌거나 숨겨졌을 수 있습니다.</p><div class="btn-row center"><a class="btn line" href="album.html">앨범 목록</a></div>'; return; }
     const post = `board-view.html?b=${a.board}&id=${encodeURIComponent(a.postId)}`;
-    C.innerHTML = `<div class="al-hd"><h3><em class="chip" style="margin-right:10px;vertical-align:4px">${esc(a.deptName)}</em>${esc(a.title)}</h3><p>${a.date} · 사진 ${a.photos.length}장 · 댓글 ${Store.commentCount(a.board, a.postId)}개</p></div>
+    C.innerHTML = `<div class="al-hd"><h1><em class="chip" style="margin-right:10px;vertical-align:4px">${esc(a.deptName)}</em>${esc(a.title)}</h1><p>${a.date} · 사진 ${a.photos.length}장 · 댓글 ${Store.commentCount(a.board, a.postId)}개</p></div>
       <ul class="photo-list" data-gallery data-img-ctx="album:${esc(a.key)}" data-img-label="${esc(a.title)}">${a.photos.map((p, i) => `<li><figure><button type="button" data-view data-src="${esc(p)}" aria-label="사진 ${i + 1} 크게 보기"><img src="${esc(p)}" alt="${esc(a.title)} 사진 ${i + 1}" loading="lazy"></button><figcaption>${i + 1} / ${a.photos.length}</figcaption></figure></li>`).join('')}</ul>
       <div class="btn-row center"><a class="btn" href="${post}">원글 보기 · 댓글</a><a class="btn line" href="dept.html?d=${a.dept}#photos">${esc(a.deptName)} 사진</a><a class="btn line" href="album.html?f=${a.dept}">앨범 목록</a></div>`;
   }
   else if (file === 'album-view.html') {
     const k = Math.max(0, ALBUMS.findIndex(x => x.id === +Q.get('a'))), a = ALBUMS[k], prev = ALBUMS[k + 1], next = ALBUMS[k - 1];
-    C.innerHTML = `<div class="al-hd"><h3>${a.title}</h3><p>${a.date} · 사진 ${a.photos.length}장 · 댓글 <b data-cmt-count>${Store.commentCount('album', a.id)}</b></p></div>
+    C.innerHTML = `<div class="al-hd"><h1>${a.title}</h1><p>${a.date} · 사진 ${a.photos.length}장 · 댓글 <b data-cmt-count>${Store.commentCount('album', a.id)}</b></p></div>
       <ul class="photo-list" data-gallery data-img-ctx="album:${a.id}" data-img-label="${esc(a.title)}">${a.photos.map((p, i) => `<li><figure><button type="button" data-view data-src="${p}" aria-label="사진 ${i + 1} 크게 보기"><img src="${p}" alt="${esc(a.title)} 사진 ${i + 1}" loading="lazy"></button><figcaption>${i + 1} / ${a.photos.length}</figcaption></figure></li>`).join('')}</ul>
       <div id="cmt"></div>
       <div class="btn-row center">${next ? `<a class="btn line" href="album-view.html?a=${next.id}"><span class="ms">chevron_left</span>이전 앨범</a>` : ''}<a class="btn line" href="album.html">앨범 목록</a>${prev ? `<a class="btn line" href="album-view.html?a=${prev.id}">다음 앨범<span class="ms">chevron_right</span></a>` : ''}</div>`;
@@ -354,22 +457,32 @@
   if (file === 'schedule.html') {
     const pad = n => String(n).padStart(2, '0'), WD = ['일', '월', '화', '수', '목', '금', '토'];
     const now = new Date(), todayS = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
-    let y = now.getFullYear(), m = now.getMonth(), view = 'cal', sel = Store.eventView();   // sel = 보이는 구분 ('' = 교회 전체)
+    const member = Store.me(), viewKey = (member ? member.id : 'guest') + ':layout';
+    const savedViews = () => { try { const value = JSON.parse(localStorage.getItem('pdh_schedview') || '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch (e) { return {}; } };
+    const savedView = savedViews()[viewKey];
+    let y = now.getFullYear(), m = now.getMonth(), view = ['cal', 'list'].includes(savedView) ? savedView : (typeof matchMedia === 'function' && matchMedia('(max-width:599px)').matches ? 'list' : 'cal'), sel = Store.eventView();
+    const mine = member ? DEPTS.filter(d => (member.groups || []).some(g => g.id === d.id && g.status === 'approved') || Store.leaderOf(member.id).groups.includes(d.id)).map(d => d.id) : [];
+    const defaults = Store.eventViewDefault();
+    let detailsOpen = sel.some(Boolean) && (sel.length !== defaults.length || sel.some(id => !defaults.includes(id)));
     if (!Store.events().some(e => e.date.startsWith(y + '-' + pad(m + 1)))) { y = 2026; m = 10; }   // 시안 자료가 있는 달로
+    const linked = Q.get('ev') && Store.events().find(e => e.id === Q.get('ev'));
+    if (linked) { const d = new Date(linked.date + 'T00:00:00'); y = d.getFullYear(); m = d.getMonth(); if (!sel.includes(linked.dept)) sel = sel.concat(linked.dept); }
     const inDay = (e, ds) => e.end ? (ds >= e.date && ds <= e.end) : e.date === ds;
     const deptChoices = () => [{ id: '', name: '교회 전체' }].concat(DEPTS.map(d => ({ id: d.id, name: d.name })));
     const badge = e => e.dept ? `<em class="ev-badge dept-${esc(e.dept)}">${esc(Store.eventDeptName(e.dept))}</em>` : '';
     const refocus = q => { try { const b = C.querySelector(q); if (b && b.focus) b.focus(); } catch (err) {} };
     function filterBar() {
       const opts = deptChoices();
-      return `<section class="ev-filter" aria-label="보여 줄 일정 고르기"><div class="ev-filter-hd"><h3 class="h3">보여 줄 일정 고르기</h3><p class="ev-filter-n">${opts.length}개 중 ${sel.length}개 보는 중</p><div class="ev-filter-act"><button type="button" class="btn sm line" data-action="ev-all">모두 보기</button><button type="button" class="btn sm line" data-action="ev-none">모두 끄기</button></div></div>
-        <div class="ev-chips" role="group" aria-label="일정 구분 (여러 개 선택 가능)">${opts.map(d => `<button type="button" class="ev-fchip dept-${d.id || 'church'}${sel.includes(d.id) ? ' on' : ''}" data-action="ev-toggle" data-dept="${esc(d.id)}" aria-pressed="${sel.includes(d.id)}">${esc(d.name)}</button>`).join('')}</div></section>`;
+      const churchOnly = sel.length === 1 && sel[0] === '', mySelection = mine.length && sel.length === mine.length + 1 && sel.includes('') && mine.every(id => sel.includes(id));
+      return `<section class="ev-filter" aria-label="보여 줄 일정 고르기"><div class="ev-quick" role="group" aria-label="빠른 일정 선택"><button type="button" class="ev-qchip${churchOnly ? ' on' : ''}" data-action="ev-church" aria-pressed="${churchOnly}">교회 전체</button>${mine.length ? `<button type="button" class="ev-qchip${mySelection ? ' on' : ''}" data-action="ev-mine" aria-pressed="${!!mySelection}">내 부서</button>` : ''}</div>
+        <details class="ev-details" data-event-details${detailsOpen ? ' open' : ''}><summary>부서별로 고르기</summary><div class="ev-filter-hd"><h3 class="h3">보여 줄 일정 고르기</h3><p class="ev-filter-n">${opts.length}개 중 ${sel.length}개 보는 중</p><div class="ev-filter-act"><button type="button" class="btn sm line" data-action="ev-all">모두 보기</button><button type="button" class="btn sm line" data-action="ev-none">모두 끄기</button></div></div>
+        <div class="ev-chips" role="group" aria-label="일정 구분 (여러 개 선택 가능)">${opts.map(d => `<button type="button" class="ev-fchip dept-${d.id || 'church'}${sel.includes(d.id) ? ' on' : ''}" data-action="ev-toggle" data-dept="${esc(d.id)}" aria-pressed="${sel.includes(d.id)}">${esc(d.name)}</button>`).join('')}</div></details></section>`;
     }
     function draw() {
       const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), ym = y + '-' + pad(m + 1);
       const all = Store.events({ depts: sel }), last = ym + '-' + pad(days);
       const evs = all.filter(e => e.date <= last && (e.end || e.date) >= ym + '-01');
-      const upcoming = all.filter(e => e.date >= todayS).slice(0, 3);
+      const upcoming = homeUpcomingEvents(todayS, 4, sel);
       let cells = '';
       for (let i = 0; i < first; i++) cells += '<div class="cd blank"></div>';
       for (let d = 1; d <= days; d++) {
@@ -379,22 +492,27 @@
       const rest = (7 - (first + days) % 7) % 7;
       for (let i = 0; i < rest; i++) cells += '<div class="cd blank"></div>';
       const list = evs.length ? `<ul class="ev-list">${evs.map(e => { const d = new Date(e.date + 'T00:00'); const dl = e.dept ? `<a class="ev-badge dept-${esc(e.dept)}" href="dept.html?d=${esc(e.dept)}#events" aria-label="${esc(Store.eventDeptName(e.dept))} 일정 페이지">${esc(Store.eventDeptName(e.dept))}</a>` : ''; return `<li><span class="ev-d"><b>${pad(d.getMonth() + 1)}.${pad(d.getDate())}</b>${WD[d.getDay()]}</span><div class="ev-main">${dl}<button type="button" class="ev-t" data-action="event-open" data-id="${e.id}"><b>${esc(e.title)}</b>${e.end ? '~ ' + e.end.slice(5).replace('-', '.') + ' · ' : ''}${esc(e.place)}</button></div></li>`; }).join('')}</ul>` : `<p class="empty">${sel.length ? '등록된 일정이 없습니다.' : '선택한 일정이 없습니다. 위에서 보고 싶은 일정을 골라 주세요.'}</p>`;
-      C.innerHTML = `${filterBar()}<section class="upcoming"><h3 class="h3">다가오는 일정</h3>${upcoming.length ? `<ul class="upcoming-events">${upcoming.map(e => `<li><button type="button" data-action="event-open" data-id="${e.id}">${badge(e)}<time datetime="${e.date}">${e.date.replaceAll('-', '.')}${e.end ? ' ~ ' + e.end.replaceAll('-', '.') : ''}</time><b>${esc(e.title)}</b><span>${esc(e.place)}</span></button></li>`).join('')}</ul>` : '<p class="empty">다가오는 일정이 없습니다.</p>'}</section>
+      C.innerHTML = `${filterBar()}${Q.get('ev') && !linked ? '<p class="unavailable-note">일정을 찾을 수 없습니다. 삭제되었을 수 있습니다.</p>' : ''}<section class="upcoming"><h3 class="h3">다가오는 일정</h3>${upcoming.length ? `<ul class="upcoming-events">${upcoming.map(e => `<li><button type="button" data-action="event-open" data-id="${e.id}">${badge(e)}<time datetime="${e.date}">${e.date.replaceAll('-', '.')}${e.end ? ' ~ ' + e.end.replaceAll('-', '.') : ''}</time><b>${esc(e.title)}</b><span>${esc(e.place)}</span></button></li>`).join('')}</ul>` : '<p class="empty">다가오는 일정이 없습니다.</p>'}</section>
         <div class="cal-tools"><div class="seg" role="group" aria-label="보기 방식"><button type="button" data-action="cal-view" data-v="cal"${view === 'cal' ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}>달력형</button><button type="button" data-action="cal-view" data-v="list"${view === 'list' ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}>목록형</button></div>
           <div class="cal-actions">${Store.canAddEvent() ? '<button type="button" class="btn sm" data-action="event-add">일정 추가</button>' : ''}<button type="button" class="btn sm line" data-action="cal-today">오늘</button></div></div>
         <div class="cal-hd"><button class="cal-nav" data-action="cal-nav" data-d="-1" aria-label="이전 달"><span class="ms">chevron_left</span></button><h3>${y}년 ${m + 1}월</h3><button class="cal-nav" data-action="cal-nav" data-d="1" aria-label="다음 달"><span class="ms">chevron_right</span></button></div>
         ${view === 'cal' ? `<div class="cal"><div class="cal-grid">${WD.map((w, i) => `<div class="wd${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</div>`).join('')}${cells}</div></div><h3 class="h3">${m + 1}월 일정</h3>` : ''}${list}`;
+      const details = C.querySelector('[data-event-details]');
+      if (details) details.addEventListener('toggle', () => { detailsOpen = details.open; });
     }
     Actions['cal-nav'] = el => { m += +el.dataset.d; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } draw(); };
-    Actions['cal-view'] = el => { view = el.dataset.v; draw(); };
+    Actions['cal-view'] = el => { if (!['cal', 'list'].includes(el.dataset.v)) return; view = el.dataset.v; try { const saved = savedViews(); saved[viewKey] = view; localStorage.setItem('pdh_schedview', JSON.stringify(saved)); } catch (e) {} draw(); refocus('[data-action="cal-view"][data-v="' + view + '"]'); };
     Actions['cal-today'] = () => { y = now.getFullYear(); m = now.getMonth(); draw(); };
     Actions['ev-toggle'] = el => {
       const d = el.dataset.dept || '';
       sel = sel.includes(d) ? sel.filter(x => x !== d) : sel.concat(d);
+      detailsOpen = true;
       Store.setEventView(sel); draw(); refocus('[data-action="ev-toggle"][data-dept="' + d + '"]');
     };
     Actions['ev-all'] = () => { sel = deptChoices().map(d => d.id); Store.setEventView(sel); draw(); refocus('[data-action="ev-all"]'); };
     Actions['ev-none'] = () => { sel = []; Store.setEventView(sel); draw(); refocus('[data-action="ev-none"]'); };
+    Actions['ev-church'] = () => { sel = ['']; detailsOpen = false; Store.setEventView(sel); draw(); refocus('[data-action="ev-church"]'); };
+    Actions['ev-mine'] = () => { if (!mine.length) return; sel = [''].concat(mine); detailsOpen = false; Store.setEventView(sel); draw(); refocus('[data-action="ev-mine"]'); };
     async function editEvent(event) {
       const e = event || {}, choices = Store.eventDeptChoices();
       if (!choices.length || (event && !Store.canEditEventDept(e.dept))) return;
@@ -424,5 +542,6 @@
       if (id) return Actions['event-open']({ dataset: { id } });
     };
     draw();
+    if (linked) Actions['event-open']({ dataset: { id: linked.id } });
   }
 })();

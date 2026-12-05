@@ -10,6 +10,71 @@
   const safeNext = n => /^[\w-]+\.html(\?[\w=&%.\-]*)?$/.test(n || '') ? n : 'home.html';
   const QUOTA_MSG = '저장 공간이 가득 찼습니다. 사진을 줄이거나 예전 글을 지운 뒤 다시 저장해 주세요.';
 
+  /* 글·댓글·답글에서 함께 쓰는 보호 장치. watch(요소), clear(요소/폼), confirmLeave(). */
+  const DraftGuard = window.DraftGuard = (() => {
+    const fields = new Map(), message = '쓰던 내용이 사라집니다. 나갈까요?';
+    let mounted = false, listening = false, asking = false;
+    const belongs = (el, root) => !root || el === root || root.contains(el);
+    function hasChanges(root) {
+      let dirty = false;
+      fields.forEach((entry, el) => {
+        if (el.isConnected === false) { fields.delete(el); return; }
+        const value = entry.read();
+        if (belongs(el, root) && value.trim() && value !== entry.saved) dirty = true;
+      });
+      return dirty;
+    }
+    function unload(e) {
+      if (!hasChanges()) return;
+      e.preventDefault(); e.returnValue = message;
+    }
+    function sync() {
+      const dirty = hasChanges();
+      if (dirty === listening) return;
+      listening = dirty;
+      if (dirty) window.addEventListener('beforeunload', unload);
+      else window.removeEventListener('beforeunload', unload);
+    }
+    function clear(root) {
+      fields.forEach((entry, el) => { if (belongs(el, root)) entry.saved = entry.read(); });
+      sync();
+    }
+    async function confirmLeave(root, discard = true) {
+      if (!hasChanges(root)) return true;
+      if (asking) return false;
+      asking = true;
+      try {
+        const ok = await Modal.confirm(message, { title: '쓰던 내용 확인', ok: '나가기', cancel: '계속 쓰기' });
+        if (ok && discard) clear(root);
+        return ok;
+      } finally { asking = false; }
+    }
+    function watch(el, readValue) {
+      if (!el || fields.has(el)) return;
+      const read = readValue || (() => el.value || '');
+      fields.set(el, { read, saved: read() });
+      el.addEventListener('input', sync);
+      if (!mounted) {
+        mounted = true;
+        document.addEventListener('click', async e => {
+          const link = e.target.closest && e.target.closest('a[href]');
+          if (!link || e.defaultPrevented || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ||
+              link.hasAttribute('download') || (link.getAttribute('target') && link.getAttribute('target') !== '_self')) return;
+          const href = link.getAttribute('href');
+          if (!href || /^(?:tel:|mailto:|javascript:)/i.test(href) || (href[0] === '#' && !(link.dataset && link.dataset.action))) return;
+          if (!hasChanges()) return;
+          e.preventDefault(); e.stopImmediatePropagation();
+          if (await confirmLeave()) {
+            if (link.dataset && link.dataset.action) link.click();
+            else location.href = href;
+          }
+        }, true);
+      }
+      sync();
+    }
+    return { watch, clear, hasChanges, confirmLeave, refresh: sync };
+  })();
+
   const trial = extra => window.SITE_TEST ? `<div class="trial-box test-only" role="note"><div><b>실제 비밀번호를 쓰지 마세요.</b><p>이 계정과 글은 이 브라우저에만 저장됩니다. ${extra || ''}</p></div></div>` : '';
   const pwf = (name, ac, meter) => `<span class="pw-wrap"><input name="${name}" type="password" autocomplete="${ac}"${meter ? ' data-oninput="pw-meter"' : ''}><button type="button" class="pw-eye" data-action="pw-toggle" aria-label="비밀번호 보기"><span class="ms">visibility</span></button></span>${meter ? '<div class="pw-meter" data-lv="0" aria-live="polite"><span class="pw-bars"><i></i><i></i><i></i></span><b></b></div>' : ''}`;
   const field = (label, input, key, hint, div) => `<div class="fld">${div ? `<div role="group"><span class="fld-l">${label}</span>${input}</div>` : `<label><span class="fld-l">${label}</span>${input}</label>`}${hint ? `<p class="fld-h">${hint}</p>` : ''}<p class="field-err" data-err="${key}" role="alert"></p></div>`;
@@ -36,7 +101,8 @@
         <p class="field-err" data-err="form" role="alert"></p>
         <button class="btn block" type="submit">로그인</button>
       </form>
-      <div class="mb-links"><a href="join.html${location.search}">회원가입</a><button type="button" data-action="soon">비밀번호 찾기</button></div>
+      <div class="mb-links"><a href="join.html${location.search}">회원가입</a></div>
+      <p class="mb-help">비밀번호를 잊으셨으면 교회 사무실로 연락해 주세요. <a href="tel:${esc(CHURCH.phone.replace(/[^\d+]/g, ''))}">${esc(CHURCH.phone)}</a></p>
       <p class="mb-guest">로그인하지 않아도 지금은 글쓰기와 댓글을 쓸 수 있습니다. 이때 작성자는 “게스트”로 표시됩니다.</p></div>`;
   }
   Actions.login = async form => {
@@ -44,10 +110,12 @@
     const u = form.username.value.trim(), p = form.password.value;
     if (!u) return setErr(form, 'username', '아이디를 입력해 주세요.');
     if (!p) return setErr(form, 'password', '비밀번호를 입력해 주세요.');
+    if (!(await DraftGuard.confirmLeave(null, false))) return;
     busy(form, true);
     try {
       const r = await Store.login(u, p);
       if (!r.ok) { busy(form, false); return setErr(form, 'form', r.error); }
+      DraftGuard.clear();
       if (UI.enforceBan()) return;
       toastLater(r.user.name + '님, 환영합니다'); location.href = safeNext(Q.get('next'));
     } catch (e) { busy(form, false); setErr(form, 'form', e.message); }
@@ -211,7 +279,7 @@
   Actions['phone-fmt'] = el => { const d = el.value.replace(/[^0-9]/g, '').slice(0, 11); el.value = d.length > 7 ? d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d; };
 
   /* ================= 로그아웃 (헤더·마이페이지 공통) ================= */
-  Actions.logout = () => { Store.logout(); toastLater('로그아웃했습니다'); location.href = 'home.html'; };
+  Actions.logout = async () => { if (!(await DraftGuard.confirmLeave())) return; Store.logout(); toastLater('로그아웃했습니다'); location.href = 'home.html'; };
 
   /* ================= 마이페이지 =================
      화면 이동은 주소의 # 로: #info(내 정보) #activity(내 활동) #admin(관리: 관리자·대표만, #approve 호환)
@@ -626,6 +694,8 @@
     const ed = $('#ed'); if (post) ed.innerHTML = Store.sanitize(post.html);
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
     initEditor(ed); usage();
+    DraftGuard.watch(C.querySelector('[name="title"]'));
+    DraftGuard.watch(ed, () => ed.textContent.trim() || ed.querySelector('img') ? ed.innerHTML : '');
     if (!post && Q.get('photo') === '1') photoFirst(C, B);   // v8 부서 "사진 올리기"
   }
   /* v8: write.html?…&photo=1 — 사진 고르기를 바로 연다. 브라우저가 막는 경우를 위해 사진 버튼 강조 + 안내도 함께 */
@@ -689,8 +759,10 @@
       try { const src = await Store.resizeImage(f, 1200, { quality: 0.8 }); focusEd(); document.execCommand('insertHTML', false, '<p><img src="' + src + '"></p><p><br></p>'); }
       catch (e) { toast(e.message, 'error'); }
     }
+    DraftGuard.refresh();
   }
-  Actions['post-save'] = form => {
+  Actions['post-save'] = async form => {
+    if (form.dataset.saving) return;
     clearErr(form);
     if (Store.writeError()) return setErr(form, 'form', Store.writeError());
     const ed = $('#ed'), title = form.title.value.trim();
@@ -699,8 +771,18 @@
     const anon = !!form.querySelector('[name="nm"][value="anon"]:checked');
     const audience = form.querySelector('[name="audience"]:checked')?.value;
     if (form.dataset.board === 'prayer' && !audience) return setErr(form, 'form', '공개 범위를 선택해 주세요.');
+    if (form.dataset.board === 'prayer') {
+      const scope = { all: '모든 사람', approved: '승인된 교회 회원', staff: '교역자' }[audience];
+      if (!scope) return setErr(form, 'form', '공개 범위를 선택해 주세요.');
+      form.dataset.saving = '1';
+      let confirmed;
+      try { confirmed = await Modal.confirm(`이 기도 제목은 <strong>${scope}</strong>${audience === 'all' ? '이' : '만'} 볼 수 있습니다. 작성자와 관리자는 항상 볼 수 있습니다. 등록할까요?`, { title: '기도 제목 공개 범위', ok: '등록', cancel: '범위 바꾸기' }); }
+      finally { delete form.dataset.saving; }
+      if (!confirmed) { form.querySelector('[name="audience"]:checked').focus(); return; }
+    }
     const p = Store.savePost({ id: form.dataset.edit || null, board: form.dataset.board, title, html: ed.innerHTML, anon, audience });
     if (!p) { if (Store.writeError()) return setErr(form, 'form', Store.writeError()); Modal.alert(QUOTA_MSG, { title: '저장 공간 부족' }); usage(); return; }
+    DraftGuard.clear(form);
     toastLater(form.dataset.edit ? '글을 수정했습니다' : '글을 저장했습니다'); location.href = 'board-view.html?b=' + form.dataset.board + '&id=' + p.id;
   };
 
@@ -724,7 +806,7 @@
     root.innerHTML = `<section class="cmt-box" aria-label="댓글"><h3 class="cmt-h">댓글 <b>${list.length}</b></h3>
       ${list.length ? `<ul class="cmt-list">${tops.map(c => `<li class="cmt-th" data-th="${c.id}">${item(c)}${kids(c.id).length ? `<div class="cmt-rs">${kids(c.id).map(r => item(r, true)).join('')}</div>` : ''}</li>`).join('')}</ul>` : '<p class="cmt-none">첫 댓글을 남겨 보세요.</p>'}
       ${cmtForm(m, anonOk, '')}</section>`;
-    root.querySelectorAll('textarea').forEach(t => t.addEventListener('input', () => { t.closest('form').querySelector('.cnt-t').textContent = t.value.length + ' / 500'; }));
+    root.querySelectorAll('textarea').forEach(t => { DraftGuard.watch(t); t.addEventListener('input', () => { t.closest('form').querySelector('.cnt-t').textContent = t.value.length + ' / 500'; }); });
     const h = location.hash; if (/^#c-/.test(h)) { const t = document.getElementById(h.slice(1)); if (t) { t.classList.add('flash'); t.scrollIntoView({ block: 'center' }); } }
   }
   function cmtForm(m, anonOk, parent) {
@@ -743,20 +825,22 @@
     if (!text) return setErr(form, 'text', (reply ? '답글' : '댓글') + ' 내용을 입력해 주세요.');
     const ok = Store.addComment({ board: root.dataset.board, postId: root.dataset.post, text, parent: form.dataset.parent || null, anon: !!form.querySelector('[name="nm"][value="anon"]:checked') });
     if (!ok) return Modal.alert(QUOTA_MSG, { title: '저장 공간 부족' });
+    DraftGuard.clear(form);
     history.replaceState(null, '', location.pathname + location.search);
     comments(root, root.dataset.board, root.dataset.post); toast(reply ? '답글을 남겼습니다' : '댓글을 남겼습니다');
   };
   /* "답글"을 누르면 그 댓글 바로 아래에 입력창이 열린다 (답글의 답글도 같은 줄기에 붙는다) */
-  Actions['cmt-reply'] = el => {
+  Actions['cmt-reply'] = async el => {
     if (Store.writeError()) return toast(Store.writeError(), 'block');
     const root = el.closest('[data-cmt-root]'), it = el.closest('.cmt-it'), was = root.querySelector('.cmt-form.reply');
-    if (was) { const same = was.previousElementSibling === it; was.remove(); if (same) return; }
+    if (was) { if (!(await DraftGuard.confirmLeave(was))) return; const same = was.previousElementSibling === it; was.remove(); if (same) return; }
     const m = Store.me(), anonOk = BOARDS[root.dataset.board] && BOARDS[root.dataset.board].anon;
     it.insertAdjacentHTML('afterend', cmtForm(m, anonOk, el.dataset.id));
     const f = it.nextElementSibling, ta = f.querySelector('textarea'); ta.addEventListener('input', () => { f.querySelector('.cnt-t').textContent = ta.value.length + ' / 500'; });
+    DraftGuard.watch(ta);
     ta.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
-  Actions['cmt-reply-cancel'] = el => el.closest('.cmt-form').remove();
+  Actions['cmt-reply-cancel'] = async el => { const form = el.closest('.cmt-form'); if (await DraftGuard.confirmLeave(form)) form.remove(); };
   Actions['cmt-more'] = el => {
     const root = el.closest('[data-cmt-root]'), id = el.dataset.id;
     const au = Store.isAdmin() ? Store.sanctionTarget('comment', root.dataset.board, root.dataset.post, id) : null;   // 관리자에게만: 댓글 작성자 제재

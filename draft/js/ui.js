@@ -18,25 +18,32 @@
   /* "준비 중" 안내는 이 하나로 통일 */
   window.soon = () => toast('준비 중입니다. 정식 사이트에서 연결됩니다.', 'construction');
   Actions.soon = (el, e) => { e && e.preventDefault(); soon(); };
-  Actions['praise-play'] = el => {
-    const player = el.closest('#content').querySelector('.video-ph'); if (!player) return;
-    player.querySelector('.cap').textContent = el.dataset.title;
-    player.setAttribute('aria-label', el.dataset.title + ' 영상 재생 (시안)');
-    player.focus({ preventScroll: true });
-    player.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
-    toast('선택한 찬양입니다. 시안에서는 예시 영상 화면으로 표시합니다.', 'play_circle');
-  };
   /* 다음 화면에서 보여줄 알림 */
   window.toastLater = msg => { try { sessionStorage.setItem('pdh_flash', msg); } catch (e) {} };
   try { const f = sessionStorage.getItem('pdh_flash'); if (f) { sessionStorage.removeItem('pdh_flash'); setTimeout(() => toast(f), 250); } } catch (e) {}
 
   /* ---------- 확인창 ---------- */
   const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const focusable = root => Array.from(root.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')).filter(el => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  const trapTab = (e, root) => {
+    if (e.key !== 'Tab') return;
+    const list = focusable(root), first = list[0], last = list[list.length - 1];
+    if (!first) { e.preventDefault(); root.focus(); return; }
+    if (!root.contains(document.activeElement) || (e.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+      e.preventDefault(); (e.shiftKey ? last : first).focus();
+    }
+  };
+  const hideBackground = overlay => {
+    const previous = Array.from(document.body.children).filter(el => el !== overlay && !/^(SCRIPT|STYLE)$/.test(el.tagName)).map(el => [el, el.getAttribute('aria-hidden')]);
+    previous.forEach(([el]) => el.setAttribute('aria-hidden', 'true'));
+    return () => previous.forEach(([el, value]) => { if (value === null) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden', value); });
+  };
   const Modal = window.Modal = {
     open({ title, body, actions, actionLayout }) {
       return new Promise(resolve => {
         const prev = document.activeElement;
         const m = document.createElement('div'); m.className = 'modal' + (actionLayout === 'list' ? ' se-choice-modal' : ''); m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+        m.setAttribute('aria-label', title || '확인'); m.tabIndex = -1;
         m.innerHTML = '<div class="modal-box">' + (title ? '<h3 class="modal-t">' + escH(title) + '</h3>' : '') + '<div class="modal-body">' + body + '</div><div class="modal-act">' +
           actions.map((a, i) => '<button type="button" class="btn ' + (a.kind || '') + '" data-modal="' + i + '"' + (a.disabled ? ' disabled' : '') + '>' + (actionLayout === 'list' ? '<span>' + escH(a.label) + '</span>' + (a.detail ? '<small>' + escH(a.detail) + '</small>' : '') : escH(a.label)) + '</button>').join('') + '</div></div>';
         const done = v => { document.removeEventListener('keydown', key); m.remove(); document.body.classList.remove('lock'); prev && prev.focus && prev.focus(); resolve(v); };
@@ -122,10 +129,24 @@
     if (menuClose) menuClose();
     items = (items || []).filter(Boolean);
     const bg = mk('div', 'menu-bg'), pop = mk('div', 'menu-pop'); pop.setAttribute('role', 'menu');
-    pop.innerHTML = items.map((it, i) => it.sep ? '<hr>' : '<button type="button" role="menuitem" class="menu-it' + (it.danger ? ' danger' : '') + '" data-i="' + i + '">' + '<span>' + escH(it.label) + '</span></button>').join('');
+    pop.setAttribute('aria-label', anchor.getAttribute('aria-label') || '더 보기');
+    pop.innerHTML = items.map((it, i) => it.sep ? '<hr role="separator">' : '<button type="button" role="menuitem" tabindex="-1" class="menu-it' + (it.danger ? ' danger' : '') + '" data-i="' + i + '">' + '<span>' + escH(it.label) + '</span></button>').join('');
     const mobile = matchMedia('(max-width:720px)').matches;
     const close = () => { menuClose = null; document.removeEventListener('keydown', key, true); removeEventListener('resize', close); removeEventListener('scroll', onScroll, true); bg.remove(); anchor && anchor.setAttribute && anchor.setAttribute('aria-expanded', 'false'); anchor && anchor.focus && anchor.focus({ preventScroll: true }); };
-    const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    const key = e => {
+      const buttons = Array.from(pop.querySelectorAll('.menu-it'));
+      const index = buttons.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      // 원래 단추로 돌아간 뒤 브라우저의 기본 Tab 순서로 이어 간다.
+      if (e.key === 'Tab') { close(); return; }
+      let next;
+      if (e.key === 'ArrowDown') next = (index + 1) % buttons.length;
+      if (e.key === 'ArrowUp') next = (index - 1 + buttons.length) % buttons.length;
+      if (e.key === 'Home') next = 0;
+      if (e.key === 'End') next = buttons.length - 1;
+      if (next !== undefined && buttons[next]) { e.preventDefault(); buttons[next].focus(); }
+      if ((e.key === 'Enter' || e.key === ' ') && buttons[index]) { e.preventDefault(); buttons[index].click(); }
+    };
     const onScroll = e => { if (!pop.contains(e.target)) close(); };
     bg.addEventListener('click', e => {
       if (e.target === bg) return close();
@@ -133,7 +154,7 @@
       const it = items[+b.dataset.i]; close(); if (it && it.onClick) it.onClick();
     });
     bg.append(pop); document.body.append(bg); menuClose = close;
-    if (anchor && anchor.setAttribute) anchor.setAttribute('aria-expanded', 'true');
+    if (anchor && anchor.setAttribute) { anchor.setAttribute('aria-haspopup', 'menu'); anchor.setAttribute('aria-expanded', 'true'); }
     if (mobile) { bg.classList.add('mob'); requestAnimationFrame(() => bg.classList.add('open')); }
     else {
       const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
@@ -207,12 +228,20 @@
      휴대폰(터치 기기)은 기본 공유 창(navigator.share), 그 밖(PC 등)은 아래 하단 시트를 띄운다. */
   const Sheet = window.Sheet = {
     open(html) {
+      const previous = document.activeElement, locked = document.body.classList.contains('lock');
       const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-modal', 'true'); bg.setAttribute('aria-label', '공유');
-      bg.innerHTML = '<div class="sheet"><span class="sheet-grip"></span>' + html + '</div>';
-      const close = () => { document.removeEventListener('keydown', key); bg.classList.remove('open'); setTimeout(() => bg.remove(), 280); };
-      const key = e => { if (e.key === 'Escape') close(); };
+      bg.innerHTML = '<div class="sheet"><span class="sheet-grip"></span><button type="button" class="btn sm line" data-sheet-close>공유 닫기</button>' + html + '</div>';
+      let restoreBackground = () => {};
+      const close = () => {
+        document.removeEventListener('keydown', key); bg.remove(); restoreBackground(); document.body.classList.toggle('lock', locked);
+        if (previous && previous.isConnected) previous.focus({ preventScroll: true });
+      };
+      bg.closeSheet = close;
+      const key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); return; } trapTab(e, bg); };
       bg.addEventListener('click', e => { if (e.target === bg || e.target.closest('[data-sheet-close]')) close(); });
-      document.addEventListener('keydown', key); document.body.append(bg); requestAnimationFrame(() => requestAnimationFrame(() => bg.classList.add('open')));
+      document.addEventListener('keydown', key); document.body.append(bg); document.body.classList.add('lock');
+      bg.querySelector('[data-sheet-close]').focus(); restoreBackground = hideBackground(bg);
+      requestAnimationFrame(() => requestAnimationFrame(() => bg.classList.add('open')));
       return close;
     }
   };
@@ -226,13 +255,13 @@
     const enc = encodeURIComponent, body = title + ' ' + url;
     Sheet.open('<div class="sheet-head"><div class="sheet-t"><b>' + escH(title) + '</b><span>' + escH(url) + '</span></div></div>' +
       '<button type="button" class="sheet-copy" data-action="share-copy">복사</button>' +
-      '<div class="sheet-row"><button type="button" class="k" data-action="soon" data-sheet-close><i><span class="ms">chat</span></i>카카오톡</button>' +
+      '<p class="fld-h">카카오톡 공유는 정식 사이트에서 이용할 수 있습니다.</p><div class="sheet-row">' +
       '<a class="s" href="sms:?&body=' + enc(body) + '" data-sheet-close><i><span class="ms">sms</span></i>문자</a>' +
       '<a class="e" href="mailto:?subject=' + enc(title) + '&body=' + enc(body) + '" data-sheet-close><i><span class="ms">mail</span></i>이메일</a>' +
       '<button type="button" class="c" data-action="share-copy"><i><span class="ms">content_copy</span></i>주소 복사</button></div>');
     document.querySelector('.sheet').dataset.url = url;
   };
-  Actions['share-copy'] = el => { copyText(el.closest('.sheet').dataset.url || location.href); toast('주소를 복사했습니다'); const b = el.closest('.sheet-bg'); b.classList.remove('open'); setTimeout(() => b.remove(), 280); };
+  Actions['share-copy'] = el => { copyText(el.closest('.sheet').dataset.url || location.href); toast('주소를 복사했습니다'); el.closest('.sheet-bg').closeSheet(); };
 
   /* ---------- 맨 위로 ---------- */
   const top = document.createElement('button'); top.className = 'to-top'; top.setAttribute('aria-label', '맨 위로'); top.setAttribute('data-action', 'to-top');
@@ -241,22 +270,56 @@
   addEventListener('scroll', () => top.classList.toggle('show', scrollY > 500), { passive: true });
 
   /* ---------- 사진 크게 보기 (같은 묶음의 사진은 좌우로 넘김) ---------- */
+  // 글 본문의 img도 키보드로 열고 닫은 뒤 원래 자리로 돌아갈 수 있게 한다.
+  const preparePhotos = root => {
+    root.querySelectorAll('[data-view]').forEach(photo => {
+      if (!/^(BUTTON|A)$/.test(photo.tagName)) {
+        photo.setAttribute('role', 'button'); photo.tabIndex = 0;
+        if (!photo.hasAttribute('aria-label')) photo.setAttribute('aria-label', (photo.getAttribute('alt') || '사진') + ' 크게 보기');
+      }
+    });
+  };
+  preparePhotos(document);
+  if (window.MutationObserver) new MutationObserver(() => preparePhotos(document)).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('keydown', e => {
+    const photo = e.target.closest('[data-view]');
+    if (photo && !/^(BUTTON|A)$/.test(photo.tagName) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); photo.click(); }
+  });
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-view]'); if (!t) return;
+    e.preventDefault();
+    if (document.querySelector('.lightbox')) return;
     const group = t.closest('[data-gallery]'), all = group ? [...group.querySelectorAll('[data-view]')] : [t];
     const srcOf = x => x.dataset.src || x.getAttribute('src');
     let i = Math.max(0, all.indexOf(t));
     const lb = document.createElement('div'); lb.className = 'lightbox'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true');
     const draw = () => {
+      lb.setAttribute('aria-label', '사진 크게 보기 (' + (i + 1) + '/' + all.length + ')');
       lb.innerHTML = '<button class="lb-x" data-lb="close" aria-label="닫기"><span class="ms">close</span></button>' +
         '<button class="lb-more" data-lb="more" aria-label="사진 메뉴 (저장·공유·신고)" aria-haspopup="menu" aria-expanded="false"><span class="ms">more_horiz</span></button>' +
         (all.length > 1 ? '<button class="lb-nav prev" data-lb="prev" aria-label="이전 사진"><span class="ms">chevron_left</span></button><button class="lb-nav next" data-lb="next" aria-label="다음 사진"><span class="ms">chevron_right</span></button>' : '') +
-        '<img src="' + srcOf(all[i]) + '" alt=""><div class="lb-bar">' + (all.length > 1 ? '<span>' + (i + 1) + ' / ' + all.length + '</span>' : '') + '</div>';
+        '<img src="' + escH(srcOf(all[i])) + '" alt="' + escH(all[i].getAttribute('alt') || '') + '"><div class="lb-bar" aria-live="polite">' + (all.length > 1 ? '<span>' + (i + 1) + ' / ' + all.length + '</span>' : '') + '</div>';
     };
     const busy = () => document.querySelector('.menu-pop,.modal,.sheet-bg');   // 메뉴·확인창이 떠 있으면 사진 창은 가만히
-    const key = ev => { if (busy()) return; if (ev.key === 'Escape') close(); if (ev.key === 'ArrowLeft') go(-1); if (ev.key === 'ArrowRight') go(1); };
-    const close = () => { lb.remove(); document.removeEventListener('keydown', key); };
-    const go = d => { if (all.length > 1) { i = (i + d + all.length) % all.length; draw(); } };
+    const key = ev => {
+      if (busy()) return;
+      if (ev.key === 'Escape') { ev.preventDefault(); close(); return; }
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); go(ev.key === 'ArrowLeft' ? -1 : 1); }
+      trapTab(ev, lb);
+    };
+    const locked = document.body.classList.contains('lock');
+    let restoreBackground = () => {};
+    const close = () => {
+      lb.remove(); document.removeEventListener('keydown', key); restoreBackground(); document.body.classList.toggle('lock', locked);
+      if (t.isConnected) { if (!/^(BUTTON|A)$/.test(t.tagName)) t.tabIndex = 0; t.focus({ preventScroll: true }); }
+    };
+    const go = d => {
+      if (all.length > 1) {
+        const active = document.activeElement, action = active && active.dataset.lb;
+        i = (i + d + all.length) % all.length; draw();
+        (lb.querySelector('[data-lb="' + (action || 'close') + '"]') || lb.querySelector('.lb-x')).focus({ preventScroll: true });
+      }
+    };
     const more = btn => {
       const src = srcOf(all[i]), ctx = document.querySelector('[data-img-ctx]'), cx = ctx ? ctx.dataset.imgCtx : 'page:' + location.pathname.split('/').pop() + location.search;
       UI.menu(btn, [
@@ -270,7 +333,8 @@
       const b = ev.target.closest('[data-lb]');
       if (b) { if (b.dataset.lb === 'close') close(); else if (b.dataset.lb === 'more') more(b); else go(b.dataset.lb === 'next' ? 1 : -1); } else if (ev.target === lb) close();
     });
-    document.addEventListener('keydown', key); draw(); document.body.append(lb);
+    document.addEventListener('keydown', key); draw(); document.body.append(lb); document.body.classList.add('lock');
+    lb.querySelector('.lb-x').focus({ preventScroll: true }); restoreBackground = hideBackground(lb);
   });
   UI.enforceBan();
   addEventListener('storage', () => UI.enforceBan());

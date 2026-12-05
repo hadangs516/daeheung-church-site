@@ -34,16 +34,39 @@ window.SITE_TEST = true;
   const pending = () => state().pending;
   let sending = false, retrying = null;
   function normalize(text) { return text.trim().replace(/\s+/g, ' '); }
+  function markDelivery(item, delivery) {
+    const s = state(), saved = s.pending.find(p => p.id === item.id);
+    if (saved) saved.delivery = delivery;
+    write(KEYS.feedback, s);
+  }
   async function dispatch(item) {
     // 오래된 대기열에서도 이름을 보내지 않고 같은 자료 형식을 사용합니다.
     const payload = {};
     ['id', 'type', 'text', 'email', 'page', 'screen', 'browser', 'version', 'account', 'time'].forEach(key => { payload[key] = item[key] || ''; });
     const oldTypes = { '버그 신고': '문제 신고', '화면 오류': '문제 신고', '기능 제안': '의견 보내기', '의견': '의견 보내기' };
     payload.type = oldTypes[payload.type] || payload.type;
-    // no-cors 응답은 opaque입니다. 본문/HTTP 상태를 읽거나 ok 검사하지 않습니다.
-    await fetch(FEEDBACK_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    // Apps Script 웹앱은 text/plain POST 에 CORS 응답을 주므로 응답 JSON(ok:true)으로 접수를 확인합니다.
+    const response = await fetch(FEEDBACK_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    if (response.type === 'opaque' || response.type === 'opaqueredirect') {
+      markDelivery(item, 'unconfirmed');
+      return { ok: false, status: 'unconfirmed', message: '보냈지만 접수 여부를 확인하지 못했습니다. 쓴 내용은 이 기기에 보관했어요. 다시 보내면 중복 접수될 수 있습니다.' };
+    }
+    if (!response.ok) {
+      markDelivery(item, 'failed');
+      return { ok: false, status: 'failed', message: '의견을 보내지 못했습니다. 쓴 내용은 그대로 두었어요. 다시 보내기를 눌러 주세요.' };
+    }
+    let reply;
+    try { reply = await response.json(); } catch (e) {
+      markDelivery(item, 'unconfirmed');
+      return { ok: false, status: 'unconfirmed', message: '보냈지만 접수 여부를 확인하지 못했습니다. 쓴 내용은 이 기기에 보관했어요.' };
+    }
+    if (!reply || reply.ok !== true) {
+      markDelivery(item, 'failed');
+      return { ok: false, status: 'failed', message: '의견이 저장되지 않았습니다. 쓴 내용은 그대로 두었어요. 다시 보내기를 눌러 주세요.' };
+    }
     const s = state(); s.pending = s.pending.filter(p => p.id !== item.id);
-    return write(KEYS.feedback, s);
+    const removed = write(KEYS.feedback, s);
+    return { ok: true, status: 'sent', message: removed ? '보냈습니다. 고맙습니다!' : '접수되었습니다. 이 기기의 보관 기록은 지우지 못했습니다.' };
   }
   function retryPending() {
     if (!FEEDBACK_URL) return Promise.resolve();
@@ -51,8 +74,8 @@ window.SITE_TEST = true;
     if (sending) return Promise.resolve();
     retrying = (async () => {
       // 한 접속에서 최대 세 건씩 순서대로 보냅니다. 실패한 건은 다음 접속까지 보관합니다.
-      for (const item of pending().slice(0, 3)) {
-        try { if (!await dispatch(item)) break; } catch (e) { break; }
+      for (const item of pending().filter(p => p.delivery !== 'unconfirmed').slice(0, 3)) {
+        try { if (!(await dispatch(item)).ok) break; } catch (e) { markDelivery(item, 'failed'); break; }
       }
     })().finally(() => { retrying = null; });
     return retrying;
@@ -71,21 +94,22 @@ window.SITE_TEST = true;
       // 자동 재전송과 수동 전송이 같은 항목을 동시에 보내지 않도록 기다립니다.
       if (retrying) await retrying;
       const s = state(), now = Date.now();
-      if (s.lastText === normalize(text)) return error('바로 앞에 보낸 내용과 같습니다. 다른 내용을 적어 주세요.');
-      if (s.pending.length >= 30) return error('보관한 의견이 많습니다. 받는 곳이 연결된 뒤 다시 보내 주세요.');
+      const retry = s.pending.find(p => p.delivery && p.type === values.type && normalize(p.text) === normalize(text) && (p.email || '') === email);
+      if (!retry && s.lastText === normalize(text)) return error('바로 앞에 보낸 내용과 같습니다. 다른 내용을 적어 주세요.');
+      if (!retry && s.pending.length >= 30) return error('보관한 의견이 많습니다. 받는 곳이 연결된 뒤 다시 보내 주세요.');
       let me = null; try { me = window.Store && window.Store.me(); } catch (e) {}
-      const item = { id: now.toString(36) + '-' + Math.random().toString(36).slice(2, 10), type: values.type, text,
+      const item = retry || { id: now.toString(36) + '-' + Math.random().toString(36).slice(2, 10), type: values.type, text,
         email, page: location.href,
         screen: window.innerWidth + ' × ' + window.innerHeight, browser: navigator.userAgent,
         version: typeof APP_VERSION === 'undefined' ? '' : APP_VERSION,
         account: me ? String(me.name || '').slice(0, 40) : '', time: new Date(now).toISOString() };
-      s.pending.push(item); s.lastText = normalize(text);
+      if (!retry) s.pending.push(item);
+      s.lastText = normalize(text);
       if (!write(KEYS.feedback, s)) return error('이 기기에 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 보내 주세요.');
       if (!FEEDBACK_URL) return { ok: true, status: 'queued', message: '아직 받는 곳이 연결되지 않았습니다. 의견은 이 기기에 보관했어요. 연결되면 다음 접속 때 다시 보냅니다.' };
       try {
-        const removed = await dispatch(item);
-        return { ok: true, status: 'sent', message: removed ? '보냈습니다. 고맙습니다!' : '보냈지만 보관 기록을 지우지 못했습니다. 다음 접속 때 다시 보내질 수 있어요.' };
-      } catch (e) { return { ok: true, status: 'queued', message: '인터넷 연결이 어려워 이 기기에 보관했어요. 다음 접속 때 다시 보냅니다.' }; }
+        return await dispatch(item);
+      } catch (e) { markDelivery(item, 'failed'); return { ok: false, status: 'queued', message: '인터넷 연결이 어려워 이 기기에 보관했어요. 다음 접속 때 다시 보냅니다. 지금 다시 보내기를 눌러도 됩니다.' }; }
     } finally { sending = false; }
   }
 
@@ -161,7 +185,7 @@ window.SITE_TEST = true;
       send.disabled = true; send.textContent = '보내는 중…'; d.box.setAttribute('aria-busy', 'true');
       const r = await submitFeedback({ type, text: text.value, email: email.value });
       d.box.removeAttribute('aria-busy'); result.textContent = r.field === 'email' ? '' : r.message;
-      send.disabled = false; send.textContent = '보내기';
+      send.disabled = false; send.textContent = !r.ok && r.status ? '다시 보내기' : '보내기';
       if (r.field === 'email') { emailError.textContent = r.message; email.setAttribute('aria-invalid', 'true'); email.focus(); return; }
       if (r.ok) { text.value = ''; email.value = ''; emailError.textContent = ''; email.removeAttribute('aria-invalid'); feedbackDraft = null; count(); }
       result.focus();
